@@ -236,11 +236,19 @@ def extract_questions_from_pdf(pdf_path, board, class_num, subject, chapter, que
         "Return ONLY a valid JSON array, no commentary."
     )
 
+    try:
+        from core.ai_providers import call_vision_ai, has_vision_provider_configured
+    except Exception:
+        call_vision_ai = None
+        has_vision_provider_configured = None
+
+    has_vision = has_vision_provider_configured() if has_vision_provider_configured else bool(api_key)
+
     all_questions = []
     try:
         doc = fitz.open(pdf_path)
-        if not api_key:
-            logger.warning("No Gemini key — using regex extractor.")
+        if not has_vision:
+            logger.warning("No Vision AI key configured (HF_TOKEN / OPENROUTER_API_KEY / GEMINI_API_KEY) — using regex extractor.")
             all_questions = _regex_fallback_extraction(doc)
             doc.close()
         else:
@@ -248,10 +256,15 @@ def extract_questions_from_pdf(pdf_path, board, class_num, subject, chapter, que
                 page_num = page_idx + 1
                 pix = doc[page_idx].get_pixmap(dpi=150)
                 img_bytes = pix.tobytes("png")
-                raw_resp, err = _call_gemini_vision(img_bytes, prompt, api_key, timeout=75)
+                if call_vision_ai is not None:
+                    raw_resp, prov, err = call_vision_ai(img_bytes, prompt, timeout=75, image_mime="image/png")
+                else:
+                    raw_resp, err = _call_gemini_vision(img_bytes, prompt, api_key, timeout=75)
+                    prov = "Gemini"
                 if not raw_resp:
-                    logger.warning(f"Gemini Vision failed page {page_num}: {err}")
+                    logger.warning(f"Vision extraction failed on page {page_num}: {err}")
                     continue
+                logger.info(f"Extracted PDF page {page_num} via {prov}")
                 clean = raw_resp.strip()
                 if "```" in clean:
                     for part in clean.split("```"):

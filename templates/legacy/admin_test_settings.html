@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Settings - Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ui_states.css') }}">
+  <style>
+    :root {
+      --primary: var(--theme-btn-bg, var(--theme-primary, #2563eb));
+      --primary-dark: var(--theme-sidebar-bg, #1e293b);
+      --primary-light: #e0e7ff;
+      --primary-subtle: #eff6ff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --dark: #0f172a;
+      --card-bg: #ffffff;
+      --bg: #f8fafc;
+      --border: #e2e8f0;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.07);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 24px;
+      line-height: 1.45;
+    }
+
+    body.is-iframe .topbar {
+      display: none !important;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--theme-sidebar-bg, #0f172a) 0%, var(--primary, #2563eb) 100%);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .topbar .title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar .icon-pill {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+    }
+
+    .topbar h1 { font-size: 1.2rem; font-weight: 800; }
+    .topbar h1 span {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #cbd5e1;
+    }
+
+    .btn-topbar-back {
+      color: #fff;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-topbar-back:hover { background: rgba(255, 255, 255, 0.24); }
+
+    .container {
+      width: 100%;
+      max-width: 1400px;
+      margin: 14px auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    body.is-iframe .container {
+      margin: 10px auto 16px;
+      padding: 0 14px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 16px 18px;
+      min-width: 0;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .card-header h2 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-header h2 i { color: var(--primary); }
+
+    /* ─── Filter Strip ──────────────────────────────────────────── */
+    .filter-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-count-badge {
+      background: var(--primary-light);
+      color: #1e40af;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .btn-filter-reset {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid var(--border);
+      padding: 4px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: inherit;
+    }
+    .btn-filter-reset:hover { background: #e2e8f0; color: var(--danger); }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .filter-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .filter-field label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .filter-control {
+      width: 100%;
+      min-width: 0;
+      padding: 7px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      color: var(--text-main);
+      background: #fff;
+    }
+    .filter-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* ─── Responsive Two-Column Workspace (Fits Screen Cleanly) ─── */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .test-select {
+      width: 100%;
+      max-width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--dark);
+      background: #fff;
+      cursor: pointer;
+      text-overflow: ellipsis;
+    }
+    .test-select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .matching-tests-box {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .matching-tests-header {
+      background: #f8fafc;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .matching-table-wrap {
+      width: 100%;
+      max-height: clamp(240px, 46vh, 460px);
+      overflow-x: auto;
+      overflow-y: auto;
+    }
+
+    .matching-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+      text-align: left;
+    }
+
+    .matching-table th {
+      position: sticky;
+      top: 0;
+      background: #f1f5f9;
+      padding: 8px 10px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      z-index: 1;
+    }
+
+    .matching-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+
+    .matching-table tbody tr {
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .matching-table tbody tr:hover { background: #f8fafc; }
+    .matching-table tbody tr.selected-row {
+      background: var(--primary-subtle);
+      font-weight: 600;
+    }
+
+    .cell-sub {
+      font-size: 0.72rem;
+      color: #64748b;
+      margin-top: 2px;
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .badge-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-cls { background: #e0e7ff; color: #3730a3; }
+    .badge-subj { background: #ede9fe; color: #5b21b6; }
+    .badge-testno { background: #dbeafe; color: #1e40af; }
+    .badge-on { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .badge-off { background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
+    .badge-pause { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+
+    .btn-select-test {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .btn-select-test:hover,
+    .btn-select-test.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* ─── Right Config Panel ─────────────────────────────────────── */
+    .config-card {
+      position: sticky;
+      top: 10px;
+    }
+
+    .test-meta-banner {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 12px;
+      background: #f8fafc;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .meta-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .meta-value {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--dark);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .settings-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background: #fff;
+    }
+    .setting-row:hover { border-color: #cbd5e1; }
+
+    .setting-info { flex: 1; min-width: 0; }
+    .setting-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 3px;
+    }
+    .setting-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .switch-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #cbd5e1;
+      transition: .25s ease;
+      border-radius: 999px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #fff;
+      transition: .25s ease;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    input:checked + .slider { background-color: var(--success); }
+    input:checked + .slider:before { transform: translateX(22px); }
+
+    .status-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      background: #f1f5f9;
+      color: #64748b;
+    }
+    .status-badge.active { background: #dcfce7; color: #15803d; }
+
+    .btn-save {
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary) 0%, #1d4ed8 100%);
+      color: #fff;
+      border: none;
+      padding: 11px 20px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      margin-top: 14px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+    }
+    .btn-save:hover { filter: brightness(1.05); }
+    .btn-save:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .empty-panel {
+      text-align: center;
+      padding: 34px 16px;
+      color: var(--text-muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 12px 18px;
+      background: #0f172a;
+      color: #fff;
+      border-radius: 10px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.25);
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: all 0.25s ease;
+      z-index: 1000;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .toast.success { background: #065f46; border-left: 4px solid #10b981; }
+    .toast.error { background: #991b1b; border-left: 4px solid #ef4444; }
+
+    /* ─── Responsive Breakpoints ─────────────────────────────────── */
+    @media (max-width: 1180px) {
+      .filter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 1024px) {
+      .workspace-grid { grid-template-columns: minmax(0, 1fr); }
+      .config-card { position: static; }
+      .matching-table-wrap { max-height: 300px; }
+    }
+
+    @media (max-width: 640px) {
+      .container { padding: 0 10px; }
+      .card { padding: 14px; }
+      .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .setting-row { flex-direction: column; align-items: flex-start; }
+      .switch-wrap { flex-direction: row; align-items: center; width: 100%; justify-content: space-between; }
+    }
+
+    @media (max-width: 440px) {
+      .filter-grid { grid-template-columns: 1fr; }
+      .test-meta-banner { grid-template-columns: 1fr; }
+    }
+  </style>
+  {{ theme_style_tag|safe }}
+</head>
+<body>
+  <script>
+    if (window.self !== window.top) {
+      document.body.classList.add('is-iframe');
+    }
+  </script>
+
+  <div class="topbar">
+    <div class="title-group">
+      <div class="icon-pill"><i class="fas fa-sliders"></i></div>
+      <div><h1>Test Settings <span>Per-Test Configuration</span></h1></div>
+    </div>
+    <div>
+      <a href="/admin/test_papers" class="btn-topbar-back"><i class="fas fa-arrow-left"></i> Back to Test Papers</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- 1. Multi-Field Filter Bar -->
+    <div class="card">
+      <div class="card-header">
+        <h2><i class="fas fa-filter"></i> Filter Test Papers</h2>
+        <div class="filter-header-actions">
+          <span id="filterCountBadge" class="filter-count-badge">Showing {{ papers|length }} of {{ papers|length }} tests</span>
+          <button type="button" class="btn-filter-reset" onclick="resetFilters()">
+            <i class="fas fa-rotate-left"></i> Reset
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-grid">
+        <div class="filter-field">
+          <label for="filterDate"><i class="fas fa-calendar-day"></i> Date</label>
+          <input type="date" id="filterDate" class="filter-control" onchange="applyFilters()">
+        </div>
+        <div class="filter-field">
+          <label for="filterClass"><i class="fas fa-graduation-cap"></i> Class</label>
+          <select id="filterClass" class="filter-control" onchange="applyFilters()">
+            <option value="">All Classes</option>
+            {% for c in classes %}
+            <option value="{{ c }}">Class {{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="filterSubject"><i class="fas fa-book"></i> Subject</label>
+          <select id="filterSubject" class="filter-control" onchange="applyFilters()">
+            <option value="">All Subjects</option>
+            {% for s in subjects %}
+            <option value="{{ s }}">{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="filterChapter"><i class="fas fa-bookmark"></i> Chapter</label>
+          <input type="text" id="filterChapter" class="filter-control" placeholder="Search chapter..." oninput="applyFilters()">
+        </div>
+        <div class="filter-field">
+          <label for="filterTestNo"><i class="fas fa-hashtag"></i> Test No</label>
+          <input type="text" id="filterTestNo" class="filter-control" placeholder="e.g. Test01" oninput="applyFilters()">
+        </div>
+        <div class="filter-field">
+          <label for="filterTeacher"><i class="fas fa-chalkboard-user"></i> Teacher</label>
+          <select id="filterTeacher" class="filter-control" onchange="applyFilters()">
+            <option value="">All Teachers</option>
+            {% for t in teachers %}
+            <option value="{{ t }}">{{ t }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Split Workspace: Left = Matching Tests, Right = Configuration -->
+    <div class="workspace-grid">
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fas fa-file-alt"></i> Select Test Paper</h2>
+          <span style="font-size:0.75rem;color:var(--text-muted);font-weight:600;">Click a row to configure</span>
+        </div>
+
+        <select id="paperSelect" class="test-select" onchange="selectPaperInPlace(this.value)">
+          <option value="">-- Select a Test Paper --</option>
+        </select>
+
+        <div class="matching-tests-box">
+          <div class="matching-tests-header">
+            <span><i class="fas fa-list-check"></i> Matching Tests (<span id="matchingCount">{{ papers|length }}</span>)</span>
+          </div>
+          <div class="matching-table-wrap">
+            <table class="matching-table">
+              <thead>
+                <tr>
+                  <th>Class / Test</th>
+                  <th>Subject &amp; Chapter</th>
+                  <th>Teacher &amp; Date</th>
+                  <th>Settings</th>
+                  <th style="text-align:right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="matchingTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card config-card" id="configCard">
+        <div class="card-header">
+          <h2><i class="fas fa-gear"></i> Test Configuration</h2>
+          <span id="configStatusChip" class="badge-chip badge-cls" style="display:none;"></span>
+        </div>
+
+        <div id="configEmptyState" class="empty-panel" {% if selected_paper %}style="display:none;"{% endif %}>
+          <i class="fas fa-arrow-pointer" style="font-size:2rem;color:#cbd5e1;margin-bottom:10px;display:block;"></i>
+          <h3 style="color:var(--dark);font-size:1rem;margin-bottom:6px;">No Test Paper Selected</h3>
+          <p style="font-size:0.84rem;">Pick any test from the list or dropdown on the left to configure student analysis and pause rules.</p>
+        </div>
+
+        <div id="configActivePanel" {% if not selected_paper %}style="display:none;"{% endif %}>
+          <div class="test-meta-banner">
+            <div class="meta-item">
+              <span class="meta-label">Class &amp; Section</span>
+              <span class="meta-value" id="metaClass">—</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Subject</span>
+              <span class="meta-value" id="metaSubject">—</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Test Number</span>
+              <span class="meta-value" id="metaTestNo">—</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Teacher &amp; Date</span>
+              <span class="meta-value" id="metaTeacherDate">—</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Questions</span>
+              <span class="meta-value" id="metaQCount">—</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Paper Status</span>
+              <span class="meta-value" id="metaActive">—</span>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-title">Show Student Response &amp; Analysis</div>
+                <div class="setting-desc">When ON, students can open <strong>&ldquo;View Response &amp; Analysis&rdquo;</strong> after submission to see answers and explanations.</div>
+              </div>
+              <div class="switch-wrap">
+                <label class="switch">
+                  <input type="checkbox" id="showAnalysisToggle" onchange="syncBadge('showAnalysisToggle', 'toggleBadge')">
+                  <span class="slider"></span>
+                </label>
+                <span id="toggleBadge" class="status-badge">Disabled</span>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-title">Allow Student Exam Pause</div>
+                <div class="setting-desc">When ON, students can request an invigilator-approved pause during the active CBT session.</div>
+              </div>
+              <div class="switch-wrap">
+                <label class="switch">
+                  <input type="checkbox" id="allowPauseToggle" onchange="syncBadge('allowPauseToggle', 'pauseBadge')">
+                  <span class="slider"></span>
+                </label>
+                <span id="pauseBadge" class="status-badge">Disabled</span>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn-save" id="btnSaveSettings" onclick="saveSettings()">
+            <i class="fas fa-floppy-disk"></i> Save Settings
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">
+    <i id="toastIcon" class="fas fa-check-circle"></i>
+    <span id="toastMsg">Settings saved successfully</span>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/ui_states.js') }}"></script>
+  <script>
+    const allPapers = {{ papers|tojson }};
+    let currentSelectedId = {{ selected_paper.id if selected_paper else 'null' }};
+    const initialSelectedPaper = {{ selected_paper|tojson if selected_paper else 'null' }};
+
+    function escHtml(v) {
+      return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function syncBadge(checkboxId, badgeId) {
+      const cb = document.getElementById(checkboxId);
+      const badge = document.getElementById(badgeId);
+      if (!cb || !badge) return;
+      if (cb.checked) {
+        badge.textContent = 'Enabled';
+        badge.classList.add('active');
+      } else {
+        badge.textContent = 'Disabled';
+        badge.classList.remove('active');
+      }
+    }
+
+    function findPaper(paperId) {
+      const numId = Number(paperId);
+      if (!numId) return null;
+      return allPapers.find(p => Number(p.id) === numId) || (initialSelectedPaper && Number(initialSelectedPaper.id) === numId ? initialSelectedPaper : null);
+    }
+
+    function renderSelectedPaper(paper) {
+      const emptyEl = document.getElementById('configEmptyState');
+      const activeEl = document.getElementById('configActivePanel');
+      const chipEl = document.getElementById('configStatusChip');
+
+      if (!paper) {
+        emptyEl.style.display = 'block';
+        activeEl.style.display = 'none';
+        chipEl.style.display = 'none';
+        return;
+      }
+
+      emptyEl.style.display = 'none';
+      activeEl.style.display = 'block';
+      chipEl.textContent = `Paper #${paper.id}`;
+      chipEl.style.display = 'inline-flex';
+
+      document.getElementById('metaClass').textContent = `Class ${paper.class || ''}${paper.section ? ' (' + paper.section + ')' : ''}`;
+      document.getElementById('metaSubject').textContent = paper.subject || '—';
+      document.getElementById('metaTestNo').textContent = paper.test_no || '—';
+      document.getElementById('metaTeacherDate').textContent = `${paper.teacher_name || 'Admin'} (${paper.created_date || '—'})`;
+      document.getElementById('metaQCount').textContent = `${paper.question_count || 0} Qs`;
+      document.getElementById('metaActive').innerHTML = paper.is_active
+        ? '<span style="color:#059669;"><i class="fas fa-circle-check"></i> Active</span>'
+        : '<span style="color:#94a3b8;"><i class="fas fa-circle-pause"></i> Inactive</span>';
+
+      document.getElementById('showAnalysisToggle').checked = Boolean(paper.show_analysis);
+      document.getElementById('allowPauseToggle').checked = Boolean(paper.allow_student_pause);
+      syncBadge('showAnalysisToggle', 'toggleBadge');
+      syncBadge('allowPauseToggle', 'pauseBadge');
+    }
+
+    function selectPaperInPlace(paperId) {
+      const idVal = paperId ? Number(paperId) : null;
+      currentSelectedId = idVal;
+      const paper = findPaper(idVal);
+      renderSelectedPaper(paper);
+
+      const selectEl = document.getElementById('paperSelect');
+      if (selectEl) selectEl.value = idVal ? String(idVal) : '';
+
+      try {
+        const nextUrl = idVal ? (`/admin/test_settings/${idVal}`) : '/admin/test_settings';
+        if (window.location.pathname !== nextUrl) {
+          window.history.replaceState(null, '', nextUrl);
+        }
+      } catch (e) {}
+
+      applyFilters();
+
+      if (paper && window.innerWidth <= 1024) {
+        document.getElementById('configCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    async function saveSettings() {
+      if (!currentSelectedId) {
+        showToast('Please select a test paper first.', 'error');
+        return;
+      }
+      const paperId = currentSelectedId;
+      const toggle = document.getElementById('showAnalysisToggle');
+      const pauseToggle = document.getElementById('allowPauseToggle');
+      const saveBtn = document.getElementById('btnSaveSettings');
+
+      const payload = {
+        show_analysis: toggle && toggle.checked ? 1 : 0,
+        allow_student_pause: pauseToggle && pauseToggle.checked ? 1 : 0
+      };
+
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+      try {
+        const response = await fetch(`/api/admin/test_settings/${paperId}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+          body: JSON.stringify(payload)
+        });
+        if (response.status === 401) {
+          if (typeof usShowSessionExpired === 'function') usShowSessionExpired();
+          return;
+        }
+        const data = await response.json();
+        if (response.ok && data.status === 'success') {
+          showToast(data.message || 'Settings saved successfully!', 'success');
+          const match = findPaper(paperId);
+          if (match) {
+            match.show_analysis = payload.show_analysis;
+            match.allow_student_pause = payload.allow_student_pause;
+          }
+          applyFilters();
+        } else {
+          showToast(data.message || 'Error saving settings.', 'error');
+        }
+      } catch (err) {
+        showToast('Network error while saving settings: ' + err.message, 'error');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = '<i class="fas fa-floppy-disk"></i> Save Settings';
+      }
+    }
+
+    function showToast(msg, type = 'success') {
+      if (typeof usToast === 'function') {
+        const t = (type === 'error' || type === 'warning' || type === 'info') ? type : 'success';
+        usToast(t, t === 'success' ? 'Settings Saved' : 'Test Settings', String(msg || ''), 3500);
+        return;
+      }
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.className = 'toast ' + type + ' show';
+      document.getElementById('toastIcon').className = type === 'success' ? 'fas fa-check-circle' : 'fas fa-triangle-exclamation';
+      setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    function applyFilters() {
+      const fDate = (document.getElementById('filterDate').value || '').trim();
+      const fClass = (document.getElementById('filterClass').value || '').trim().toLowerCase();
+      const fSubject = (document.getElementById('filterSubject').value || '').trim().toLowerCase();
+      const fChapter = (document.getElementById('filterChapter').value || '').trim().toLowerCase();
+      const fTestNo = (document.getElementById('filterTestNo').value || '').trim().toLowerCase();
+      const fTeacher = (document.getElementById('filterTeacher').value || '').trim().toLowerCase();
+
+      const filtered = allPapers.filter(p => {
+        if (fDate && (p.created_date || (p.created_at || '').slice(0, 10)).trim() !== fDate) return false;
+        if (fClass && String(p.class || '').trim().toLowerCase() !== fClass) return false;
+        if (fSubject && String(p.subject || '').trim().toLowerCase() !== fSubject) return false;
+        if (fChapter && !String(p.chapter || '').toLowerCase().includes(fChapter)) return false;
+        if (fTestNo && !String(p.test_no || '').toLowerCase().includes(fTestNo)) return false;
+        if (fTeacher && !String(p.teacher_name || '').toLowerCase().includes(fTeacher)) return false;
+        return true;
+      });
+
+      document.getElementById('filterCountBadge').textContent = `Showing ${filtered.length} of ${allPapers.length} tests`;
+
+      const selectEl = document.getElementById('paperSelect');
+      selectEl.innerHTML = '';
+      const defOpt = document.createElement('option');
+      defOpt.value = '';
+      defOpt.textContent = `-- Select a Test Paper (${filtered.length} available) --`;
+      selectEl.appendChild(defOpt);
+
+      filtered.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = `Class ${p.class}${p.section ? '-' + p.section : ''} • ${p.subject} • ${p.test_no || 'Test'} • ${p.teacher_name} (${p.question_count} Qs)`;
+        if (currentSelectedId && Number(p.id) === Number(currentSelectedId)) opt.selected = true;
+        selectEl.appendChild(opt);
+      });
+
+      renderMatchingTable(filtered);
+    }
+
+    function renderMatchingTable(papersList) {
+      const tbody = document.getElementById('matchingTableBody');
+      document.getElementById('matchingCount').textContent = papersList.length;
+
+      if (!papersList.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:24px;color:#94a3b8;">No test papers match the active filters. Click <strong>Reset</strong> to view all tests.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = papersList.map(p => {
+        const isSelected = Boolean(currentSelectedId && Number(p.id) === Number(currentSelectedId));
+        const isAnalysisOn = Boolean(p.show_analysis);
+        const isPauseOn = Boolean(p.allow_student_pause);
+        const chapText = p.chapter || 'General Syllabus';
+
+        return `<tr class="${isSelected ? 'selected-row' : ''}" onclick="selectPaperInPlace(${p.id})">
+          <td>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+              <span class="badge-chip badge-cls">Class ${escHtml(p.class)}${p.section ? '-' + escHtml(p.section) : ''}</span>
+              <span class="badge-chip badge-testno">${escHtml(p.test_no || '—')}</span>
+            </div>
+          </td>
+          <td>
+            <span class="badge-chip badge-subj">${escHtml(p.subject)}</span>
+            <div class="cell-sub" title="${escHtml(chapText)}">${escHtml(chapText)}</div>
+          </td>
+          <td>
+            <div style="font-weight:600;color:#334155;font-size:0.78rem;">${escHtml(p.teacher_name || 'Admin')}</div>
+            <div style="font-size:0.71rem;color:#64748b;">${escHtml(p.created_date || '—')}</div>
+          </td>
+          <td>
+            <div style="display:flex;flex-direction:column;gap:3px;align-items:flex-start;">
+              <span class="badge-chip ${isAnalysisOn ? 'badge-on' : 'badge-off'}">
+                <i class="fas fa-${isAnalysisOn ? 'eye' : 'eye-slash'}"></i> ${isAnalysisOn ? 'Analysis ON' : 'Analysis OFF'}
+              </span>
+              ${isPauseOn ? '<span class="badge-chip badge-pause"><i class="fas fa-pause"></i> Pause ON</span>' : ''}
+            </div>
+          </td>
+          <td style="text-align:right;">
+            <button type="button" class="btn-select-test ${isSelected ? 'active' : ''}" onclick="event.stopPropagation(); selectPaperInPlace(${p.id})">
+              ${isSelected ? '<i class="fas fa-check"></i> Selected' : '<i class="fas fa-gear"></i> Edit'}
+            </button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function resetFilters() {
+      ['filterDate', 'filterClass', 'filterSubject', 'filterChapter', 'filterTestNo', 'filterTeacher']
+        .forEach(id => { document.getElementById(id).value = ''; });
+      applyFilters();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      applyFilters();
+      if (initialSelectedPaper) {
+        renderSelectedPaper(initialSelectedPaper);
+      } else if (allPapers.length && !currentSelectedId) {
+        // Leave unselected prompt ready or keep initial cleanly
+        renderSelectedPaper(null);
+      }
+    });
+  </script>
+</body>
+</html>

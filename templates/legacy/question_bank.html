@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Question Bank - RRB CBT</title>
+<meta name="description" content="Browse, filter and manage your Question Bank organised by Board, Class, Subject, Chapter and Topic.">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --primary:#1a237e;--primary-light:#3949ab;--primary-lighter:#667eea;
+  --accent:#10b981;--danger:#dc2626;--warn:#f59e0b;
+  --bg:#f0f4f8;--card:#fff;--border:#e2e8f0;--text:#1e293b;--muted:#64748b;
+  --sidebar-w:300px;--radius:16px;--shadow:0 4px 20px rgba(0,0,0,.06);
+  --transition:all .3s cubic-bezier(.4,0,.2,1);
+}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;}
+
+/* === SIDEBAR === */
+.sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,#0d1457 0%,#1a237e 50%,#3949ab 100%);color:#fff;height:100vh;position:fixed;top:0;left:0;z-index:100;display:flex;flex-direction:column;box-shadow:4px 0 25px rgba(0,0,0,.15);overflow:hidden;transition:var(--transition);}
+.sidebar-header{padding:18px 16px 12px;border-bottom:1px solid rgba(255,255,255,.08);}
+.sidebar-header h2{font-size:.95rem;font-weight:700;display:flex;align-items:center;gap:10px;}
+.sidebar-header h2 i{background:rgba(255,255,255,.12);width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.85rem;}
+.sidebar-header p{font-size:.72rem;color:rgba(255,255,255,.55);margin-top:3px;padding-left:44px;}
+.filter-form{flex:1;overflow-y:auto;padding:14px;}
+.filter-form::-webkit-scrollbar{width:3px;}
+.filter-form::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:2px;}
+.filter-group{margin-bottom:12px;position:relative;}
+.filter-group label{display:block;font-size:.68rem;font-weight:600;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;}
+.filter-group select,.filter-group input{width:100%;padding:8px 10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:8px;color:#fff;font-family:inherit;font-size:.82rem;outline:none;transition:border-color .2s;}
+.filter-group select:focus,.filter-group input:focus{border-color:rgba(255,255,255,.4);}
+.filter-group select option{background:#1a237e;color:#fff;}
+.filter-group select:disabled{opacity:.4;cursor:not-allowed;}
+
+/* Cascade step indicator */
+.step-label{display:inline-flex;align-items:center;gap:5px;font-size:.68rem;font-weight:600;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;}
+.step-num{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.15);font-size:.6rem;display:flex;align-items:center;justify-content:center;font-weight:700;}
+.step-num.active{background:var(--accent);}
+
+/* Question count badge */
+.q-count-badge{display:inline-block;background:rgba(16,185,129,.2);color:#6ee7b7;padding:2px 8px;border-radius:10px;font-size:.7rem;font-weight:600;margin-left:auto;}
+
+/* Question list in sidebar */
+.q-list-section{margin-top:8px;}
+.q-list-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.q-list-header span{font-size:.72rem;font-weight:600;color:rgba(255,255,255,.7);}
+.q-list-scroll{max-height:200px;overflow-y:auto;background:rgba(0,0,0,.15);border-radius:8px;padding:4px;}
+.q-list-scroll::-webkit-scrollbar{width:3px;}
+.q-list-scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);}
+.q-list-item{display:flex;align-items:flex-start;gap:7px;padding:6px 8px;border-radius:6px;cursor:pointer;transition:.15s;font-size:.76rem;line-height:1.4;color:rgba(255,255,255,.8);}
+.q-list-item:hover{background:rgba(255,255,255,.1);}
+.q-list-item.selected{background:rgba(16,185,129,.2);color:#fff;}
+.q-list-item input[type=checkbox]{accent-color:var(--accent);flex-shrink:0;margin-top:2px;}
+.q-list-empty{text-align:center;padding:12px;font-size:.75rem;color:rgba(255,255,255,.4);}
+
+.filter-actions{padding:0 14px 14px;display:flex;flex-direction:column;gap:7px;}
+.btn-filter{display:flex;align-items:center;justify-content:center;gap:7px;padding:9px;border-radius:9px;font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;text-decoration:none;}
+.btn-apply{background:linear-gradient(135deg,var(--accent),#059669);color:#fff;}
+.btn-apply:hover{transform:translateY(-1px);}
+.btn-reset{background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.12);}
+.btn-reset:hover{background:rgba(255,255,255,.15);}
+.btn-generate-sel{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;}
+.btn-generate-sel:hover{transform:translateY(-1px);}
+
+/* === MAIN === */
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh;overflow-x:hidden;}
+.topbar{background:var(--card);padding:14px 28px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 2px 12px rgba(0,0,0,.05);position:sticky;top:0;z-index:50;}
+.topbar h1{font-size:1.3rem;font-weight:700;color:var(--primary);display:flex;align-items:center;gap:10px;flex:1;}
+.topbar-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.btn-action{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:10px;font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;text-decoration:none;}
+.btn-upload{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;box-shadow:0 4px 12px rgba(26,35,126,.2);}
+.btn-upload:hover{transform:translateY(-1px);}
+.btn-gen{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;box-shadow:0 4px 12px rgba(124,58,237,.2);}
+.btn-gen:hover{transform:translateY(-1px);}
+.btn-export{background:linear-gradient(135deg,#0369a1,#0ea5e9);color:#fff;box-shadow:0 4px 12px rgba(14,165,233,.2);}
+.btn-export:hover{transform:translateY(-1px);}
+.btn-outline{background:var(--bg);color:var(--text);border:1.5px solid var(--border);}
+.btn-outline:hover{background:var(--border);}
+.btn-sm{padding:6px 12px;font-size:.78rem;}
+.btn-danger-sm{background:#fef2f2;color:var(--danger);border:1.5px solid #fecaca;padding:6px 12px;font-size:.78rem;border-radius:8px;cursor:pointer;font-family:inherit;font-weight:600;}
+
+/* === STATS === */
+.stats-row{display:flex;gap:14px;padding:20px 28px 0;flex-wrap:wrap;}
+.stat-card{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:16px 20px;display:flex;align-items:center;gap:14px;min-width:150px;flex:1;}
+.stat-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.stat-icon.blue{background:#dbeafe;color:#1d4ed8;}
+.stat-icon.green{background:#dcfce7;color:#15803d;}
+.stat-icon.orange{background:#fff7ed;color:#c2410c;}
+.stat-icon.purple{background:#f3e8ff;color:#7c3aed;}
+.stat-val{font-size:1.5rem;font-weight:800;color:var(--text);}
+.stat-lbl{font-size:.75rem;color:var(--muted);}
+
+/* === FILTER CHIPS === */
+.active-filters{display:flex;gap:8px;flex-wrap:wrap;padding:14px 28px 0;min-height:20px;}
+.filter-chip{display:inline-flex;align-items:center;gap:6px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:4px 10px;border-radius:20px;font-size:.78rem;font-weight:600;}
+
+/* === QUESTIONS GRID === */
+.content{padding:16px 28px 28px;}
+.results-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px;}
+.results-header h2{font-size:1rem;font-weight:700;color:var(--primary);}
+.select-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.select-bar label{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.85rem;font-weight:600;color:var(--muted);}
+.select-bar input[type=checkbox]{accent-color:var(--accent);}
+.q-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;}
+.q-card{background:var(--card);border-radius:14px;border:1.5px solid var(--border);overflow:hidden;transition:box-shadow .2s,transform .2s;display:flex;flex-direction:column;}
+.q-card:hover{box-shadow:0 8px 24px rgba(0,0,0,.1);transform:translateY(-2px);}
+.q-card.selected{border-color:#3949ab;box-shadow:0 0 0 2px rgba(57,73,171,.25);}
+.q-card-header{padding:12px 14px;background:#f8fafc;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.q-card-header input[type=checkbox]{accent-color:var(--primary);}
+.q-badge{padding:3px 9px;border-radius:20px;font-size:.72rem;font-weight:700;}
+.badge-mcq{background:#dbeafe;color:#1d4ed8;}
+.badge-num{background:#fef3c7;color:#92400e;}
+.badge-desc{background:#f3e8ff;color:#6b21a8;}
+.badge-code{background:#ecfdf5;color:#065f46;}
+.badge-ai{background:#fce7f3;color:#9d174d;}
+.q-hierarchy{flex:1;font-size:.7rem;color:var(--muted);font-weight:500;}
+.q-card-body{padding:14px;flex:1;}
+.q-text{font-size:.875rem;line-height:1.65;color:var(--text);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;}
+.q-options{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:3px;}
+.q-options span{background:#f8fafc;border:1px solid var(--border);padding:3px 7px;border-radius:5px;font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.q-card-footer{padding:10px 14px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.q-meta-small{font-size:.72rem;color:var(--muted);}
+.del-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.78rem;transition:color .2s;display:flex;align-items:center;gap:4px;}
+.del-btn:hover{color:var(--danger);}
+.empty-state{text-align:center;padding:80px 20px;color:var(--muted);}
+.empty-state i{font-size:4rem;margin-bottom:20px;color:#cbd5e1;}
+.empty-state h2{font-size:1.4rem;font-weight:700;margin-bottom:10px;}
+.empty-state p{font-size:.9rem;line-height:1.7;}
+.empty-state .cta{display:inline-flex;align-items:center;gap:8px;margin-top:20px;padding:12px 24px;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;border-radius:12px;text-decoration:none;font-weight:600;font-size:.9rem;}
+
+/* ── MODALS ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:9000;align-items:center;justify-content:center;}
+.modal-overlay.show{display:flex;}
+.modal{background:var(--card);border-radius:20px;padding:28px;max-width:580px;width:95%;box-shadow:0 20px 60px rgba(0,0,0,.25);max-height:90vh;overflow-y:auto;}
+.modal-lg{max-width:820px;}
+.modal h3{font-size:1.1rem;font-weight:700;color:var(--primary);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.modal .form-group{margin-bottom:14px;}
+.modal label{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:6px;}
+.modal input,.modal select{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:9px;font-family:inherit;font-size:.875rem;outline:none;}
+.modal input:focus,.modal select:focus{border-color:var(--primary-light);}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;}
+
+/* Preview modal question list */
+.preview-q-list{display:flex;flex-direction:column;gap:10px;max-height:400px;overflow-y:auto;margin-bottom:16px;}
+.preview-q-item{background:#f8fafc;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;}
+.preview-q-item .pq-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.preview-q-item .pq-num{font-weight:700;color:var(--primary);font-size:.82rem;}
+.preview-q-item .pq-type{font-size:.72rem;padding:2px 8px;border-radius:12px;font-weight:600;}
+.preview-q-item .pq-hier{font-size:.7rem;color:var(--muted);flex:1;}
+.preview-q-item .pq-text{font-size:.85rem;line-height:1.6;}
+.preview-q-item .pq-opts{margin-top:6px;display:grid;grid-template-columns:1fr 1fr;gap:3px;}
+.preview-q-item .pq-opts span{background:#fff;border:1px solid var(--border);padding:3px 7px;border-radius:5px;font-size:.75rem;}
+.preview-q-item .pq-ans{font-size:.78rem;color:var(--accent);font-weight:600;margin-top:5px;}
+.preview-info-bar{background:#eff6ff;border:1px solid #bae6fd;border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:.85rem;color:#0369a1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+
+.toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:#fff;padding:12px 20px;border-radius:12px;font-size:.875rem;font-weight:500;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,.2);transform:translateY(80px);opacity:0;transition:all .3s;}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* Loading spinner */
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+</style>
+    {{ theme_style_tag|safe }}
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <h2><i class="fas fa-database"></i> Question Bank</h2>
+    <p>Select hierarchy to browse &amp; pick questions</p>
+  </div>
+  <div class="filter-form" id="filter-form">
+
+    <!-- STEP 1: Board -->
+    <div class="filter-group">
+      <label><span class="step-num active" id="sn1">1</span> Board</label>
+      <select id="sb-board" onchange="cascadeLoadClasses()">
+        <option value="">— Select Board —</option>
+        {% for b in all_boards %}<option value="{{ b }}" {% if f_board==b %}selected{% endif %}>{{ b }}</option>{% endfor %}
+      </select>
+    </div>
+
+    <!-- STEP 2: Class -->
+    <div class="filter-group">
+      <label><span class="step-num" id="sn2">2</span> Class</label>
+      <select id="sb-class" onchange="cascadeLoadSubjects()" {% if not f_board %}disabled{% endif %}>
+        <option value="">— Select Class —</option>
+        {% for n in range(1,13) %}<option value="{{ n }}" {% if f_class==n|string %}selected{% endif %}>Class {{ n }}</option>{% endfor %}
+      </select>
+    </div>
+
+    <!-- STEP 3: Subject -->
+    <div class="filter-group">
+      <label><span class="step-num" id="sn3">3</span> Subject</label>
+      <select id="sb-subject" onchange="cascadeLoadChapters()" {% if not f_class %}disabled{% endif %}>
+        <option value="">— Select Subject —</option>
+        {% for s in subjects %}<option value="{{ s }}" {% if f_subject==s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+    </div>
+
+    <!-- STEP 4: Chapter -->
+    <div class="filter-group">
+      <label><span class="step-num" id="sn4">4</span> Chapter</label>
+      <select id="sb-chapter" onchange="cascadeLoadTopics()" {% if not f_subject %}disabled{% endif %}>
+        <option value="">— Select Chapter —</option>
+        {% for ch in chapters %}<option value="{{ ch }}" {% if f_chapter==ch %}selected{% endif %}>{{ ch }}</option>{% endfor %}
+      </select>
+    </div>
+
+    <!-- STEP 5: Topic -->
+    <div class="filter-group">
+      <label><span class="step-num" id="sn5">5</span> Topic</label>
+      <select id="sb-topic" onchange="cascadeLoadQuestions()" disabled>
+        <option value="">— All Topics —</option>
+      </select>
+    </div>
+
+    <!-- STEP 6: Question Type Filter -->
+    <div class="filter-group">
+      <label><i class="fas fa-tag" style="font-size:.65rem;"></i> Question Type</label>
+      <select id="sb-qtype" onchange="cascadeLoadQuestions()">
+        <option value="">All Types</option>
+        {% for t in ['MCQ','Numerical','Descriptive','Coding'] %}<option value="{{ t }}" {% if f_type==t %}selected{% endif %}>{{ t }}</option>{% endfor %}
+      </select>
+    </div>
+
+    <!-- STEP 6: Question List -->
+    <div class="q-list-section" id="q-list-section" style="display:none;">
+      <div class="q-list-header">
+        <span id="q-list-count">0 questions</span>
+        <label style="font-size:.7rem;color:rgba(255,255,255,.6);cursor:pointer;"><input type="checkbox" id="select-all-qs" onchange="toggleAllSidebarQs(this)" style="accent-color:var(--accent);"> All</label>
+      </div>
+      <div class="q-list-scroll" id="q-list-scroll">
+        <div class="q-list-empty">Select a chapter / topic above</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="filter-actions">
+    <button class="btn-filter btn-apply" id="browse-btn" onclick="applyBrowseFilter()"><i class="fas fa-search"></i> Browse Selected</button>
+    <button class="btn-filter btn-generate-sel" id="preview-sel-btn" onclick="openPreviewModal()" style="display:none;"><i class="fas fa-eye"></i> Preview &amp; Generate</button>
+    <a href="/question-bank" class="btn-filter btn-reset"><i class="fas fa-times"></i> Clear Filters</a>
+    {% if is_admin %}<a href="/question-bank/papers" class="btn-filter btn-reset"><i class="fas fa-file-pdf"></i> All Papers</a>{% endif %}
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+  <div class="topbar">
+    <h1><i class="fas fa-database" style="color:var(--primary-light);"></i> Question Bank</h1>
+    <div class="topbar-actions">
+      <a href="/question-bank/upload" class="btn-action btn-upload"><i class="fas fa-cloud-upload-alt"></i> Upload File</a>
+      <a href="/question-bank/generate" class="btn-action btn-gen"><i class="fas fa-robot"></i> AI Generate</a>
+      <button class="btn-action btn-export" id="export-btn" onclick="openExportModal()"><i class="fas fa-file-word"></i> Export Word</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+      <div><div class="stat-val">{{ total_approved }}</div><div class="stat-lbl">Approved Questions</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon orange"><i class="fas fa-clock"></i></div>
+      <div><div class="stat-val">{{ total_pending }}</div><div class="stat-lbl">Pending Review</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon blue"><i class="fas fa-file-pdf"></i></div>
+      <div><div class="stat-val">{{ total_papers }}</div><div class="stat-lbl">Files Uploaded</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon purple"><i class="fas fa-filter"></i></div>
+      <div><div class="stat-val">{{ items|length }}</div><div class="stat-lbl">Matching Filter</div></div>
+    </div>
+  </div>
+
+  <!-- Active filters -->
+  <div class="active-filters">
+    {% if f_board %}<span class="filter-chip"><i class="fas fa-layer-group"></i> {{ f_board }}</span>{% endif %}
+    {% if f_class %}<span class="filter-chip"><i class="fas fa-graduation-cap"></i> Class {{ f_class }}</span>{% endif %}
+    {% if f_subject %}<span class="filter-chip"><i class="fas fa-book"></i> {{ f_subject }}</span>{% endif %}
+    {% if f_chapter %}<span class="filter-chip"><i class="fas fa-bookmark"></i> {{ f_chapter }}</span>{% endif %}
+    {% if f_type %}<span class="filter-chip"><i class="fas fa-tag"></i> {{ f_type }}</span>{% endif %}
+  </div>
+
+  <div class="content">
+    {% if items %}
+    <div class="results-header">
+      <h2>{{ items|length }} question{{ 's' if items|length != 1 else '' }} found</h2>
+      <div class="select-bar">
+        <label><input type="checkbox" id="check-all" onchange="toggleAll(this)"> Select All</label>
+        <span id="selected-count" style="font-size:.82rem;color:var(--muted);">0 selected</span>
+        <button class="btn-action btn-export btn-sm" onclick="openPreviewSelectedModal()"><i class="fas fa-eye"></i> Preview Selected</button>
+      </div>
+    </div>
+    <div class="q-grid" id="q-grid">
+    {% for item in items %}
+    <div class="q-card" id="qcard-{{ item.id }}" data-id="{{ item.id }}" data-q="{{ item | tojson | e }}">
+      <div class="q-card-header">
+        <input type="checkbox" class="q-chk" onchange="updateSelection(this)">
+        {% if item.question_type == 'MCQ' %}<span class="q-badge badge-mcq">MCQ</span>
+        {% elif item.question_type == 'Numerical' %}<span class="q-badge badge-num">Numerical</span>
+        {% elif item.question_type == 'Coding' %}<span class="q-badge badge-code">Coding</span>
+        {% else %}<span class="q-badge badge-desc">Descriptive</span>{% endif %}
+        {% if item.ai_generated %}<span class="q-badge badge-ai" title="AI-generated">AI</span>{% endif %}
+        {% if item.image_path %}<span class="q-badge" style="background:#e0f2fe;color:#0284c7;font-weight:700;" title="Includes Diagram"><i class="fas fa-image"></i> Diagram</span>{% endif %}
+        <div class="q-hierarchy">{{ item.board }} · C{{ item.class }} · {{ item.subject }}</div>
+      </div>
+      <div class="q-card-body">
+        <div class="q-text">{{ item.raw_question_text }}</div>
+        {% if item.image_path %}
+        <div class="q-img-preview" style="margin:10px 0;text-align:center;background:#f8fafc;padding:8px;border-radius:10px;border:1px solid var(--border);">
+          <img src="{{ '/' + item.image_path.lstrip('/') }}" alt="Question Diagram" style="max-height:160px;max-width:100%;object-fit:contain;border-radius:6px;cursor:pointer;" onclick="window.open(this.src,'_blank')" onerror="this.parentElement.style.display='none'">
+        </div>
+        {% endif %}
+        {% if item.raw_options and item.raw_options != '[]' %}
+        <div class="q-options" id="qopts-{{ item.id }}">
+          <script>
+          (function(){
+            try{var opts=JSON.parse({{ item.raw_options | tojson }});
+            document.addEventListener('DOMContentLoaded',function(){
+              var c=document.getElementById('qopts-{{ item.id }}');
+              if(c)opts.slice(0,4).forEach(function(o){var s=document.createElement('span');s.textContent=o;c.appendChild(s);});
+            });}catch(e){}
+          })();
+          </script>
+        </div>
+        {% endif %}
+      </div>
+      <div class="q-card-footer">
+        <div class="q-meta-small">
+          <i class="fas fa-bookmark" style="color:var(--primary-light);"></i> {{ item.chapter|truncate(28,True,'…') }}
+          {% if item.source_page %} · pg.{{ item.source_page }}{% endif %}
+        </div>
+        <button class="del-btn" onclick="deleteItem({{ item.id }}, this)"><i class="fas fa-trash"></i> Remove</button>
+      </div>
+    </div>
+    {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-database"></i>
+      <h2>No questions yet</h2>
+      {% if f_board or f_class or f_subject or f_chapter or f_type %}
+      <p>No approved questions match the current filters.<br>Try clearing some filters or upload a new file.</p>
+      <a href="/question-bank" class="cta"><i class="fas fa-times"></i> Clear Filters</a>
+      {% else %}
+      <p>Your Question Bank is empty. Upload a PDF, DOC, or image to get started.<br>Gemini Vision will automatically extract and structure every question.</p>
+      <a href="/question-bank/upload" class="cta"><i class="fas fa-cloud-upload-alt"></i> Upload Your First File</a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</main>
+
+<!-- ══ EXPORT MODAL ══ -->
+<div class="modal-overlay" id="export-modal">
+  <div class="modal">
+    <h3><i class="fas fa-file-word" style="color:#1d4ed8;"></i> Export to Word</h3>
+    <p style="font-size:.875rem;color:var(--muted);margin-bottom:16px;">Selected questions will be exported as a Word document with native, editable equations.</p>
+    <div class="form-group">
+      <label>Document Title</label>
+      <input type="text" id="export-title" value="Question Bank — RRB CBT" placeholder="Export title...">
+    </div>
+    <div id="export-info" style="font-size:.85rem;color:var(--accent);font-weight:600;margin-bottom:4px;"></div>
+    <div class="modal-footer">
+      <button class="btn-action btn-outline btn-sm" onclick="closeExportModal()">Cancel</button>
+      <button class="btn-action btn-export btn-sm" onclick="doExport()"><i class="fas fa-download"></i> Download .docx</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PREVIEW MODAL (from sidebar selection) ══ -->
+<div class="modal-overlay" id="preview-modal">
+  <div class="modal modal-lg">
+    <h3><i class="fas fa-eye" style="color:var(--primary-light);"></i> Preview Questions Before Saving</h3>
+    <div class="preview-info-bar">
+      <span id="preview-count-info">0 questions selected</span>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <label style="font-size:.82rem;font-weight:600;color:#0369a1;">
+          <input type="checkbox" id="preview-auto-approve" checked style="accent-color:var(--accent);"> Auto-approve
+        </label>
+      </div>
+    </div>
+    <div class="preview-q-list" id="preview-q-list"></div>
+    <div class="modal-footer">
+      <button class="btn-action btn-outline btn-sm" onclick="closePreviewModal()">Cancel</button>
+      <button class="btn-action btn-export btn-sm" onclick="exportPreviewWord()"><i class="fas fa-file-word"></i> Export Word</button>
+      <button class="btn-action btn-gen btn-sm" onclick="savePreviewQuestions()"><i class="fas fa-save"></i> Save to Test Paper</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PREVIEW SELECTED (from grid checkboxes) ══ -->
+<div class="modal-overlay" id="preview-selected-modal">
+  <div class="modal modal-lg">
+    <h3><i class="fas fa-eye" style="color:var(--primary-light);"></i> Preview Selected Questions</h3>
+    <div class="preview-info-bar">
+      <span id="preview-sel-count-info">0 questions selected</span>
+    </div>
+    <div class="preview-q-list" id="preview-sel-q-list"></div>
+    <div class="modal-footer">
+      <button class="btn-action btn-outline btn-sm" onclick="document.getElementById('preview-selected-modal').classList.remove('show')">Close</button>
+      <button class="btn-action btn-export btn-sm" onclick="doExport()"><i class="fas fa-file-word"></i> Export Word</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Cascade state ──────────────────────────────────────────────────────────
+let sbChapters = [];
+let sbTopics = [];
+let sbQuestions = [];
+let selectedQIds = new Set();
+
+function setStepActive(n){
+  for(let i=1;i<=5;i++){
+    const el=document.getElementById('sn'+i);
+    if(el) el.classList.toggle('active', i<=n);
+  }
+}
+
+function cascadeLoadClasses(){
+  const board=document.getElementById('sb-board').value;
+  const classEl=document.getElementById('sb-class');
+  classEl.disabled=!board;
+  if(!board){resetFromClass();return;}
+  // Classes are always 1-12, just enable
+  classEl.disabled=false;
+  setStepActive(1);
+}
+
+function cascadeLoadSubjects(){
+  const board=document.getElementById('sb-board').value;
+  const cls=document.getElementById('sb-class').value;
+  const subjEl=document.getElementById('sb-subject');
+  subjEl.innerHTML='<option value="">— Select Subject —</option>';
+  subjEl.disabled=true;
+  resetFromSubject();
+  if(!board||!cls)return;
+  setStepActive(2);
+  fetch(`/api/qb/subjects?board=${encodeURIComponent(board)}&class=${encodeURIComponent(cls)}`)
+    .then(r=>r.json()).then(subs=>{
+      subjEl.disabled=false;
+      subs.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;subjEl.appendChild(o);});
+    });
+}
+
+function cascadeLoadChapters(){
+  const board=document.getElementById('sb-board').value;
+  const cls=document.getElementById('sb-class').value;
+  const subj=document.getElementById('sb-subject').value;
+  const chapEl=document.getElementById('sb-chapter');
+  chapEl.innerHTML='<option value="">— Select Chapter —</option>';
+  chapEl.disabled=true;
+  resetFromChapter();
+  if(!subj)return;
+  setStepActive(3);
+  fetch(`/api/qb/chapters?board=${encodeURIComponent(board)}&class=${encodeURIComponent(cls)}&subject=${encodeURIComponent(subj)}`)
+    .then(r=>r.json()).then(chs=>{
+      chapEl.disabled=false;
+      sbChapters=chs;
+      chs.forEach(ch=>{const o=document.createElement('option');o.value=ch;o.textContent=ch;chapEl.appendChild(o);});
+    });
+}
+
+function cascadeLoadTopics(){
+  const board=document.getElementById('sb-board').value;
+  const cls=document.getElementById('sb-class').value;
+  const subj=document.getElementById('sb-subject').value;
+  const chap=document.getElementById('sb-chapter').value;
+  const topEl=document.getElementById('sb-topic');
+  topEl.innerHTML='<option value="">— All Topics —</option>';
+  topEl.disabled=true;
+  resetFromTopic();
+  if(!chap){cascadeLoadQuestions();return;}
+  setStepActive(4);
+  fetch(`/api/qb/topics?board=${encodeURIComponent(board)}&class=${encodeURIComponent(cls)}&subject=${encodeURIComponent(subj)}&chapter=${encodeURIComponent(chap)}`)
+    .then(r=>r.json()).then(tops=>{
+      sbTopics=tops;
+      if(tops.length){
+        topEl.disabled=false;
+        tops.forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;topEl.appendChild(o);});
+      }
+      cascadeLoadQuestions();
+    });
+}
+
+function cascadeLoadQuestions(){
+  const board=document.getElementById('sb-board').value;
+  const cls=document.getElementById('sb-class').value;
+  const subj=document.getElementById('sb-subject').value;
+  const chap=document.getElementById('sb-chapter').value;
+  const topic=document.getElementById('sb-topic').value;
+  const qtype=document.getElementById('sb-qtype').value;
+  const listSection=document.getElementById('q-list-section');
+  const listScroll=document.getElementById('q-list-scroll');
+  const countEl=document.getElementById('q-list-count');
+  const previewBtn=document.getElementById('preview-sel-btn');
+
+  if(!cls&&!subj&&!chap){
+    listSection.style.display='none';
+    previewBtn.style.display='none';
+    return;
+  }
+  setStepActive(5);
+  listSection.style.display='block';
+  listScroll.innerHTML='<div class="q-list-empty"><span class="spinner"></span> Loading...</div>';
+
+  const params=new URLSearchParams();
+  if(board) params.set('board',board);
+  if(cls) params.set('class',cls);
+  if(subj) params.set('subject',subj);
+  if(chap) params.set('chapter',chap);
+  if(topic) params.set('topic',topic);
+  if(qtype) params.set('type',qtype);
+
+  fetch('/api/qb/questions?'+params.toString())
+    .then(r=>r.json()).then(qs=>{
+      sbQuestions=qs;
+      countEl.textContent=qs.length+' question'+(qs.length!==1?'s':'');
+      if(!qs.length){
+        listScroll.innerHTML='<div class="q-list-empty">No approved questions for this filter</div>';
+        previewBtn.style.display='none';
+        return;
+      }
+      previewBtn.style.display='flex';
+      listScroll.innerHTML='';
+      qs.forEach((q,i)=>{
+        const div=document.createElement('div');
+        div.className='q-list-item'+(selectedQIds.has(q.id)?' selected':'');
+        div.innerHTML=`<input type="checkbox" class="sb-q-chk" data-id="${q.id}" ${selectedQIds.has(q.id)?'checked':''} onchange="toggleSidebarQ(this,${q.id})">
+          <span>${i+1}. ${truncate(q.raw_question_text,60)}</span>`;
+        listScroll.appendChild(div);
+      });
+      updatePreviewBtnLabel();
+    }).catch(()=>{
+      listScroll.innerHTML='<div class="q-list-empty">Error loading questions</div>';
+    });
+}
+
+function toggleSidebarQ(chk, id){
+  if(chk.checked) selectedQIds.add(id); else selectedQIds.delete(id);
+  chk.closest('.q-list-item').classList.toggle('selected',chk.checked);
+  updatePreviewBtnLabel();
+}
+function toggleAllSidebarQs(master){
+  document.querySelectorAll('.sb-q-chk').forEach(chk=>{
+    chk.checked=master.checked;
+    const id=parseInt(chk.dataset.id);
+    if(master.checked) selectedQIds.add(id); else selectedQIds.delete(id);
+    chk.closest('.q-list-item').classList.toggle('selected',master.checked);
+  });
+  updatePreviewBtnLabel();
+}
+function updatePreviewBtnLabel(){
+  const btn=document.getElementById('preview-sel-btn');
+  const n=selectedQIds.size;
+  if(n>0){btn.style.display='flex';btn.innerHTML=`<i class="fas fa-eye"></i> Preview &amp; Export (${n})`;}
+  else{btn.innerHTML=`<i class="fas fa-eye"></i> Preview &amp; Generate`;}
+}
+
+function applyBrowseFilter(){
+  const board=document.getElementById('sb-board').value;
+  const cls=document.getElementById('sb-class').value;
+  const subj=document.getElementById('sb-subject').value;
+  const chap=document.getElementById('sb-chapter').value;
+  const topic=document.getElementById('sb-topic').value;
+  const qtype=document.getElementById('sb-qtype').value;
+  const params=new URLSearchParams();
+  if(board) params.set('board',board);
+  if(cls) params.set('class',cls);
+  if(subj) params.set('subject',subj);
+  if(chap) params.set('chapter',chap);
+  if(topic) params.set('chapter',topic); // reuse chapter filter
+  if(qtype) params.set('type',qtype);
+  window.location.href='/question-bank?'+params.toString();
+}
+
+// ── Reset helpers ──
+function resetFromClass(){document.getElementById('sb-class').innerHTML='<option value="">— Select Class —</option>';resetFromSubject();}
+function resetFromSubject(){const s=document.getElementById('sb-subject');s.innerHTML='<option value="">— Select Subject —</option>';s.disabled=true;resetFromChapter();}
+function resetFromChapter(){const c=document.getElementById('sb-chapter');c.innerHTML='<option value="">— Select Chapter —</option>';c.disabled=true;resetFromTopic();}
+function resetFromTopic(){const t=document.getElementById('sb-topic');t.innerHTML='<option value="">— All Topics —</option>';t.disabled=true;document.getElementById('q-list-section').style.display='none';}
+
+// ── Preview Modal (from sidebar) ──────────────────────────────────────────
+function openPreviewModal(){
+  const ids=Array.from(selectedQIds);
+  const qs=ids.length ? sbQuestions.filter(q=>ids.includes(q.id)) : sbQuestions.slice(0,50);
+  if(!qs.length){showToast('No questions selected. Select from the list first.');return;}
+  renderPreviewList('preview-q-list', qs);
+  document.getElementById('preview-count-info').textContent=qs.length+' question'+(qs.length!==1?'s':'')+' selected';
+  document.getElementById('preview-modal').classList.add('show');
+}
+function closePreviewModal(){document.getElementById('preview-modal').classList.remove('show');}
+
+// ── Preview Modal (from grid checkboxes) ──────────────────────────────────
+function openPreviewSelectedModal(){
+  const ids=getSelectedIds();
+  if(!ids.length){showToast('Select questions first (use checkboxes).');return;}
+  const qs=ids.map(id=>{
+    const card=document.getElementById('qcard-'+id);
+    try{return JSON.parse(card.dataset.q||'{}');}catch(e){return {};}
+  }).filter(q=>q.id);
+  renderPreviewList('preview-sel-q-list', qs);
+  document.getElementById('preview-sel-count-info').textContent=qs.length+' question'+(qs.length!==1?'s':'')+' selected';
+  document.getElementById('preview-selected-modal').classList.add('show');
+}
+
+function renderPreviewList(containerId, qs){
+  const container=document.getElementById(containerId);
+  container.innerHTML='';
+  qs.forEach((q,i)=>{
+    const typeBadge=getBadgeClass(q.question_type);
+    let opts='';
+    try{
+      const arr=JSON.parse(q.raw_options||'[]');
+      if(arr.length) opts=`<div class="pq-opts">${arr.slice(0,4).map(o=>`<span>${escapeHtml(String(o))}</span>`).join('')}</div>`;
+    }catch(e){}
+    const ans=q.raw_answer?`<div class="pq-ans">✓ Answer: ${escapeHtml(q.raw_answer)}</div>`:'';
+    const div=document.createElement('div');
+    div.className='preview-q-item';
+    div.innerHTML=`
+      <div class="pq-head">
+        <span class="pq-num">Q${i+1}</span>
+        <span class="q-badge ${typeBadge} pq-type">${q.question_type||'MCQ'}</span>
+        <span class="pq-hier">${escapeHtml((q.board||'')+' · C'+(q.class||'')+' · '+(q.subject||'')+' · '+(q.chapter||''))}</span>
+      </div>
+      <div class="pq-text">${escapeHtml(q.raw_question_text||'')}</div>
+      ${q.image_path ? `<div style="text-align:center;margin:8px 0;"><img src="/${q.image_path.replace(/^\/+/, '')}" alt="Diagram" style="max-height:140px;max-width:100%;border-radius:6px;border:1px solid #cbd5e1;background:#fff;" onerror="this.style.display='none'"></div>` : ''}
+      ${opts}${ans}`;
+    container.appendChild(div);
+  });
+}
+
+function exportPreviewWord(){
+  const ids=Array.from(selectedQIds);
+  if(!ids.length){
+    // export all shown
+    const qs=sbQuestions;
+    if(!qs.length){showToast('No questions to export.');return;}
+    doExportIds(qs.map(q=>q.id));
+  } else {
+    doExportIds(ids);
+  }
+  closePreviewModal();
+}
+
+function savePreviewQuestions(){
+  showToast('Questions are already saved in the bank. Use Export Word to download them.');
+  closePreviewModal();
+}
+
+// ── Grid helpers ───────────────────────────────────────────────────────────
+function toggleAll(master){
+  document.querySelectorAll('.q-chk').forEach(c=>{
+    c.checked=master.checked;
+    c.closest('.q-card').classList.toggle('selected',master.checked);
+  });
+  updateSelectedCount();
+}
+function updateSelection(chk){
+  chk.closest('.q-card').classList.toggle('selected',chk.checked);
+  updateSelectedCount();
+}
+function updateSelectedCount(){
+  const n=document.querySelectorAll('.q-chk:checked').length;
+  document.getElementById('selected-count').textContent=n+' selected';
+}
+function getSelectedIds(){
+  return Array.from(document.querySelectorAll('.q-chk:checked')).map(c=>parseInt(c.closest('.q-card').dataset.id));
+}
+
+function deleteItem(id, btn){
+  if(!confirm('Remove this question from the bank?'))return;
+  fetch('/question-bank/item/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id})})
+    .then(r=>r.json()).then(d=>{
+      if(d.status==='ok'){document.getElementById('qcard-'+id).remove();showToast('Question removed');}
+    });
+}
+
+// ── Export helpers ─────────────────────────────────────────────────────────
+function openExportModal(){
+  const ids=getSelectedIds();
+  if(!ids.length){showToast('Select questions first (use checkboxes).');return;}
+  document.getElementById('export-info').textContent=ids.length+' question(s) selected for export';
+  document.getElementById('export-modal').classList.add('show');
+}
+function closeExportModal(){document.getElementById('export-modal').classList.remove('show');}
+function doExport(){
+  doExportIds(getSelectedIds());
+}
+function doExportIds(ids){
+  const title=document.getElementById('export-title')?.value||'Question Bank Export';
+  if(!ids.length){showToast('No questions selected.');return;}
+  showToast('Generating Word document…');
+  fetch('/question-bank/export/word',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({item_ids:ids,title:title})
+  }).then(r=>{
+    if(!r.ok)return r.json().then(d=>{throw new Error(d.message||'Export failed');});
+    return r.blob();
+  }).then(blob=>{
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download='QB_Export.docx';a.click();
+    URL.revokeObjectURL(url);
+    closeExportModal();
+    showToast('✅ Word document downloaded!');
+  }).catch(e=>showToast('Export error: '+e.message));
+}
+
+// ── Utilities ──────────────────────────────────────────────────────────────
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+function truncate(str,n){return str&&str.length>n?str.substring(0,n)+'…':str;}
+function escapeHtml(s){const d=document.createElement('div');d.appendChild(document.createTextNode(s));return d.innerHTML;}
+function getBadgeClass(t){
+  if(t==='MCQ') return 'badge-mcq';
+  if(t==='Numerical') return 'badge-num';
+  if(t==='Coding') return 'badge-code';
+  return 'badge-desc';
+}
+
+// Close modals on overlay click
+['export-modal','preview-modal','preview-selected-modal'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',function(e){if(e.target===this)this.classList.remove('show');});
+});
+
+// Init cascade if filters already set from server
+window.addEventListener('DOMContentLoaded',function(){
+  {% if f_board %}
+  document.getElementById('sb-board').value='{{ f_board }}';
+  document.getElementById('sb-class').disabled=false;
+  {% endif %}
+  {% if f_class %}
+  document.getElementById('sb-class').value='{{ f_class }}';
+  document.getElementById('sb-subject').disabled=false;
+  {% endif %}
+  {% if f_chapter %}
+  document.getElementById('sb-chapter').value='{{ f_chapter }}';
+  {% endif %}
+  {% if f_type %}
+  document.getElementById('sb-qtype').value='{{ f_type }}';
+  {% endif %}
+});
+</script>
+</body>
+</html>

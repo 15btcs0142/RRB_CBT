@@ -1,3 +1,4 @@
+{% from "_datatable.html" import datatable_assets, page_header %}
 <!DOCTYPE html>
 <html lang="en">
 
@@ -7,6 +8,9 @@
   <title>Question Bank &amp; Descriptive Paper Generator — RRB CBT</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ui_states.css') }}">
+  {{ datatable_assets() }}
+  {{ theme_vars_tag|safe }}
   <style>
     *,
     *::before,
@@ -29,6 +33,12 @@
       --radius: 16px;
     }
 
+    html,
+    body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
     body {
       font-family: 'Poppins', sans-serif;
       background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
@@ -36,26 +46,34 @@
       color: #0f172a;
     }
 
+    body.is-iframe .hdr {
+      display: none !important;
+    }
+
+    body.is-iframe .wrap {
+      margin: 8px auto;
+    }
+
     /* ── HEADER ────────────────────────────────────────────────────────── */
     .hdr {
       background: linear-gradient(90deg, #0f172a, #1e1b4b);
       color: #fff;
-      padding: 14px 32px;
+      padding: 12px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.2);
       position: sticky;
       top: 0;
       z-index: 100;
     }
 
     .hdr h1 {
-      font-size: 1.25rem;
+      font-size: 1.15rem;
       font-weight: 700;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       letter-spacing: -0.3px;
     }
 
@@ -66,31 +84,31 @@
     .hdr-badge {
       background: rgba(99, 102, 241, 0.25);
       color: #c7d2fe;
-      padding: 4px 12px;
+      padding: 3px 10px;
       border-radius: 20px;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 600;
       border: 1px solid rgba(199, 210, 254, 0.3);
     }
 
     .hdr-links {
       display: flex;
-      gap: 12px;
+      gap: 10px;
     }
 
     .hdr-btn {
       background: rgba(255, 255, 255, 0.12);
       color: #fff;
-      padding: 8px 18px;
+      padding: 6px 14px;
       border-radius: 25px;
       text-decoration: none;
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       font-weight: 600;
       border: 1px solid rgba(255, 255, 255, 0.25);
       transition: all 0.2s ease;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .hdr-btn:hover {
@@ -101,11 +119,11 @@
     /* ── LAYOUT ────────────────────────────────────────────────────────── */
     .wrap {
       display: grid;
-      grid-template-columns: 520px 1fr;
-      gap: 24px;
+      grid-template-columns: minmax(400px, 490px) minmax(0, 1fr);
+      gap: 16px;
       max-width: 1650px;
-      margin: 16px auto;
-      padding: 0 24px;
+      margin: 12px auto;
+      padding: 0 16px;
       align-items: start;
     }
 
@@ -120,50 +138,78 @@
       -moz-appearance: textfield;
     }
 
-    /* ── FORM PANEL ────────────────────────────────────────────────────── */
+    /* ── FORM PANEL (Independent Viewport Scroll on Desktop) ───────────── */
     .form-panel {
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    @media (min-width: 1061px) {
+      .form-panel {
+        max-height: calc(100vh - 82px);
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+      body.is-iframe .form-panel {
+        max-height: calc(100vh - 20px);
+      }
+      body.is-iframe .preview-panel {
+        top: 10px;
+        height: calc(100vh - 20px);
+      }
+    }
+
+    @media (max-width: 1060px) {
+      .wrap {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 0 12px;
+      }
+      .preview-panel {
+        position: static !important;
+        height: 70vh !important;
+      }
     }
 
     .card {
       background: #ffffff;
-      border-radius: var(--radius);
-      padding: 22px 24px;
+      border-radius: 14px;
+      padding: 15px 17px;
       box-shadow: var(--shadow);
       border: 1px solid var(--border);
-      transition: all 0.25s ease;
+      transition: all 0.2s ease;
     }
 
     .card:hover {
-      box-shadow: 0 14px 35px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
       border-color: rgba(99, 102, 241, 0.3);
     }
 
     .card-title {
-      font-size: 0.98rem;
+      font-size: 0.92rem;
       font-weight: 700;
       color: var(--primary-dark);
-      margin-bottom: 16px;
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
-      gap: 10px;
-      border-bottom: 1.5px solid #f1f5f9;
-      padding-bottom: 12px;
+      gap: 8px;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 8px;
     }
 
     .card-title i {
       background: var(--primary-light);
       color: var(--primary);
-      padding: 6px 8px;
-      border-radius: 10px;
-      font-size: 0.95rem;
+      padding: 5px 7px;
+      border-radius: 8px;
+      font-size: 0.85rem;
       border: 1px solid #c7d2fe;
     }
 
     .fg {
-      margin-bottom: 14px;
+      margin-bottom: 10px;
+      min-width: 0;
     }
 
     .fg:last-child {
@@ -172,32 +218,37 @@
 
     .fg label {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: #475569;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
       text-transform: uppercase;
       letter-spacing: 0.02em;
     }
 
     .fg label i {
       color: var(--primary);
-      margin-right: 6px;
+      margin-right: 5px;
     }
 
     .fg input,
     .fg select,
     .fg textarea {
       width: 100%;
-      padding: 11px 15px;
+      padding: 8px 11px;
       border: 1.5px solid #cbd5e1;
-      border-radius: 12px;
+      border-radius: 9px;
       font-family: 'Poppins', sans-serif;
-      font-size: 0.88rem;
+      font-size: 0.83rem;
       font-weight: 500;
       transition: all 0.2s ease;
       background: #f8fafc;
       color: #0f172a;
+    }
+
+    .fg textarea {
+      min-height: 54px;
+      resize: vertical;
     }
 
     .fg input:focus,
@@ -205,13 +256,8 @@
     .fg textarea:focus {
       outline: none;
       border-color: var(--primary);
-      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.14);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
       background: #ffffff;
-    }
-
-    .fg textarea {
-      min-height: 75px;
-      resize: vertical;
     }
 
     .fg-row {
@@ -637,16 +683,28 @@
       background: linear-gradient(135deg, #0369a1 0%, #075985 100%);
     }
 
-    .tb-btn-doc {
-      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+    .tb-btn-docx {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
       color: #ffffff;
-      box-shadow: 0 2px 8px rgba(22, 163, 74, 0.25);
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+
+    .tb-btn-docx:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+      background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+    }
+
+    .tb-btn-doc {
+      background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(13, 148, 136, 0.25);
     }
 
     .tb-btn-doc:hover:not(:disabled) {
       transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.35);
-      background: linear-gradient(135deg, #15803d 0%, #166534 100%);
+      box-shadow: 0 6px 16px rgba(13, 148, 136, 0.35);
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
     }
 
     .tb-btn:disabled,
@@ -768,7 +826,7 @@
     {{ theme_style_tag|safe }}
 </head>
 
-<body>
+<body class="shine-unified">
 
   <!-- CIRCULAR PROCESSING OVERLAY WITH RRB LOGO -->
   <div id="circularLoadingOverlay" class="c-modal-overlay">
@@ -798,9 +856,21 @@
       <span class="hdr-badge" id="headerBadge">RRB CBT AI Engine</span>
     </h1>
     <div class="hdr-links">
+      <a href="{{ '/admin/test_history' if is_admin else '/teacher/test_history' }}" class="hdr-btn"><i
+          class="fas fa-history"></i> Paper History</a>
       <a href="javascript:void(0)" onclick="handleDashboardClick(event)" class="hdr-btn"><i
           class="fas fa-arrow-left"></i> Dashboard</a>
     </div>
+  </div>
+
+  <div style="max-width:1420px;margin:12px auto 0;padding:0 18px;">
+    {% call page_header(
+        title='Descriptive Paper & Question Bank Studio',
+        subtitle='Build board-aligned papers, worksheets, and practice sets with live printable preview',
+        refresh_id='dpRefreshBtn'
+    ) %}
+      <a href="{{ '/admin/test_history' if is_admin else '/teacher/test_history' }}" class="shine-dt-sec-btn">Paper History</a>
+    {% endcall %}
   </div>
 
   <div class="wrap">
@@ -814,7 +884,7 @@
       <div class="card">
         <div class="card-title"><i class="fas fa-file-signature"></i> Paper Identity &amp; Subject Setup</div>
 
-        <div class="fg-row" style="margin-bottom:14px;">
+        <div class="fg-row3" style="margin-bottom:14px;">
           <div class="fg">
             <label><i class="fas fa-file-invoice"></i>Paper Type</label>
             <select id="paperType" onchange="onPaperTypeChange(this.value)">
@@ -833,6 +903,17 @@
               <option value="State / Other Board">State / Other Board</option>
             </select>
           </div>
+          <div class="fg">
+            <label><i class="fas fa-microchip"></i>Question Source</label>
+            <select id="sourceModeSelect" onchange="onSourceModeChange(this.value)">
+              <option value="ai" selected>AI Engine (Fresh)</option>
+              <option value="exemplar">NCERT Exemplar Bank</option>
+            </select>
+          </div>
+        </div>
+        <div id="exemplarModeHint" style="display:none;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:10px;padding:8px 12px;font-size:0.78rem;margin-bottom:12px;">
+          <i class="fas fa-book-open" style="margin-right:6px;"></i>
+          <strong>NCERT Exemplar Bank Mode:</strong> Pulls pre-extracted questions &amp; diagrams from uploaded Exemplar PDFs matching Class, Subject, and Chapter (uses MCQ, Short/VS, and Long/CS counts).
         </div>
 
         {% if is_admin %}
@@ -1216,14 +1297,59 @@
           </div>
         </div>
 
+        <!-- Custom / Additional Question Type Selector (Dropdown with Other Manual Input) -->
+        <div id="customQTypeBuilder" style="margin-top:12px;padding:12px 14px;border:1.5px dashed #cbd5e1;border-radius:12px;background:#f8fafc;">
+          <div style="font-size:0.82rem;font-weight:700;color:#1e293b;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+            <span><i class="fas fa-plus-circle" style="color:#2563eb;margin-right:5px;"></i> Custom / Additional Question Types (with Choice &amp; Manual Entry)</span>
+            <span style="font-size:0.73rem;color:#64748b;">Select a type or choose &ldquo;Other (Enter Manually)...&rdquo;</span>
+          </div>
+          <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;align-items:end;">
+            <div class="fg" style="margin:0;">
+              <label style="font-size:0.72rem;margin-bottom:3px;">Question Type</label>
+              <select id="customQTypeSelect" onchange="onCustomQTypeSelectChange(this.value)" style="padding:7px 9px;font-size:0.82rem;">
+                <option value="Program / Code Writing">Program / Code Writing</option>
+                <option value="Output Tracing">Output Tracing</option>
+                <option value="Numerical Problem">Numerical Problem</option>
+                <option value="Diagram / Graph Based">Diagram / Graph Based</option>
+                <option value="Map Work">Map Work</option>
+                <option value="Match the Following">Match the Following</option>
+                <option value="Distinguish Between">Distinguish Between</option>
+                <option value="Proof / Derivation">Proof / Derivation</option>
+                <option value="Give Reasons">Give Reasons</option>
+                <option value="__other__">Other (Enter Manually)...</option>
+              </select>
+              <input type="text" id="customQTypeManual" placeholder="Enter question type manually..."
+                style="display:none;margin-top:5px;padding:7px 9px;font-size:0.82rem;">
+            </div>
+            <div class="fg" style="margin:0;">
+              <label style="font-size:0.72rem;margin-bottom:3px;">Printed Qs</label>
+              <input type="number" id="customQTypeCount" min="1" max="50" value="6" style="padding:7px 9px;font-size:0.82rem;">
+            </div>
+            <div class="fg" style="margin:0;">
+              <label style="font-size:0.72rem;margin-bottom:3px;">Attempt</label>
+              <input type="number" id="customQTypeAttempt" min="1" max="50" value="4" placeholder="All" style="padding:7px 9px;font-size:0.82rem;">
+            </div>
+            <div class="fg" style="margin:0;">
+              <label style="font-size:0.72rem;margin-bottom:3px;">Marks / Q</label>
+              <input type="number" id="customQTypeMarks" min="1" max="50" value="5" style="padding:7px 9px;font-size:0.82rem;">
+            </div>
+            <button type="button" onclick="addCustomQuestionTypeRow()"
+              style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:8px 13px;font-size:0.8rem;font-weight:700;cursor:pointer;white-space:nowrap;">
+              <i class="fas fa-plus"></i> Add Type
+            </button>
+          </div>
+          <div id="customQTypesList" style="margin-top:8px;display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+
         <div class="total-summary">
           <span><i class="fas fa-calculator" style="margin-right:6px;"></i> Total Blueprint Questions</span>
           <span id="totalBadge" class="total-chip">0 Questions</span>
         </div>
+        <div id="marksMismatchWarn" style="display:none;margin-top:8px;padding:8px 12px;border-radius:10px;background:#fef3c7;border:1px solid #fcd34d;color:#92400e;font-size:0.78rem;font-weight:600;align-items:center;gap:8px;"></div>
       </div>
 
       <!-- AI Instructions & Image -->
-      <div class="card">
+      <div class="card" id="aiInstructionsCard">
         <div class="card-title"><i class="fas fa-robot"></i> AI Instructions & Reference Diagram</div>
         <div class="fg">
           <label><i class="fas fa-magic"></i>Remarks / Custom AI Guidelines</label>
@@ -1259,8 +1385,11 @@
         <button class="tb-btn tb-btn-print tb-disabled" id="btnPrint" onclick="doPrint()" disabled>
           <i class="fas fa-print"></i> Print / PDF
         </button>
+        <button class="tb-btn tb-btn-docx tb-disabled" id="btnDocx" onclick="doDocx()" disabled>
+          <i class="fas fa-file-word"></i> Word (.docx)
+        </button>
         <button class="tb-btn tb-btn-doc tb-disabled" id="btnDoc" onclick="doDoc()" disabled>
-          <i class="fas fa-file-word"></i> Word (.doc)
+          <i class="fas fa-file-alt"></i> Word (.doc)
         </button>
       </div>
       <iframe id="previewFrame" class="preview-frame" title="Paper Preview"
@@ -1279,9 +1408,48 @@
     function handleDashboardClick(e) {
       if (e) e.preventDefault();
       if (window.parent && window.parent !== window) {
-        window.parent.location.href = IS_ADMIN ? '/admin/dashboard' : '/teacher_dashboard';
+        if (typeof window.parent.loadTab === 'function') {
+          window.parent.loadTab('dashboard');
+        } else {
+          window.parent.location.href = IS_ADMIN ? '/admin/dashboard' : '/teacher/dashboard';
+        }
       } else {
-        window.location.href = IS_ADMIN ? '/admin/dashboard' : '/teacher_dashboard';
+        window.location.href = IS_ADMIN ? '/admin/dashboard' : '/teacher/dashboard';
+      }
+    }
+
+    function onSourceModeChange(mode) {
+      const hint = document.getElementById('exemplarModeHint');
+      const aiCard = document.getElementById('aiInstructionsCard');
+      const isEx = (mode === 'exemplar');
+      if (hint) hint.style.display = isEx ? 'block' : 'none';
+      if (aiCard) aiCard.style.opacity = isEx ? '0.6' : '1';
+    }
+
+    let _curriculumSubjFetchSeq = 0;
+    async function loadCurriculumSubjects(cls, board) {
+      const seq = ++_curriculumSubjFetchSeq;
+      const cleanCls = String(cls || '').replace(/\D+/g, '') || String(cls || '').trim() || '10';
+      const cleanBoard = String(board || 'CBSE').trim() || 'CBSE';
+      try {
+        const res = await fetch(`/api/curriculum/subjects?class=${encodeURIComponent(cleanCls)}&board=${encodeURIComponent(cleanBoard)}`);
+        const data = await res.json();
+        if (seq !== _curriculumSubjFetchSeq) return [];
+        const subjects = (data && data.status === 'success' && Array.isArray(data.subjects)) ? data.subjects : [];
+        window._loadedCurriculumSubjects = subjects;
+        const dl = document.getElementById('subjectSuggestions');
+        if (dl) {
+          dl.innerHTML = '';
+          subjects.forEach(sub => {
+            const opt = document.createElement('option');
+            opt.value = sub;
+            dl.appendChild(opt);
+          });
+        }
+        return subjects;
+      } catch (err) {
+        console.warn('loadCurriculumSubjects failed:', err);
+        return [];
       }
     }
 
@@ -1292,7 +1460,7 @@
       if (cls) {
         await loadCurriculumSubjects(cls, board);
       }
-      applyOfficialBlueprint();
+      applyOfficialBlueprint(true);
       const sInput = document.getElementById('subjectInput');
       if (sInput && sInput.value) {
         onSubjectChange(sInput.value);
@@ -1305,7 +1473,7 @@
       if (cls) {
         await loadCurriculumSubjects(cls, board);
       }
-      applyOfficialBlueprint();
+      applyOfficialBlueprint(true);
       const sInput = document.getElementById('subjectInput');
       if (sInput && sInput.value) {
         onSubjectChange(sInput.value);
@@ -1324,7 +1492,10 @@
       const clsEl = document.getElementById('classInput');
       let cls = (clsEl ? clsEl.value.trim() : '') || '10';
       const board = document.getElementById('boardSelect') ? document.getElementById('boardSelect').value : 'CBSE';
-      applyOfficialBlueprint();
+      if (!IS_ADMIN && clsEl) {
+        populateTeacherSections(cls, subj);
+      }
+      applyOfficialBlueprint(true);
       if (!subj || !subj.trim()) {
         const cbox = document.getElementById('curriculumBox');
         if (cbox) cbox.style.display = 'none';
@@ -1424,14 +1595,50 @@
       renderCurriculumChips(filtered);
     }
 
+    function populateTeacherSections(cls, subj) {
+      const secEl = document.getElementById('sectionInput');
+      if (!secEl || IS_ADMIN) return;
+      const relevant = assignments.filter(a => {
+        if (String(a.class || '').trim() !== String(cls || '').trim()) return false;
+        if (subj && String(a.subject || '').trim() !== String(subj || '').trim()) return false;
+        return true;
+      });
+      const assignedSecs = new Set();
+      let allowAll = false;
+      if (!relevant.length) {
+        allowAll = true;
+      } else {
+        relevant.forEach(a => {
+          const s = String(a.section || '').trim().toUpperCase();
+          if (!s || s === 'ALL') allowAll = true;
+          else assignedSecs.add(s);
+        });
+      }
+      const list = allowAll ? ['A', 'B', 'C', 'D'] : Array.from(assignedSecs).sort();
+      const prev = secEl.value;
+      secEl.innerHTML = '';
+      list.forEach(s => {
+        const o = document.createElement('option');
+        o.value = s;
+        o.textContent = 'Section ' + s;
+        secEl.appendChild(o);
+      });
+      if (prev && list.includes(prev)) secEl.value = prev;
+    }
+
     function filterSubjects(cls) {
       const sel = document.getElementById('subjectInput');
       sel.innerHTML = '<option value="">Select Subject</option>';
-      assignments.filter(a => a.class === cls).forEach(a => {
+      const seenSubj = new Set();
+      assignments.filter(a => String(a.class || '').trim() === String(cls || '').trim()).forEach(a => {
+        const sub = String(a.subject || '').trim();
+        if (!sub || seenSubj.has(sub)) return;
+        seenSubj.add(sub);
         const o = document.createElement('option');
-        o.value = a.subject; o.textContent = a.subject;
+        o.value = sub; o.textContent = sub;
         sel.appendChild(o);
       });
+      populateTeacherSections(cls, '');
       onBoardOrClassChange();
     }
 
@@ -1451,6 +1658,77 @@
       if (val < minVal) val = minVal;
       if (val > maxLimit) val = maxLimit;
       el.value = val;
+      if (id.endsWith('Count') && window._bpAttemptMap) {
+        const key = id.replace(/Count$/, '');
+        delete window._bpAttemptMap[key];
+      }
+      updateTotal();
+    }
+
+    window._bpAttemptMap = {};
+    window._customQuestionTypes = [];
+
+    function onCustomQTypeSelectChange(val) {
+      const inp = document.getElementById('customQTypeManual');
+      if (!inp) return;
+      if (val === '__other__') {
+        inp.style.display = 'block';
+        inp.focus();
+      } else {
+        inp.style.display = 'none';
+      }
+    }
+
+    function renderCustomQuestionTypes() {
+      const box = document.getElementById('customQTypesList');
+      if (!box) return;
+      if (!window._customQuestionTypes.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = window._customQuestionTypes.map((ct, idx) => {
+        const effAtt = (ct.attempt > 0 && ct.attempt <= ct.count) ? ct.attempt : ct.count;
+        const choiceTxt = effAtt < ct.count ? ` (Attempt ${effAtt} of ${ct.count})` : '';
+        const escT = String(ct.type || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;font-size:0.8rem;">
+          <span><strong>${escT}</strong> &bull; ${ct.count} Qs${choiceTxt} &times; ${ct.marks}m = <strong>${effAtt * ct.marks} Marks</strong></span>
+          <button type="button" onclick="removeCustomQuestionTypeRow(${idx})" style="background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;border-radius:6px;padding:2px 8px;font-weight:700;cursor:pointer;">&times;</button>
+        </div>`;
+      }).join('');
+    }
+
+    function addCustomQuestionTypeRow() {
+      const sel = document.getElementById('customQTypeSelect');
+      const man = document.getElementById('customQTypeManual');
+      let tName = sel ? sel.value : '';
+      if (tName === '__other__') {
+        tName = man ? man.value.trim() : '';
+        if (!tName) {
+          showAlert('Please enter a custom Question Type name before adding.');
+          if (man) man.focus();
+          return;
+        }
+      }
+      const cnt = Math.max(1, parseInt(document.getElementById('customQTypeCount').value || '1', 10));
+      const rawAtt = parseInt(document.getElementById('customQTypeAttempt').value || cnt, 10);
+      const att = (rawAtt > 0 && rawAtt <= cnt) ? rawAtt : cnt;
+      const marks = Math.max(1, parseInt(document.getElementById('customQTypeMarks').value || '1', 10));
+      window._customQuestionTypes.push({
+        type: tName,
+        title: tName,
+        count: cnt,
+        attempt: att,
+        marks,
+        instruction: att < cnt ? `Attempt any ${att} out of ${cnt} questions.` : ''
+      });
+      if (man && sel && sel.value === '__other__') man.value = '';
+      renderCustomQuestionTypes();
+      updateTotal();
+    }
+
+    function removeCustomQuestionTypeRow(idx) {
+      window._customQuestionTypes.splice(idx, 1);
+      renderCustomQuestionTypes();
       updateTotal();
     }
 
@@ -1459,28 +1737,54 @@
       const isGraded = ['Descriptive Paper', 'DPP'].includes(pType);
 
       const types = [
-        { countId: 'mcqCount', marksId: 'mcqMarks' },
-        { countId: 'fibCount', marksId: 'fibMarks' },
-        { countId: 'tfCount', marksId: 'tfMarks' },
-        { countId: 'arCount', marksId: 'arMarks' },
-        { countId: 'vsCount', marksId: 'vsMarks' },
-        { countId: 'shCount', marksId: 'shMarks' },
-        { countId: 'lgCount', marksId: 'lgMarks' },
-        { countId: 'csCount', marksId: 'csMarks' }
+        { key: 'mcq', countId: 'mcqCount', marksId: 'mcqMarks' },
+        { key: 'fib', countId: 'fibCount', marksId: 'fibMarks' },
+        { key: 'tf',  countId: 'tfCount',  marksId: 'tfMarks' },
+        { key: 'ar',  countId: 'arCount',  marksId: 'arMarks' },
+        { key: 'vs',  countId: 'vsCount',  marksId: 'vsMarks' },
+        { key: 'sh',  countId: 'shCount',  marksId: 'shMarks' },
+        { key: 'lg',  countId: 'lgCount',  marksId: 'lgMarks' },
+        { key: 'cs',  countId: 'csCount',  marksId: 'csMarks' }
       ];
       let totalQ = 0;
+      let attemptQ = 0;
       let totalM = 0;
       types.forEach(t => {
         const q = parseInt(document.getElementById(t.countId).value) || 0;
         const m = parseInt(document.getElementById(t.marksId).value) || 1;
+        const bpAtt = parseInt((window._bpAttemptMap || {})[t.key] || 0, 10);
+        const effQ = (q > 0 && bpAtt > 0 && bpAtt <= q) ? bpAtt : q;
         totalQ += q;
-        totalM += (q * m);
+        attemptQ += effQ;
+        totalM += (effQ * m);
+      });
+      (window._customQuestionTypes || []).forEach(ct => {
+        const q = parseInt(ct.count || 0, 10);
+        const effQ = (q > 0 && ct.attempt > 0 && ct.attempt <= q) ? parseInt(ct.attempt, 10) : q;
+        const m = parseInt(ct.marks || 1, 10);
+        totalQ += q;
+        attemptQ += effQ;
+        totalM += (effQ * m);
       });
       const totalBadge = document.getElementById('totalBadge');
+      const warnEl = document.getElementById('marksMismatchWarn');
       if (!isGraded) {
         totalBadge.textContent = `${totalQ} Question${totalQ !== 1 ? 's' : ''}`;
+        if (warnEl) warnEl.style.display = 'none';
       } else {
-        totalBadge.textContent = `${totalQ} Question${totalQ !== 1 ? 's' : ''} (${totalM} Marks)`;
+        const qTxt = attemptQ < totalQ
+          ? `${totalQ} Qs (Attempt ${attemptQ} &bull; ${totalM} Marks)`
+          : `${totalQ} Question${totalQ !== 1 ? 's' : ''} (${totalM} Marks)`;
+        totalBadge.innerHTML = qTxt;
+        const targetMarks = parseInt(typeof getEffectiveMaxMarks === 'function' ? getEffectiveMaxMarks() : 0, 10) || 0;
+        if (warnEl) {
+          if (totalQ > 0 && targetMarks > 0 && totalM !== targetMarks) {
+            warnEl.innerHTML = `<i class="fas fa-exclamation-triangle"></i> <span>Section marks sum is <strong>${totalM}M</strong>, which differs from selected Total Marks (<strong>${targetMarks}M</strong>).</span>`;
+            warnEl.style.display = 'flex';
+          } else {
+            warnEl.style.display = 'none';
+          }
+        }
       }
     }
 
@@ -1625,12 +1929,88 @@
       }
 
       const board = document.getElementById('boardSelect') ? document.getElementById('boardSelect').value : 'CBSE';
-      const cls = (document.getElementById('classInput') ? document.getElementById('classInput').value.trim() : '') || '10';
+      const normBoard = (board || 'CBSE').toUpperCase();
+      const isICSE = normBoard.includes('ICSE') || normBoard.includes('CISCE') || normBoard.includes('ISC');
+      const clsStr = (document.getElementById('classInput') ? document.getElementById('classInput').value.trim() : '') || '10';
+      const cls = parseInt(clsStr, 10) || 10;
       const subj = document.getElementById('subjectInput') ? document.getElementById('subjectInput').value.trim().toLowerCase() : '';
       const exam = document.getElementById('examType') ? document.getElementById('examType').value : 'Unit Test';
       const pType = document.getElementById('paperType') ? document.getElementById('paperType').value : 'Descriptive Paper';
       const isGraded = ['Descriptive Paper', 'DPP'].includes(pType);
       const selMarks = document.getElementById('maxMarksSelect') ? document.getElementById('maxMarksSelect').value : '50';
+      const isFullPaperExam = ['Half Yearly', 'Pre-Board', 'Yearly', 'Term 1', 'Term 2', 'Board Exam', 'Annual'].includes(exam);
+
+      // Robust subject categorization using word boundaries (prevents 'mathematics' or 'literature' matching 'cs' or 'it')
+      const isComp = /\b(computer|java|python|informatics|programming|coding)\b|\b(cs|ip|it|ai)\b|computer\s*app/i.test(subj);
+      const isIT = /\b(it|402|165|ai|417)\b|information\s*tech/i.test(subj);
+      const isMath = /\b(math|maths|mathematics|applied\s*math)\b/i.test(subj);
+      const isScience = /\b(science|general\s*science)\b/i.test(subj) && !subj.includes('social') && !isComp;
+      const isSeniorScience = /\b(physics|chemistry|biology|biotechnology)\b/i.test(subj);
+      const isSocial = /\b(social|history|civics|geography|political|sociology)\b/i.test(subj);
+      const isCommerce = /\b(account|accountancy|business|bst|economics|commerce|commercial)\b/i.test(subj);
+      const isEnglish = /\b(english|literature|language)\b/i.test(subj);
+      const isHindi = /\b(hindi|हिन्दी|हिंदी)\b/i.test(subj);
+
+      // Determine official full paper standard marks & duration for board + subject
+      let defaultFullMarks = 80;
+      let defaultDuration = '3 Hours';
+
+      if (isICSE) {
+        if (cls >= 9 && cls <= 10) {
+          if (isComp) {
+            defaultFullMarks = 100; // ICSE Computer Applications is 100m Theory
+            defaultDuration = '2 Hours';
+          } else if (isMath) {
+            defaultFullMarks = 80;
+            defaultDuration = '2.5 Hours';
+          } else {
+            defaultFullMarks = 80;
+            defaultDuration = '2 Hours';
+          }
+        } else if (cls >= 11) {
+          if (isSeniorScience || isComp) {
+            defaultFullMarks = 70; // ISC Science & CS is 70m Theory
+            defaultDuration = '3 Hours';
+          } else {
+            defaultFullMarks = 80;
+            defaultDuration = '3 Hours';
+          }
+        }
+      } else {
+        // CBSE
+        if (cls >= 9 && cls <= 10) {
+          if (isIT) {
+            defaultFullMarks = 50; // CBSE IT 402 / AI 417 is 50m Theory
+            defaultDuration = '2 Hours';
+          } else {
+            defaultFullMarks = 80;
+            defaultDuration = '3 Hours';
+          }
+        } else if (cls >= 11) {
+          if (isSeniorScience || isComp) {
+            defaultFullMarks = 70; // CBSE 11-12 Physics/Chem/Bio/CS/IP is 70m Theory
+            defaultDuration = '3 Hours';
+          } else {
+            defaultFullMarks = 80;
+            defaultDuration = '3 Hours';
+          }
+        } else if (cls <= 5) {
+          defaultFullMarks = 40;
+          defaultDuration = '1.5 Hours';
+        } else if (cls <= 8) {
+          defaultFullMarks = 80;
+          defaultDuration = '2.5 Hours';
+        }
+      }
+
+      // Determine target marks
+      let targetMarks = defaultFullMarks;
+      if (!force && !isFullPaperExam && selMarks && selMarks !== 'custom') {
+        const parsedSel = parseInt(selMarks, 10);
+        if (!isNaN(parsedSel) && parsedSel > 0) {
+          targetMarks = parsedSel;
+        }
+      }
 
       let blueprint = {
         mcqCount: 0, mcqMarks: 1,
@@ -1641,15 +2021,12 @@
         shCount: 0, shMarks: 3,
         lgCount: 0, lgMarks: 5,
         csCount: 0, csMarks: 4,
-        maxMarks: 80,
-        duration: '3 Hours'
+        maxMarks: targetMarks,
+        duration: defaultDuration,
+        badgeTitle: 'Official Board Blueprint Active'
       };
 
-      const isSeniorScience = ['physics', 'chemistry', 'biology', 'biotechnology'].some(s => subj.includes(s));
-      const isUnitTest = exam === 'Unit Test' || exam === 'Practice Test';
-
       if (['Question Bank', 'Worksheet'].includes(pType)) {
-        // High-volume practice bank blueprint with ALL 8 question types included!
         blueprint = {
           mcqCount: 10, mcqMarks: 1,
           fibCount: 6,  fibMarks: 1,
@@ -1660,10 +2037,10 @@
           lgCount: 5,   lgMarks: 1,
           csCount: 3,   csMarks: 1,
           maxMarks: '',
-          duration: 'Self-Paced / Practice'
+          duration: 'Self-Paced / Practice',
+          badgeTitle: `${pType} Practice Bank (All 8 Question Types)`
         };
       } else if (pType === 'Practice Set') {
-        // Ungraded practice set blueprint with all question types included
         blueprint = {
           mcqCount: 8, mcqMarks: 1,
           fibCount: 4, fibMarks: 1,
@@ -1674,249 +2051,409 @@
           lgCount: 2,  lgMarks: 1,
           csCount: 1,  csMarks: 1,
           maxMarks: '',
-          duration: 'Self-Paced'
+          duration: 'Self-Paced',
+          badgeTitle: 'Ungraded Practice Set'
         };
-      } else if (isGraded && selMarks === '20') {
-        // Graded 20 Marks Blueprint
-        blueprint = {
-          mcqCount: 5, mcqMarks: 1,
-          fibCount: 2, fibMarks: 1,
-          tfCount: 0, tfMarks: 1,
-          arCount: 1, arMarks: 1,
-          vsCount: 2, vsMarks: 2,
-          shCount: 2, shMarks: 3,
-          lgCount: 0, lgMarks: 5,
-          csCount: 0, csMarks: 4,
-          maxMarks: 20,
-          duration: '1 Hour'
-        };
-      } else if (isGraded && selMarks === '30') {
-        // Graded 30 Marks Blueprint
-        blueprint = {
-          mcqCount: 6, mcqMarks: 1,
-          fibCount: 2, fibMarks: 1,
-          tfCount: 0, tfMarks: 1,
-          arCount: 1, arMarks: 1,
-          vsCount: 3, vsMarks: 2,
-          shCount: 3, shMarks: 3,
-          lgCount: 1, lgMarks: 6,
-          csCount: 0, csMarks: 4,
-          maxMarks: 30,
-          duration: '1.5 Hours'
-        };
-      } else if (isGraded && selMarks === '40') {
-        // Graded 40 Marks Blueprint
-        blueprint = {
-          mcqCount: 8, mcqMarks: 1,
-          fibCount: 2, fibMarks: 1,
-          tfCount: 0, tfMarks: 1,
-          arCount: 2, arMarks: 1,
-          vsCount: 3, vsMarks: 2,
-          shCount: 3, shMarks: 3,
-          lgCount: 1, lgMarks: 5,
-          csCount: 1, csMarks: 4,
-          maxMarks: 40,
-          duration: '1.5 Hours'
-        };
-      } else if (isGraded && selMarks === '50') {
-        // Graded 50 Marks Blueprint
-        blueprint = {
-          mcqCount: 10, mcqMarks: 1,
-          fibCount: 4, fibMarks: 1,
-          tfCount: 0, tfMarks: 1,
-          arCount: 2, arMarks: 1,
-          vsCount: 4, vsMarks: 2,
-          shCount: 4, shMarks: 3,
-          lgCount: 2, lgMarks: 5,
-          csCount: 1, csMarks: 4,
-          maxMarks: 50,
-          duration: '2 Hours'
-        };
-      } else if (isGraded && selMarks === '60') {
-        // Graded 60 Marks Blueprint
-        blueprint = {
-          mcqCount: 12, mcqMarks: 1,
-          fibCount: 4, fibMarks: 1,
-          tfCount: 0, tfMarks: 1,
-          arCount: 2, arMarks: 1,
-          vsCount: 5, vsMarks: 2,
-          shCount: 5, shMarks: 3,
-          lgCount: 2, lgMarks: 5,
-          csCount: 1, csMarks: 4,
-          maxMarks: 60,
-          duration: '2.5 Hours'
-        };
-      } else if (isGraded && selMarks === '70') {
-        // Graded 70 Marks Blueprint (standard board exam pattern)
-        blueprint = {
-          mcqCount: 14, mcqMarks: 1,
-          fibCount: 0, fibMarks: 1,
-          tfCount: 0, tfMarks: 1,
-          arCount: 4, arMarks: 1,
-          vsCount: 5, vsMarks: 2,
-          shCount: 6, shMarks: 3,
-          lgCount: 3, lgMarks: 5,
-          csCount: 2, csMarks: 4,
-          maxMarks: 70,
-          duration: '3 Hours'
-        };
-      } else if (isGraded && (selMarks === '80' || selMarks === '100')) {
-        // Graded 80 / 100 Marks Blueprint (standard board full paper)
-        const mm = parseInt(selMarks);
-        blueprint = {
-          mcqCount: mm >= 100 ? 20 : 16, mcqMarks: 1,
-          fibCount: 0, fibMarks: 1,
-          tfCount: 0, tfMarks: 1,
-          arCount: mm >= 100 ? 4 : 2, arMarks: 1,
-          vsCount: mm >= 100 ? 6 : 5, vsMarks: 2,
-          shCount: mm >= 100 ? 8 : 6, shMarks: 3,
-          lgCount: mm >= 100 ? 5 : 4, lgMarks: 5,
-          csCount: mm >= 100 ? 4 : 3, csMarks: 4,
-          maxMarks: mm,
-          duration: '3 Hours'
-        };
-      } else if (isGraded && selMarks === '90') {
-        // Graded 90 Marks Blueprint
-        blueprint = {
-          mcqCount: 18, mcqMarks: 1,
-          fibCount: 0, fibMarks: 1,
-          tfCount: 0, tfMarks: 1,
-          arCount: 4, arMarks: 1,
-          vsCount: 6, vsMarks: 2,
-          shCount: 7, shMarks: 3,
-          lgCount: 4, lgMarks: 5,
-          csCount: 3, csMarks: 4,
-          maxMarks: 90,
-          duration: '3 Hours'
-        };
-      } else if (isUnitTest) {
-        // Standard Unit Test Pattern (25 Marks, 1 Hour)
-        blueprint = {
-          mcqCount: 5, mcqMarks: 1,
-          fibCount: 2, fibMarks: 1,
-          tfCount: 0, tfMarks: 1,
-          arCount: 1, arMarks: 1,
-          vsCount: 3, vsMarks: 2,
-          shCount: 2, shMarks: 3,
-          lgCount: 1, lgMarks: 5,
-          csCount: 0, csMarks: 4,
-          maxMarks: 25,
-          duration: '1 Hour'
-        };
-      } else if (cls === '12') {
-        if (board.includes('ICSE') || board.includes('ISC')) {
-          // ISC Class 12 Official Blueprint (70 Marks for Science / 80 Marks for Commerce/Maths)
-          if (isSeniorScience) {
-            blueprint = {
-              mcqCount: 14, mcqMarks: 1,
-              fibCount: 0, fibMarks: 1,
-              tfCount: 0, tfMarks: 1,
-              arCount: 0, arMarks: 1,
-              vsCount: 7, vsMarks: 2,
-              shCount: 9, shMarks: 3,
-              lgCount: 3, lgMarks: 5,
-              csCount: 0, csMarks: 4,
-              maxMarks: 70,
-              duration: '3 Hours'
-            };
+      } else if (isICSE) {
+        // ══════════════════════════════════════════════════════════════════════════
+        // CISCE / ICSE / ISC BLUEPRINTS
+        // ══════════════════════════════════════════════════════════════════════════
+        if (cls >= 9 && cls <= 10 && isComp) {
+          // ICSE Computer Applications (Java)
+          blueprint.duration = '2 Hours';
+          blueprint.badgeTitle = 'Official ICSE Class 10 Computer Applications (Java) Blueprint';
+          if (targetMarks >= 90) {
+            // Full 100 Marks: Sec A (20 MCQ + 10 VS Output/Syntax[2m] = 40m) + Sec B (4 Java Programs[15m] = 60m)
+            blueprint.mcqCount = 20; blueprint.mcqMarks = 1; // 20m
+            blueprint.vsCount  = 10; blueprint.vsMarks  = 2; // 20m
+            blueprint.lgCount  = 4;  blueprint.lgMarks  = 15; // 60m
+            blueprint.maxMarks = 100;
+          } else if (targetMarks === 50) {
+            blueprint.mcqCount = 10; blueprint.mcqMarks = 1; // 10m
+            blueprint.vsCount  = 5;  blueprint.vsMarks  = 2; // 10m
+            blueprint.lgCount  = 2;  blueprint.lgMarks  = 15; // 30m
+            blueprint.duration = '1.5 Hours';
+          } else if (targetMarks === 40) {
+            blueprint.mcqCount = 10; blueprint.mcqMarks = 1; // 10m
+            blueprint.vsCount  = 5;  blueprint.vsMarks  = 2; // 10m
+            blueprint.lgCount  = 2;  blueprint.lgMarks  = 10; // 20m
+            blueprint.duration = '1.5 Hours';
+          } else if (targetMarks === 30) {
+            blueprint.mcqCount = 5;  blueprint.mcqMarks = 1; // 5m
+            blueprint.vsCount  = 5;  blueprint.vsMarks  = 2; // 10m
+            blueprint.lgCount  = 1;  blueprint.lgMarks  = 15; // 15m
+            blueprint.duration = '1 Hour';
+          } else { // 20 Marks
+            blueprint.mcqCount = 5;  blueprint.mcqMarks = 1; // 5m
+            blueprint.vsCount  = 5;  blueprint.vsMarks  = 1; // 5m
+            blueprint.lgCount  = 1;  blueprint.lgMarks  = 10; // 10m
+            blueprint.duration = '1 Hour';
+          }
+        } else if (cls >= 9 && cls <= 10 && isMath) {
+          // ICSE Mathematics (80 Marks)
+          blueprint.duration = '2.5 Hours';
+          blueprint.badgeTitle = 'Official ICSE Class 10 Mathematics Blueprint (80 Marks)';
+          if (targetMarks >= 80) {
+            // Sec A (15 MCQ[1m] + 5 VS[2m] + 5 SH[3m] = 40m) + Sec B (4 x 10m = 40m)
+            blueprint.mcqCount = 15; blueprint.mcqMarks = 1; // 15m
+            blueprint.vsCount  = 5;  blueprint.vsMarks  = 2; // 10m
+            blueprint.shCount  = 5;  blueprint.shMarks  = 3; // 15m
+            blueprint.lgCount  = 4;  blueprint.lgMarks  = 10; // 40m
+            blueprint.maxMarks = 80;
+          } else if (targetMarks === 50) {
+            blueprint.mcqCount = 10; blueprint.mcqMarks = 1; // 10m
+            blueprint.vsCount  = 4;  blueprint.vsMarks  = 2; // 8m
+            blueprint.shCount  = 4;  blueprint.shMarks  = 3; // 12m
+            blueprint.lgCount  = 2;  blueprint.lgMarks  = 10; // 20m
+            blueprint.duration = '1.5 Hours';
+          } else if (targetMarks === 40) {
+            blueprint.mcqCount = 10; blueprint.mcqMarks = 1; // 10m
+            blueprint.vsCount  = 3;  blueprint.vsMarks  = 2; // 6m
+            blueprint.shCount  = 4;  blueprint.shMarks  = 3; // 12m
+            blueprint.lgCount  = 2;  blueprint.lgMarks  = 6;  // 12m
+            blueprint.duration = '1.5 Hours';
+          } else { // 20 Marks
+            blueprint.mcqCount = 5;  blueprint.mcqMarks = 1; // 5m
+            blueprint.vsCount  = 3;  blueprint.vsMarks  = 2; // 6m
+            blueprint.shCount  = 3;  blueprint.shMarks  = 3; // 9m
+            blueprint.duration = '1 Hour';
+          }
+        } else if (cls >= 9 && cls <= 10 && (isScience || isSeniorScience)) {
+          // ICSE Science (Physics / Chemistry / Biology - 80 Marks)
+          blueprint.duration = '2 Hours';
+          blueprint.badgeTitle = 'Official ICSE Class 10 Science Blueprint (80 Marks)';
+          if (targetMarks >= 80) {
+            // Sec A (15 MCQ + 5 FIB + 5 TF + 5 VS[2m] + 1 SH[5m] = 40m) + Sec B (4 x 10m = 40m)
+            blueprint.mcqCount = 15; blueprint.mcqMarks = 1; // 15m
+            blueprint.fibCount = 5;  blueprint.fibMarks = 1; // 5m
+            blueprint.tfCount  = 5;  blueprint.tfMarks  = 1; // 5m
+            blueprint.vsCount  = 5;  blueprint.vsMarks  = 2; // 10m
+            blueprint.shCount  = 1;  blueprint.shMarks  = 5; // 5m
+            blueprint.lgCount  = 4;  blueprint.lgMarks  = 10; // 40m
+            blueprint.maxMarks = 80;
+          } else if (targetMarks === 50) {
+            blueprint.mcqCount = 10; blueprint.mcqMarks = 1; // 10m
+            blueprint.fibCount = 5;  blueprint.fibMarks = 1; // 5m
+            blueprint.tfCount  = 5;  blueprint.tfMarks  = 1; // 5m
+            blueprint.vsCount  = 5;  blueprint.vsMarks  = 2; // 10m
+            blueprint.shCount  = 4;  blueprint.shMarks  = 3; // 12m
+            blueprint.lgCount  = 2;  blueprint.lgMarks  = 4; // 8m
+            blueprint.duration = '1.5 Hours';
+          } else { // 20 Marks
+            blueprint.mcqCount = 5;  blueprint.mcqMarks = 1; // 5m
+            blueprint.fibCount = 3;  blueprint.fibMarks = 1; // 3m
+            blueprint.tfCount  = 2;  blueprint.tfMarks  = 1; // 2m
+            blueprint.vsCount  = 3;  blueprint.vsMarks  = 2; // 6m
+            blueprint.shCount  = 1;  blueprint.shMarks  = 4; // 4m
+            blueprint.duration = '1 Hour';
+          }
+        } else if (cls >= 9 && cls <= 10 && isSocial) {
+          // ICSE History/Civics & Geography (80 Marks)
+          blueprint.duration = '2 Hours';
+          blueprint.badgeTitle = 'Official ICSE Class 10 H.C.G. Blueprint (80 Marks)';
+          if (targetMarks >= 80) {
+            blueprint.mcqCount = 16; blueprint.mcqMarks = 1; // 16m
+            blueprint.vsCount  = 7;  blueprint.vsMarks  = 2; // 14m (Part I = 30m)
+            blueprint.lgCount  = 5;  blueprint.lgMarks  = 10; // 50m (Part II = 50m)
+            blueprint.maxMarks = 80;
           } else {
-            blueprint = {
-              mcqCount: 15, mcqMarks: 1,
-              fibCount: 0, fibMarks: 1,
-              tfCount: 0, tfMarks: 1,
-              arCount: 0, arMarks: 1,
-              vsCount: 5, vsMarks: 2,
-              shCount: 6, shMarks: 4,
-              lgCount: 4, lgMarks: 6,
-              csCount: 0, csMarks: 4,
-              maxMarks: 80,
-              duration: '3 Hours'
-            };
+            blueprint.mcqCount = 10; blueprint.mcqMarks = 1; // 10m
+            blueprint.vsCount  = 5;  blueprint.vsMarks  = 2; // 10m
+            blueprint.lgCount  = 3;  blueprint.lgMarks  = 10; // 30m
+            blueprint.maxMarks = 50;
+          }
+        } else if (cls >= 11 && (isSeniorScience || isComp)) {
+          // ISC Class 11-12 Physics / Chemistry / Biology / Computer Science (70 Marks)
+          blueprint.duration = '3 Hours';
+          blueprint.badgeTitle = 'Official ISC Class 12 Science/CS Blueprint (70 Marks)';
+          if (targetMarks >= 70) {
+            blueprint.mcqCount = 14; blueprint.mcqMarks = 1; // 14m
+            blueprint.vsCount  = 7;  blueprint.vsMarks  = 2; // 14m
+            blueprint.shCount  = 9;  blueprint.shMarks  = 3; // 27m
+            blueprint.lgCount  = 3;  blueprint.lgMarks  = 5; // 15m
+            blueprint.maxMarks = 70;
+          } else {
+            blueprint.mcqCount = 10; blueprint.mcqMarks = 1; // 10m
+            blueprint.vsCount  = 5;  blueprint.vsMarks  = 2; // 10m
+            blueprint.shCount  = 5;  blueprint.shMarks  = 3; // 15m
+            blueprint.lgCount  = 3;  blueprint.lgMarks  = 5; // 15m
+            blueprint.maxMarks = 50;
           }
         } else {
-          // CBSE Class 12 Official Latest Rationalized Blueprint
-          if (isSeniorScience) {
-            blueprint = {
-              mcqCount: 12, mcqMarks: 1,
-              fibCount: 0, fibMarks: 1,
-              tfCount: 0, tfMarks: 1,
-              arCount: 4, arMarks: 1,
-              vsCount: 5, vsMarks: 2,
-              shCount: 7, shMarks: 3,
-              lgCount: 3, lgMarks: 5,
-              csCount: 2, csMarks: 4,
-              maxMarks: 70,
-              duration: '3 Hours'
-            };
+          // ICSE / ISC Other Subjects (Commercial Studies, Economics, English)
+          blueprint.duration = cls >= 11 ? '3 Hours' : '2 Hours';
+          blueprint.badgeTitle = isICSE ? 'Official CISCE General Blueprint (80 Marks)' : 'Official Board Blueprint Active';
+          if (targetMarks >= 80) {
+            blueprint.mcqCount = 16; blueprint.mcqMarks = 1; // 16m
+            blueprint.vsCount  = 6;  blueprint.vsMarks  = 2; // 12m
+            blueprint.shCount  = 4;  blueprint.shMarks  = 3; // 12m
+            blueprint.lgCount  = 4;  blueprint.lgMarks  = 10; // 40m
+            blueprint.maxMarks = 80;
           } else {
-            blueprint = {
-              mcqCount: 18, mcqMarks: 1,
-              fibCount: 0, fibMarks: 1,
-              tfCount: 0, tfMarks: 1,
-              arCount: 2, arMarks: 1,
-              vsCount: 5, vsMarks: 2,
-              shCount: 6, shMarks: 3,
-              lgCount: 4, lgMarks: 5,
-              csCount: 3, csMarks: 4,
-              maxMarks: 80,
-              duration: '3 Hours'
-            };
+            blueprint.mcqCount = 10; blueprint.mcqMarks = 1; // 10m
+            blueprint.vsCount  = 5;  blueprint.vsMarks  = 2; // 10m
+            blueprint.shCount  = 5;  blueprint.shMarks  = 4; // 20m
+            blueprint.lgCount  = 2;  blueprint.lgMarks  = 5; // 10m
+            blueprint.maxMarks = 50;
           }
         }
-      } else if (cls === '10' || cls === '9' || cls === '11') {
-        if (board.includes('ICSE')) {
-          blueprint = {
-            mcqCount: 15, mcqMarks: 1,
-            fibCount: 5, fibMarks: 1,
-            tfCount: 5, tfMarks: 1,
-            arCount: 0, arMarks: 1,
-            vsCount: 5, vsMarks: 2,
-            shCount: 5, shMarks: 3,
-            lgCount: 4, lgMarks: 5,
-            csCount: 2, csMarks: 4,
-            maxMarks: 80,
-            duration: '3 Hours'
-          };
-        } else {
-          blueprint = {
-            mcqCount: 16, mcqMarks: 1,
-            fibCount: 0, fibMarks: 1,
-            tfCount: 0, tfMarks: 1,
-            arCount: 2, arMarks: 1,
-            vsCount: 5, vsMarks: 2,
-            shCount: 6, shMarks: 3,
-            lgCount: 4, lgMarks: 5,
-            csCount: 3, csMarks: 4,
-            maxMarks: 80,
-            duration: '3 Hours'
-          };
-        }
-      } else if (parseInt(cls) <= 5) {
-        blueprint = {
-          mcqCount: 8, mcqMarks: 1,
-          fibCount: 5, fibMarks: 1,
-          tfCount: 5, tfMarks: 1,
-          arCount: 0, arMarks: 1,
-          vsCount: 6, vsMarks: 2,
-          shCount: 4, shMarks: 3,
-          lgCount: 1, lgMarks: 4,
-          csCount: 0, csMarks: 4,
-          maxMarks: 40,
-          duration: '2 Hours'
-        };
       } else {
-        blueprint = {
-          mcqCount: 10, mcqMarks: 1,
-          fibCount: 5, fibMarks: 1,
-          tfCount: 5, tfMarks: 1,
-          arCount: 0, arMarks: 1,
-          vsCount: 5, vsMarks: 2,
-          shCount: 5, shMarks: 3,
-          lgCount: 3, lgMarks: 5,
-          csCount: 1, csMarks: 4,
-          maxMarks: 60,
-          duration: '2.5 Hours'
-        };
+        // ══════════════════════════════════════════════════════════════════════════
+        // CBSE BLUEPRINTS
+        // ══════════════════════════════════════════════════════════════════════════
+        if (cls >= 9 && cls <= 10 && isMath) {
+          // CBSE Class 10/9 Mathematics (80 Marks, 3 Hours)
+          blueprint.duration = '3 Hours';
+          blueprint.badgeTitle = 'Official CBSE Class 10 Mathematics Blueprint (80 Marks)';
+          if (targetMarks >= 80) {
+            // Sec A (18 MCQ + 2 AR = 20m) + Sec B (5 VS[2m] = 10m) + Sec C (6 SH[3m] = 18m) + Sec D (4 LG[5m] = 20m) + Sec E (3 CS[4m] = 12m) = 80m
+            blueprint.mcqCount = 18; blueprint.mcqMarks = 1; // 18m
+            blueprint.arCount  = 2;  blueprint.arMarks  = 1; // 2m
+            blueprint.vsCount  = 5;  blueprint.vsMarks  = 2; // 10m
+            blueprint.shCount  = 6;  blueprint.shMarks  = 3; // 18m
+            blueprint.lgCount  = 4;  blueprint.lgMarks  = 5; // 20m
+            blueprint.csCount  = 3;  blueprint.csMarks  = 4; // 12m
+            blueprint.maxMarks = 80;
+          } else if (targetMarks === 50) {
+            blueprint.mcqCount = 12; blueprint.mcqMarks = 1; // 12m
+            blueprint.arCount  = 2;  blueprint.arMarks  = 1; // 2m
+            blueprint.vsCount  = 5;  blueprint.vsMarks  = 2; // 10m
+            blueprint.shCount  = 4;  blueprint.shMarks  = 3; // 12m
+            blueprint.lgCount  = 2;  blueprint.lgMarks  = 5; // 10m
+            blueprint.csCount  = 1;  blueprint.csMarks  = 4; // 4m
+            blueprint.duration = '2 Hours';
+          } else if (targetMarks === 40) {
+            blueprint.mcqCount = 10; blueprint.mcqMarks = 1; // 10m
+            blueprint.arCount  = 2;  blueprint.arMarks  = 1; // 2m
+            blueprint.vsCount  = 3;  blueprint.vsMarks  = 2; // 6m
+            blueprint.shCount  = 4;  blueprint.shMarks  = 3; // 12m
+            blueprint.lgCount  = 2;  blueprint.lgMarks  = 5; // 10m
+            blueprint.duration = '1.5 Hours';
+          } else { // 20 Marks Unit Test
+            blueprint.mcqCount = 5;  blueprint.mcqMarks = 1; // 5m
+            blueprint.arCount  = 1;  blueprint.arMarks  = 1; // 1m
+            blueprint.vsCount  = 2;  blueprint.vsMarks  = 2; // 4m
+            blueprint.shCount  = 2;  blueprint.shMarks  = 3; // 6m
+            blueprint.csCount  = 1;  blueprint.csMarks  = 4; // 4m
+            blueprint.duration = '1 Hour';
+          }
+        } else if (cls >= 9 && cls <= 10 && isScience) {
+          // CBSE Class 10/9 Science (80 Marks, 3 Hours)
+          blueprint.duration = '3 Hours';
+          blueprint.badgeTitle = 'Official CBSE Class 10 Science Blueprint (80 Marks)';
+          if (targetMarks >= 80) {
+            // Sec A (16 MCQ + 4 AR = 20m) + Sec B (6 VS[2m] = 12m) + Sec C (7 SH[3m] = 21m) + Sec D (3 LG[5m] = 15m) + Sec E (3 CS[4m] = 12m) = 80m
+            blueprint.mcqCount = 16; blueprint.mcqMarks = 1; // 16m
+            blueprint.arCount  = 4;  blueprint.arMarks  = 1; // 4m
+            blueprint.vsCount  = 6;  blueprint.vsMarks  = 2; // 12m
+            blueprint.shCount  = 7;  blueprint.shMarks  = 3; // 21m
+            blueprint.lgCount  = 3;  blueprint.lgMarks  = 5; // 15m
+            blueprint.csCount  = 3;  blueprint.csMarks  = 4; // 12m
+            blueprint.maxMarks = 80;
+          } else if (targetMarks === 50) {
+            blueprint.mcqCount = 12; blueprint.mcqMarks = 1; // 12m
+            blueprint.arCount  = 2;  blueprint.arMarks  = 1; // 2m
+            blueprint.vsCount  = 5;  blueprint.vsMarks  = 2; // 10m
+            blueprint.shCount  = 4;  blueprint.shMarks  = 3; // 12m
+            blueprint.lgCount  = 2;  blueprint.lgMarks  = 5; // 10m
+            blueprint.csCount  = 1;  blueprint.csMarks  = 4; // 4m
+            blueprint.duration = '2 Hours';
+          } else { // 20 Marks
+            blueprint.mcqCount = 6;  blueprint.mcqMarks = 1; // 6m
+            blueprint.arCount  = 2;  blueprint.arMarks  = 1; // 2m
+            blueprint.vsCount  = 3;  blueprint.vsMarks  = 2; // 6m
+            blueprint.shCount  = 2;  blueprint.shMarks  = 3; // 6m
+            blueprint.duration = '1 Hour';
+          }
+        } else if (cls >= 9 && cls <= 10 && isSocial) {
+          // CBSE Social Science (80 Marks, 3 Hours)
+          blueprint.duration = '3 Hours';
+          blueprint.badgeTitle = 'Official CBSE Class 10 Social Science Blueprint (80 Marks)';
+          if (targetMarks >= 80) {
+            blueprint.mcqCount = 20; blueprint.mcqMarks = 1; // 20m
+            blueprint.vsCount  = 4;  blueprint.vsMarks  = 2; // 8m
+            blueprint.shCount  = 5;  blueprint.shMarks  = 3; // 15m
+            blueprint.lgCount  = 5;  blueprint.lgMarks  = 5; // 25m (includes Map Question)
+            blueprint.csCount  = 3;  blueprint.csMarks  = 4; // 12m
+            blueprint.maxMarks = 80;
+          } else {
+            blueprint.mcqCount = 12; blueprint.mcqMarks = 1; // 12m
+            blueprint.vsCount  = 4;  blueprint.vsMarks  = 2; // 8m
+            blueprint.shCount  = 4;  blueprint.shMarks  = 3; // 12m
+            blueprint.lgCount  = 2;  blueprint.lgMarks  = 5; // 10m
+            blueprint.csCount  = 2;  blueprint.csMarks  = 4; // 8m
+            blueprint.maxMarks = 50;
+          }
+        } else if (cls >= 9 && cls <= 10 && (isIT || isComp)) {
+          // CBSE Class 10 IT (Code 402) / AI (417) / Computer Applications (165)
+          blueprint.duration = '2 Hours';
+          blueprint.badgeTitle = 'Official CBSE Class 10 IT (Code 402) Blueprint (50 Marks)';
+          if (targetMarks >= 50) {
+            blueprint.mcqCount = 24; blueprint.mcqMarks = 1; // 24m
+            blueprint.vsCount  = 7;  blueprint.vsMarks  = 2; // 14m
+            blueprint.lgCount  = 3;  blueprint.lgMarks  = 4; // 12m
+            blueprint.maxMarks = 50;
+          } else { // 20 Marks
+            blueprint.mcqCount = 8;  blueprint.mcqMarks = 1; // 8m
+            blueprint.vsCount  = 4;  blueprint.vsMarks  = 2; // 8m
+            blueprint.lgCount  = 1;  blueprint.lgMarks  = 4; // 4m
+            blueprint.duration = '1 Hour';
+          }
+        } else if (cls >= 11 && isSeniorScience) {
+          // CBSE Class 11-12 Physics / Chemistry / Biology (70 Marks, 3 Hours)
+          blueprint.duration = '3 Hours';
+          blueprint.badgeTitle = 'Official CBSE Class 12 Science Blueprint (70 Marks)';
+          if (targetMarks >= 70) {
+            // Sec A (12 MCQ + 4 AR = 16m) + Sec B (5 VS[2m] = 10m) + Sec C (7 SH[3m] = 21m) + Sec D (2 CS[4m] = 8m) + Sec E (3 LG[5m] = 15m) = 70m
+            blueprint.mcqCount = 12; blueprint.mcqMarks = 1; // 12m
+            blueprint.arCount  = 4;  blueprint.arMarks  = 1; // 4m
+            blueprint.vsCount  = 5;  blueprint.vsMarks  = 2; // 10m
+            blueprint.shCount  = 7;  blueprint.shMarks  = 3; // 21m
+            blueprint.csCount  = 2;  blueprint.csMarks  = 4; // 8m
+            blueprint.lgCount  = 3;  blueprint.lgMarks  = 5; // 15m
+            blueprint.maxMarks = 70;
+          } else if (targetMarks === 35) {
+            blueprint.mcqCount = 8;  blueprint.mcqMarks = 1; // 8m
+            blueprint.arCount  = 2;  blueprint.arMarks  = 1; // 2m
+            blueprint.vsCount  = 3;  blueprint.vsMarks  = 2; // 6m
+            blueprint.shCount  = 3;  blueprint.shMarks  = 3; // 9m
+            blueprint.csCount  = 1;  blueprint.csMarks  = 4; // 4m
+            blueprint.lgCount  = 1;  blueprint.lgMarks  = 6; // 6m
+            blueprint.duration = '1.5 Hours';
+          } else { // 20 Marks
+            blueprint.mcqCount = 5;  blueprint.mcqMarks = 1; // 5m
+            blueprint.arCount  = 1;  blueprint.arMarks  = 1; // 1m
+            blueprint.vsCount  = 2;  blueprint.vsMarks  = 2; // 4m
+            blueprint.shCount  = 2;  blueprint.shMarks  = 3; // 6m
+            blueprint.csCount  = 1;  blueprint.csMarks  = 4; // 4m
+            blueprint.duration = '1 Hour';
+          }
+        } else if (cls >= 11 && isComp) {
+          // CBSE Class 11-12 Computer Science (083) / IP (065) (70 Marks, 3 Hours)
+          blueprint.duration = '3 Hours';
+          blueprint.badgeTitle = 'Official CBSE Class 12 Computer Science (083) Blueprint (70 Marks)';
+          if (targetMarks >= 70) {
+            blueprint.mcqCount = 16; blueprint.mcqMarks = 1; // 16m
+            blueprint.arCount  = 2;  blueprint.arMarks  = 1; // 2m
+            blueprint.vsCount  = 7;  blueprint.vsMarks  = 2; // 14m
+            blueprint.shCount  = 5;  blueprint.shMarks  = 3; // 15m
+            blueprint.csCount  = 2;  blueprint.csMarks  = 4; // 8m
+            blueprint.lgCount  = 3;  blueprint.lgMarks  = 5; // 15m
+            blueprint.maxMarks = 70;
+          } else {
+            blueprint.mcqCount = 10; blueprint.mcqMarks = 1; // 10m
+            blueprint.vsCount  = 5;  blueprint.vsMarks  = 2; // 10m
+            blueprint.shCount  = 4;  blueprint.shMarks  = 3; // 12m
+            blueprint.lgCount  = 2;  blueprint.lgMarks  = 4; // 8m
+            blueprint.maxMarks = 40;
+          }
+        } else if (isEnglish) {
+          // CBSE English Language & Literature (80 Marks, 3 Hours)
+          blueprint.duration = '3 Hours';
+          blueprint.badgeTitle = cls >= 11 ? 'Official CBSE Class 12 English Core (301) Blueprint (80 Marks)' : 'Official CBSE Class 10 English (184) Blueprint (80 Marks)';
+          if (targetMarks >= 80) {
+            blueprint.mcqCount = 10; blueprint.mcqMarks = 1; // 10m Grammar
+            blueprint.vsCount  = 2;  blueprint.vsMarks  = 5; // 10m Reference to Context
+            blueprint.shCount  = 6;  blueprint.shMarks  = 3; // 18m Short Answers
+            blueprint.lgCount  = 4;  blueprint.lgMarks  = 5; // 20m Creative Writing
+            blueprint.csCount  = 2;  blueprint.csMarks  = 11; // 22m Reading Comprehension Passages
+            blueprint.maxMarks = 80;
+          } else {
+            blueprint.mcqCount = 8;  blueprint.mcqMarks = 1; // 8m
+            blueprint.shCount  = 4;  blueprint.shMarks  = 3; // 12m
+            blueprint.lgCount  = 2;  blueprint.lgMarks  = 5; // 10m
+            blueprint.csCount  = 2;  blueprint.csMarks  = 5; // 10m
+            blueprint.maxMarks = 40;
+          }
+        } else if (isHindi) {
+          // CBSE Hindi Course A/B (80 Marks, 3 Hours)
+          blueprint.duration = '3 Hours';
+          blueprint.badgeTitle = 'Official CBSE Hindi Course A/B Blueprint (80 Marks)';
+          if (targetMarks >= 80) {
+            blueprint.mcqCount = 30; blueprint.mcqMarks = 1; // 30m (16 Grammar + 14 Textbook MCQs)
+            blueprint.vsCount  = 6;  blueprint.vsMarks  = 2; // 12m Prose/Poetry Short Answers
+            blueprint.shCount  = 2;  blueprint.shMarks  = 4; // 8m Supplementary Questions
+            blueprint.lgCount  = 4;  blueprint.lgMarks  = 5; // 20m Creative Writing (Article, Letter, Bio, Ad)
+            blueprint.csCount  = 2;  blueprint.csMarks  = 5; // 10m Unseen Passages
+            blueprint.maxMarks = 80;
+          } else {
+            blueprint.mcqCount = 15; blueprint.mcqMarks = 1; // 15m
+            blueprint.vsCount  = 5;  blueprint.vsMarks  = 2; // 10m
+            blueprint.lgCount  = 3;  blueprint.lgMarks  = 5; // 15m
+            blueprint.maxMarks = 40;
+          }
+        } else if (cls >= 11 && isCommerce) {
+          // CBSE Class 11-12 Commerce (Accountancy 055, BST, Economics) (80 Marks)
+          blueprint.duration = '3 Hours';
+          blueprint.badgeTitle = 'Official CBSE Class 12 Commerce Blueprint (80 Marks)';
+          if (targetMarks >= 80) {
+            blueprint.mcqCount = 20; blueprint.mcqMarks = 1; // 20m
+            blueprint.shCount  = 4;  blueprint.shMarks  = 3; // 12m
+            blueprint.vsCount  = 6;  blueprint.vsMarks  = 4; // 24m (6 questions of 4m)
+            blueprint.lgCount  = 4;  blueprint.lgMarks  = 6; // 24m (4 questions of 6m)
+            blueprint.maxMarks = 80;
+          } else {
+            blueprint.mcqCount = 10; blueprint.mcqMarks = 1; // 10m
+            blueprint.shCount  = 4;  blueprint.shMarks  = 3; // 12m
+            blueprint.vsCount  = 4;  blueprint.vsMarks  = 4; // 16m
+            blueprint.lgCount  = 2;  blueprint.lgMarks  = 6; // 12m
+            blueprint.maxMarks = 50;
+          }
+        } else if (cls <= 5) {
+          // Primary classes 1 to 5 (40 Marks)
+          blueprint.duration = '1.5 Hours';
+          blueprint.badgeTitle = 'Official Primary School Pattern (Class 1-5)';
+          if (targetMarks >= 40) {
+            blueprint.mcqCount = 10; blueprint.mcqMarks = 1; // 10m
+            blueprint.fibCount = 5;  blueprint.fibMarks = 1; // 5m
+            blueprint.tfCount  = 5;  blueprint.tfMarks  = 1; // 5m
+            blueprint.vsCount  = 6;  blueprint.vsMarks  = 2; // 12m
+            blueprint.shCount  = 2;  blueprint.shMarks  = 4; // 8m
+            blueprint.maxMarks = 40;
+          } else { // 20 Marks
+            blueprint.mcqCount = 5;  blueprint.mcqMarks = 1; // 5m
+            blueprint.fibCount = 5;  blueprint.fibMarks = 1; // 5m
+            blueprint.tfCount  = 5;  blueprint.tfMarks  = 1; // 5m
+            blueprint.vsCount  = 5;  blueprint.vsMarks  = 1; // 5m
+            blueprint.maxMarks = 20;
+          }
+        } else {
+          // General CBSE Standard Blueprint
+          blueprint.duration = '3 Hours';
+          blueprint.badgeTitle = 'Official CBSE Standard Blueprint';
+          if (targetMarks >= 80) {
+            blueprint.mcqCount = 16; blueprint.mcqMarks = 1; // 16m
+            blueprint.arCount  = 4;  blueprint.arMarks  = 1; // 4m
+            blueprint.vsCount  = 5;  blueprint.vsMarks  = 2; // 10m
+            blueprint.shCount  = 6;  blueprint.shMarks  = 3; // 18m
+            blueprint.lgCount  = 4;  blueprint.lgMarks  = 5; // 20m
+            blueprint.csCount  = 3;  blueprint.csMarks  = 4; // 12m
+            blueprint.maxMarks = 80;
+          } else if (targetMarks === 50) {
+            blueprint.mcqCount = 10; blueprint.mcqMarks = 1; // 10m
+            blueprint.arCount  = 2;  blueprint.arMarks  = 1; // 2m
+            blueprint.vsCount  = 4;  blueprint.vsMarks  = 2; // 8m
+            blueprint.shCount  = 4;  blueprint.shMarks  = 3; // 12m
+            blueprint.lgCount  = 2;  blueprint.lgMarks  = 5; // 10m
+            blueprint.csCount  = 2;  blueprint.csMarks  = 4; // 8m
+            blueprint.maxMarks = 50;
+          } else if (targetMarks === 40) {
+            blueprint.mcqCount = 8;  blueprint.mcqMarks = 1; // 8m
+            blueprint.arCount  = 2;  blueprint.arMarks  = 1; // 2m
+            blueprint.vsCount  = 3;  blueprint.vsMarks  = 2; // 6m
+            blueprint.shCount  = 4;  blueprint.shMarks  = 3; // 12m
+            blueprint.lgCount  = 2;  blueprint.lgMarks  = 4; // 8m
+            blueprint.csCount  = 1;  blueprint.csMarks  = 4; // 4m
+            blueprint.maxMarks = 40;
+          } else { // 20 Marks
+            blueprint.mcqCount = 5;  blueprint.mcqMarks = 1; // 5m
+            blueprint.arCount  = 1;  blueprint.arMarks  = 1; // 1m
+            blueprint.vsCount  = 2;  blueprint.vsMarks  = 2; // 4m
+            blueprint.shCount  = 2;  blueprint.shMarks  = 3; // 6m
+            blueprint.csCount  = 1;  blueprint.csMarks  = 4; // 4m
+            blueprint.maxMarks = 20;
+          }
+        }
       }
 
       // Populate input values
@@ -1924,8 +2461,143 @@
         const el = document.getElementById(key) || document.getElementById(key + 'Input');
         if (el) el.value = val;
       }
+
+      if (blueprint.maxMarks && isGraded) {
+        const mmSelect = document.getElementById('maxMarksSelect');
+        if (mmSelect) {
+          const valStr = String(blueprint.maxMarks);
+          const hasOpt = Array.from(mmSelect.options).some(o => o.value === valStr);
+          if (hasOpt) {
+            mmSelect.value = valStr;
+            const mmInp = document.getElementById('maxMarksInput');
+            if (mmInp) mmInp.style.display = 'none';
+          } else {
+            mmSelect.value = 'custom';
+            const mmInp = document.getElementById('maxMarksInput');
+            if (mmInp) {
+              mmInp.style.display = 'block';
+              mmInp.value = valStr;
+            }
+          }
+        }
+      }
+
+      if (blueprint.duration) {
+        const durInp = document.getElementById('durationInput');
+        if (durInp) durInp.value = blueprint.duration;
+      }
+
+      // Update badge display
+      const badge = document.getElementById('blueprintBadge');
+      if (badge && autoToggle && autoToggle.checked) {
+        const mmDisplay = blueprint.maxMarks ? ` (${blueprint.maxMarks} Marks)` : '';
+        badge.innerHTML = `<span style="background:#dcfce7;color:#166534;font-size:0.75rem;font-weight:700;padding:4px 10px;border-radius:20px;border:1px solid #86efac;display:inline-flex;align-items:center;gap:5px;"><i class="fas fa-shield-alt"></i> ${blueprint.badgeTitle}${mmDisplay}</span>`;
+      }
+
       updateTotal();
     }
+
+    let _bpFetchSeq = 0;
+    const _localApplyOfficialBlueprint = applyOfficialBlueprint;
+    applyOfficialBlueprint = async function (force = false) {
+      // Run synchronous local preset immediately for zero-latency UI feedback
+      _localApplyOfficialBlueprint(force);
+
+      const pType = document.getElementById('paperType') ? document.getElementById('paperType').value : 'Descriptive Paper';
+      if (!['Descriptive Paper', 'DPP'].includes(pType)) return;
+
+      const autoToggle = document.getElementById('autoBlueprintToggle');
+      if (!force && autoToggle && !autoToggle.checked) return;
+
+      const cls = (document.getElementById('classInput') ? document.getElementById('classInput').value : '') || '10';
+      const board = document.getElementById('boardSelect') ? document.getElementById('boardSelect').value : 'CBSE';
+      const subject = document.getElementById('subjectInput') ? document.getElementById('subjectInput').value : '';
+      const exam = document.getElementById('examType') ? document.getElementById('examType').value : 'Half Yearly';
+      const isFullPaperExam = ['Half Yearly', 'Pre-Board', 'Yearly', 'Term 1', 'Term 2', 'Board Exam'].includes(exam);
+
+      const mmSel = document.getElementById('maxMarksSelect');
+      const mmInp = document.getElementById('maxMarksInput');
+      let reqMarks = '';
+      if (!force && !isFullPaperExam && mmSel) {
+        reqMarks = mmSel.value === 'custom' ? (mmInp ? mmInp.value : '') : mmSel.value;
+      }
+
+      const seq = ++_bpFetchSeq;
+      try {
+        let url = `/api/curriculum/blueprint?board=${encodeURIComponent(board)}&class=${encodeURIComponent(cls)}&subject=${encodeURIComponent(subject)}&exam=${encodeURIComponent(exam)}`;
+        if (reqMarks) url += `&max_marks=${encodeURIComponent(reqMarks)}`;
+        const resp = await fetch(url);
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (seq !== _bpFetchSeq) return;
+        if (autoToggle && !autoToggle.checked) return;
+        if (!data || data.status !== 'success' || !data.form_counts) return;
+
+        const fc = data.form_counts;
+        const isDb = data.blueprint && ['db', 'database'].includes(data.blueprint.source);
+        // If user explicitly picked custom marks for a Unit Test and server only returned a mismatched builtin blueprint, keep proportional scaling
+        if (reqMarks && !isDb && Number(fc.max_marks) !== Number(reqMarks)) return;
+
+        const fieldMap = {
+          mcqCount: fc.mcq_count, mcqMarks: fc.mcq_marks,
+          fibCount: fc.fib_count, fibMarks: fc.fib_marks,
+          tfCount: fc.tf_count, tfMarks: fc.tf_marks,
+          arCount: fc.ar_count, arMarks: fc.ar_marks,
+          vsCount: fc.vs_count, vsMarks: fc.vs_marks,
+          shCount: fc.sh_count, shMarks: fc.sh_marks,
+          lgCount: fc.lg_count, lgMarks: fc.lg_marks,
+          csCount: fc.cs_count, csMarks: fc.cs_marks,
+        };
+        for (const [id, val] of Object.entries(fieldMap)) {
+          const el = document.getElementById(id);
+          if (el && val !== undefined && val !== null) el.value = val;
+        }
+        window._bpAttemptMap = (fc.attempt_counts && typeof fc.attempt_counts === 'object') ? fc.attempt_counts : {};
+        if (Array.isArray(fc.custom_sections) && fc.custom_sections.length) {
+          window._customQuestionTypes = fc.custom_sections.map(cs => ({
+            type: cs.type || 'Custom Type',
+            title: cs.title || cs.type || 'Custom Type',
+            count: Number(cs.count || 1),
+            attempt: Number(cs.attempt || cs.count || 1),
+            marks: Number(cs.marks || 1),
+            instruction: cs.instruction || ''
+          }));
+        } else {
+          window._customQuestionTypes = [];
+        }
+        renderCustomQuestionTypes();
+
+        if (fc.max_marks) {
+          const mmStr = String(fc.max_marks);
+          if (mmSel) {
+            const hasOpt = Array.from(mmSel.options).some(o => o.value === mmStr);
+            mmSel.value = hasOpt ? mmStr : 'custom';
+          }
+          if (mmInp) {
+            mmInp.value = mmStr;
+            mmInp.style.display = (mmSel && mmSel.value === 'custom') ? 'block' : 'none';
+          }
+        }
+        const durInp = document.getElementById('durationInput');
+        if (durInp && fc.duration) durInp.value = fc.duration;
+
+        const badge = document.getElementById('blueprintBadge');
+        if (badge && autoToggle && autoToggle.checked) {
+          badge.innerHTML = '';
+          const pill = document.createElement('span');
+          pill.style.cssText = 'background:#dcfce7;color:#166534;font-size:0.75rem;font-weight:700;padding:4px 10px;border-radius:20px;border:1px solid #86efac;display:inline-flex;align-items:center;gap:5px;';
+          const icon = document.createElement('i');
+          icon.className = isDb ? 'fas fa-database' : 'fas fa-shield-alt';
+          pill.appendChild(icon);
+          const mmDisplay = fc.max_marks ? ` (${fc.max_marks} Marks)` : '';
+          pill.appendChild(document.createTextNode(' ' + (fc.badge_title || 'Official Blueprint') + mmDisplay));
+          badge.appendChild(pill);
+        }
+        updateTotal();
+      } catch (err) {
+        console.warn('Blueprint server sync fallback to local preset:', err);
+      }
+    };
 
     function previewImage(input) {
       const file = input.files[0];
@@ -1945,6 +2617,9 @@
       el.innerHTML = `<i class="fas fa-${type === 'ok' ? 'check-circle' : 'exclamation-circle'}"></i> ${msg}`;
       el.style.display = 'block';
       el.scrollIntoView({ behavior: 'smooth' });
+      if (typeof window.usToast === 'function') {
+        window.usToast(type === 'ok' ? 'success' : 'error', type === 'ok' ? 'Success' : 'Attention', msg, type === 'ok' ? 3500 : 5000);
+      }
       if (type === 'ok') setTimeout(() => el.style.display = 'none', 5000);
     }
 
@@ -2006,6 +2681,8 @@
 
     let _paperMeta = null;
     let _paperSections = null;
+    let _docxDownloadUrl = null;
+    let _docDownloadUrl = null;
 
     async function generatePaper() {
       const cls = document.getElementById('classInput').value.trim();
@@ -2013,7 +2690,9 @@
       if (!cls || !subj) { showAlert('Please select Class and Subject.'); return; }
 
       const ids = ['mcqCount', 'fibCount', 'tfCount', 'arCount', 'vsCount', 'shCount', 'lgCount', 'csCount'];
-      const total = ids.reduce((s, id) => s + (parseInt(document.getElementById(id).value) || 0), 0);
+      const stdTotal = ids.reduce((s, id) => s + (parseInt(document.getElementById(id).value) || 0), 0);
+      const customTotal = (window._customQuestionTypes || []).reduce((s, ct) => s + (parseInt(ct.count || 0, 10)), 0);
+      const total = stdTotal + customTotal;
       if (total === 0) { showAlert('Enter at least 1 question in any section.'); return; }
 
       const pType = document.getElementById('paperType') ? document.getElementById('paperType').value : 'Descriptive Paper';
@@ -2026,14 +2705,22 @@
         return;
       }
 
+      if (!navigator.onLine) {
+        if (typeof window.usShowOffline === 'function') window.usShowOffline();
+        showAlert('You appear to be offline. Reconnect to generate a question paper.');
+        return;
+      }
+
       document.getElementById('alertBox').style.display = 'none';
       document.getElementById('genBtn').disabled = true;
 
-      const expectedDuration = total > 40 ? 35000 : 14000;
+      const sourceMode = document.getElementById('sourceModeSelect') ? document.getElementById('sourceModeSelect').value : 'ai';
+      const expectedDuration = sourceMode === 'exemplar' ? 4000 : (total > 40 ? 35000 : 14000);
       const progAnim = animateCircularProgress(expectedDuration);
 
       try {
         const fd = new FormData();
+        fd.append('source_mode', sourceMode);
         fd.append('paper_type', pType);
         fd.append('board', document.getElementById('boardSelect') ? document.getElementById('boardSelect').value : 'CBSE');
         fd.append('class', cls);
@@ -2064,33 +2751,68 @@
         fd.append('lg_marks', isGraded ? document.getElementById('lgMarks').value : '1');
         fd.append('cs_count', document.getElementById('csCount').value);
         fd.append('cs_marks', isGraded ? document.getElementById('csMarks').value : '1');
+        fd.append('blueprint_attempts_json', JSON.stringify(window._bpAttemptMap || {}));
+        fd.append('custom_sections_json', JSON.stringify(window._customQuestionTypes || []));
 
         const imgFile = document.getElementById('imgFileInput').files[0];
         if (imgFile) fd.append('image_file', imgFile);
 
         const targetUrl = window.location.pathname.includes('question_bank') ? '/question_bank' : '/descriptive_paper';
-        const res = await fetch(targetUrl, { method: 'POST', body: fd });
-        const data = await res.json();
+        const res = await fetch(targetUrl, {
+          method: 'POST',
+          headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          body: fd
+        });
 
-        if (data.status !== 'success') throw new Error(data.message || 'Generation failed');
+        const contentType = res.headers.get('content-type') || '';
+        const data = contentType.includes('application/json') ? await res.json() : null;
+
+        if (res.status === 401 || (data && data.session_expired)) {
+          if (typeof window.usShowSessionExpired === 'function') {
+            window.usShowSessionExpired(IS_ADMIN ? '/admin/login' : '/teacher/login');
+          }
+          throw new Error((data && data.message) || 'Your session has expired. Please log in again.');
+        }
+
+        if (!res.ok || !data || data.status !== 'success') {
+          throw new Error((data && data.message) || `Generation failed (HTTP ${res.status})`);
+        }
 
         _paperMeta = data.meta;
-        _paperSections = data.paper.sections || [];
+        _paperSections = (data.paper && data.paper.sections) ? data.paper.sections : [];
 
         progAnim.finish(() => {
           renderPreview(_paperMeta, _paperSections);
 
-          ['btnPrint', 'btnDoc'].forEach(id => {
+          _docxDownloadUrl = data.docx_link || null;
+          _docDownloadUrl = data.doc_link || null;
+
+          ['btnPrint', 'btnDocx', 'btnDoc'].forEach(id => {
             const btn = document.getElementById(id);
             if (btn) {
               btn.disabled = false;
               btn.classList.remove('tb-disabled');
             }
           });
-          if (data.docx_link || data.doc_link) {
-            const dl = data.docx_link || data.doc_link;
-            const btnDoc = document.getElementById('btnDoc');
-            if (btnDoc) btnDoc.onclick = () => window.open(dl, '_blank');
+          const btnDocx = document.getElementById('btnDocx');
+          if (btnDocx && _docxDownloadUrl) {
+            btnDocx.onclick = () => window.open(_docxDownloadUrl, '_blank');
+          }
+          const btnDoc = document.getElementById('btnDoc');
+          if (btnDoc) {
+            btnDoc.onclick = () => {
+              if (_docDownloadUrl) {
+                window.open(_docDownloadUrl, '_blank');
+              } else {
+                doDoc();
+              }
+            };
+          }
+          if (typeof window.usToast === 'function') {
+            window.usToast('success', 'Paper Generated', `${data.provider || 'AI Engine'} generated ${(_paperMeta && _paperMeta.total_questions) || total} questions & saved to repository.`, 4000);
+            if (data.diagram_failures && data.diagram_failures > 0) {
+              window.usToast('warning', 'Partial Diagram Export', `${data.diagram_failures} diagram(s) could not be generated and were skipped.`, 6000);
+            }
           }
         });
 
@@ -2103,89 +2825,235 @@
     }
 
     /**
+     * Safely extracts balanced curly brace content in JavaScript.
+     */
+    function parseNestedBracesJs(s, startIdx) {
+      if (startIdx >= s.length || s[startIdx] !== '{') return [null, startIdx];
+      let depth = 0, content = [], i = startIdx;
+      while (i < s.length) {
+        let ch = s[i];
+        if (ch === '{') {
+          depth++;
+          if (depth > 1) content.push(ch);
+        } else if (ch === '}') {
+          depth--;
+          if (depth === 0) return [content.join(''), i + 1];
+          else content.push(ch);
+        } else {
+          content.push(ch);
+        }
+        i++;
+      }
+      return [content.join(''), i];
+    }
+
+    /**
+     * Recursively converts LaTeX fractions \\frac{...}{...} to HTML.
+     */
+    function convertFractionsHtmlJs(txt) {
+      let out = [], i = 0;
+      while (i < txt.length) {
+        if (txt.substring(i, i + 5) === '\\frac') {
+          let j = i + 5;
+          while (j < txt.length && /\s/.test(txt[j])) j++;
+          if (j < txt.length && txt[j] === '{') {
+            let [num, nextJ] = parseNestedBracesJs(txt, j);
+            while (nextJ < txt.length && /\s/.test(txt[nextJ])) nextJ++;
+            if (nextJ < txt.length && txt[nextJ] === '{') {
+              let [den, endJ] = parseNestedBracesJs(txt, nextJ);
+              let cNum = convertFractionsHtmlJs(num).trim();
+              let cDen = convertFractionsHtmlJs(den).trim();
+              const simpleFrac = {
+                '1/2': '&frac12;', '1/4': '&frac14;', '3/4': '&frac34;',
+                '1/3': '&#8531;', '2/3': '&#8532;', '1/5': '&#8533;',
+                '1/8': '&#8539;', '3/8': '&#8540;', '5/8': '&#8541;', '7/8': '&#8542;'
+              };
+              if (simpleFrac[`${cNum}/${cDen}`]) {
+                out.push(simpleFrac[`${cNum}/${cDen}`]);
+              } else {
+                out.push(`<span style="display:inline-block;vertical-align:-0.4em;text-align:center;margin:0 2px;"><span style="border-bottom:1px solid #000;display:block;padding:0 2px;font-size:0.9em;">${cNum}</span><span style="display:block;padding:0 2px;font-size:0.9em;">${cDen}</span></span>`);
+              }
+              i = endJ;
+              continue;
+            }
+          }
+        }
+        out.push(txt[i]);
+        i++;
+      }
+      return out.join('');
+    }
+
+    /**
+     * Recursively converts LaTeX roots \\sqrt{...} and \\sqrt[n]{...} to HTML.
+     */
+    function convertRootsHtmlJs(txt) {
+      let out = [], i = 0;
+      while (i < txt.length) {
+        if (txt.substring(i, i + 5) === '\\sqrt') {
+          let j = i + 5;
+          let deg = '';
+          if (j < txt.length && txt[j] === '[') {
+            let endBr = txt.indexOf(']', j);
+            if (endBr !== -1) {
+              deg = txt.substring(j + 1, endBr).trim();
+              j = endBr + 1;
+            }
+          }
+          while (j < txt.length && /\s/.test(txt[j])) j++;
+          if (j < txt.length && txt[j] === '{') {
+            let [rad, endJ] = parseNestedBracesJs(txt, j);
+            let cRad = convertRootsHtmlJs(rad).trim();
+            if (deg === '3') {
+              out.push(`&#8731;<span style="border-top:1px solid #000;padding-top:1px;margin-left:1px;">${cRad}</span>`);
+            } else if (deg) {
+              out.push(`<sup>${deg}</sup>&radic;<span style="border-top:1px solid #000;padding-top:1px;margin-left:1px;">${cRad}</span>`);
+            } else {
+              out.push(`&radic;<span style="border-top:1px solid #000;padding-top:1px;margin-left:1px;">${cRad}</span>`);
+            }
+            i = endJ;
+            continue;
+          }
+        }
+        out.push(txt[i]);
+        i++;
+      }
+      return out.join('');
+    }
+
+    /**
      * Convert LaTeX / mhchem notation into Word-safe HTML.
-     * Used so downloaded .doc files show rendered chemistry/math
-     * instead of raw $\ce{...}$ or \(...\) strings.
+     * Used so downloaded .doc files show cleanly rendered chemistry/math
+     * instead of raw LaTeX strings.
      */
     function latexToDocHtml(text) {
       if (!text) return text;
       let s = String(text);
 
-      // 1. mhchem \ce{...} → human-readable HTML (allow nested braces for ions like Fe^{2+})
+      // 0. Matrices: \begin{pmatrix} ... \end{pmatrix}, bmatrix, vmatrix, matrix → inline HTML table
+      s = s.replace(/\\begin\{(pmatrix|bmatrix|vmatrix|matrix)\}([\s\S]*?)\\end\{\1\}/g, (match, env, body) => {
+        let rows = body.trim().split(/\\\\|(?<!\\)\\\s*(?=[-0-9a-zA-Z\.\+\(])|\n/);
+        rows = rows.map(r => r.trim()).filter(r => r.length > 0);
+        let tableRows = rows.map(row => {
+          let cells = row.split('&').map(c => c.trim());
+          let tds = cells.map(c => `<td style="padding:2px 8px;text-align:center;font-style:italic;">${c}</td>`).join('');
+          return `<tr>${tds}</tr>`;
+        }).join('');
+
+        if (env === 'bmatrix') {
+          return `<table style="display:inline-table;vertical-align:middle;border-collapse:collapse;margin:0 4px;border-left:2px solid #000;border-right:2px solid #000;padding:0 4px;text-align:center;font-size:10pt;">${tableRows}</table>`;
+        } else if (env === 'vmatrix') {
+          return `<table style="display:inline-table;vertical-align:middle;border-collapse:collapse;margin:0 4px;border-left:1.5px solid #000;border-right:1.5px solid #000;padding:0 4px;text-align:center;font-size:10pt;">${tableRows}</table>`;
+        } else { // pmatrix or matrix
+          return `<table style="display:inline-table;vertical-align:middle;border-collapse:collapse;margin:0 4px;text-align:center;">
+            <tr>
+              <td style="font-size:1.6em;line-height:0.9;vertical-align:middle;padding-right:2px;">&#40;</td>
+              <td><table style="border-collapse:collapse;text-align:center;font-size:10pt;">${tableRows}</table></td>
+              <td style="font-size:1.6em;line-height:0.9;vertical-align:middle;padding-left:2px;">&#41;</td>
+            </tr>
+          </table>`;
+        }
+      });
+
+      // 1. mhchem \ce{...} → human-readable HTML
       s = s.replace(/\\ce\{((?:[^{}]|\{[^{}]*\})+)\}/g, (_, eq) => {
+        eq = eq.replace(/->\[(.*?)\]/g, ' ⎯⎯($1)⎯⎯&rarr; ');
+        eq = eq.replace(/<=>/g, ' &#8652; ');   // ⇌
+        eq = eq.replace(/->/g, ' &rarr; ');    // →
+        eq = eq.replace(/<-/g, ' &larr; ');    // ←
+        eq = eq.replace(/(?<=\s)\^(?=\s|$)/g, '&uarr;');
+        eq = eq.replace(/(?<=\s)v(?=\s|$)/g, '&darr;');
         eq = eq.replace(/\(s\)/g, '<sub>(s)</sub>');
         eq = eq.replace(/\(l\)/g, '<sub>(l)</sub>');
         eq = eq.replace(/\(g\)/g, '<sub>(g)</sub>');
         eq = eq.replace(/\(aq\)/g, '<sub>(aq)</sub>');
-        eq = eq.replace(/<=>/g, ' &#8652; ');   // ⇌
-        eq = eq.replace(/->/g, ' &rarr; ');    // →
-        eq = eq.replace(/<-/g, ' &larr; ');    // ←
-        eq = eq.replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>');
-        eq = eq.replace(/\^([+\-\d])/g, '<sup>$1</sup>');
+        eq = eq.replace(/(\d+)?\s*e\s*[-–]/g, '$1e<sup>-</sup>');
+        eq = eq.replace(/([A-Za-z)\]])\^\{?([0-9]*[+\-])\}?/g, '$1<sup>$2</sup>');
         eq = eq.replace(/([A-Za-z)\]]+)(\d+)/g, '$1<sub>$2</sub>');
-        eq = eq.replace(/\be-\b/g, 'e<sup>-</sup>');
         return eq;
       });
 
-      // 2. \frac{a}{b}
-      for (let i = 0; i < 3; i++) {
-        s = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g,
-          '<span style="display:inline-block;vertical-align:-0.4em;text-align:center;margin:0 2px;">' +
-          '<span style="border-bottom:1px solid #000;display:block;padding:0 2px;font-size:0.9em;">$1</span>' +
-          '<span style="display:block;padding:0 2px;font-size:0.9em;">$2</span></span>');
-      }
+      // 2. Fractions & Roots (recursive)
+      s = convertRootsHtmlJs(s);
+      s = convertFractionsHtmlJs(s);
 
-      // 3. \sqrt{x}
-      s = s.replace(/\\sqrt\{([^{}]+)\}/g, '&radic;<span style="border-top:1px solid #000;padding-top:1px;margin-left:1px;">$1</span>');
+      // 3. Limits and Integrals
+      s = s.replace(/\\lim_\{([^}]+)\}/g, (_, inner) => {
+        return `lim<sub>${inner.replace(/\\to/g, '&rarr;').replace(/\\rightarrow/g, '&rarr;').trim()}</sub>`;
+      });
 
-      // 3b. Math functions
-      s = s.replace(/\\int\b/g, '&#8747;');
-      s = s.replace(/\\sum\b/g, '&#8721;');
-      s = s.replace(/\\prod\b/g, '&#8719;');
-      s = s.replace(/\\lim\b/g, 'lim');
-      s = s.replace(/\\sin\b/g, 'sin');
-      s = s.replace(/\\cos\b/g, 'cos');
-      s = s.replace(/\\tan\b/g, 'tan');
-      s = s.replace(/\\cot\b/g, 'cot');
-      s = s.replace(/\\log\b/g, 'log');
-      s = s.replace(/\\ln\b/g, 'ln');
+      // 4. Degree symbols: 60^\circ, 90^{\circ}, 45\degree -> 60&deg;, 90&deg;
+      s = s.replace(/\\circ|\\degree|\^\{?\\circ\}?/g, '&deg;');
+
+      // 5. Math functions (render as clean text without backslash)
+      const mathFns = [
+        'int', 'sum', 'prod', 'partial', 'lim', 'sin', 'cos', 'tan', 'cot', 'sec',
+        'cosec', 'csc', 'arcsin', 'arccos', 'arctan', 'sinh', 'cosh', 'tanh',
+        'log', 'ln', 'det', 'dim', 'exp'
+      ];
+      mathFns.forEach(fn => {
+        if (fn === 'int') s = s.replace(/\\int\b/g, '&#8747;');
+        else if (fn === 'sum') s = s.replace(/\\sum\b/g, '&#8721;');
+        else if (fn === 'prod') s = s.replace(/\\prod\b/g, '&#8719;');
+        else if (fn === 'partial') s = s.replace(/\\partial\b/g, '&part;');
+        else s = s.replace(new RegExp('\\\\' + fn + '\\b', 'g'), fn === 'csc' ? 'cosec' : fn);
+      });
       s = s.replace(/\\hat\{([^{}]+)\}/g, '$1&#x0302;');
 
-      // 4. Vectors / bold
+      // 6. Vectors / bold / overline
       s = s.replace(/\\vec\{([^{}]+)\}/g, '<b>$1&#8407;</b>');
       s = s.replace(/\\mathbf\{([^{}]+)\}/g, '<b>$1</b>');
+      s = s.replace(/\\overline\{([^{}]+)\}/g, '<span style="text-decoration:overline;">$1</span>');
+      s = s.replace(/\\bar\{([^{}]+)\}/g, '<span style="text-decoration:overline;">$1</span>');
       s = s.replace(/\\text\{([^{}]+)\}/g, '$1');
 
-      // 5. Greek capital
+      // 7. Geometry symbols
+      s = s.replace(/\\triangle/g, '&#9651;');
+      s = s.replace(/\\angle/g, '&#8736;');
+      s = s.replace(/\\perp/g, '&perp;');
+      s = s.replace(/\\parallel/g, '&#8741;');
+      s = s.replace(/\\cong/g, '&cong;');
+      s = s.replace(/\\sim\b/g, '&sim;');
+
+      // 8. Greek capital
       const greekCap = {
         Phi: '&Phi;', Psi: '&Psi;', Sigma: '&Sigma;', Pi: '&Pi;', Omega: '&Omega;',
         Gamma: '&Gamma;', Theta: '&Theta;', Lambda: '&Lambda;', Delta: '&Delta;'
       };
       for (const [k, v] of Object.entries(greekCap)) s = s.replace(new RegExp('\\\\' + k, 'g'), v);
 
-      // 6. Greek lowercase & common symbols
+      // 9. Greek lowercase & common symbols
       const syms = {
         alpha: '&alpha;', beta: '&beta;', gamma: '&gamma;', delta: '&delta;',
         epsilon: '&epsilon;', varepsilon: '&epsilon;', theta: '&theta;',
         lambda: '&lambda;', mu: '&mu;', pi: '&pi;', rho: '&rho;', sigma: '&sigma;',
         tau: '&tau;', chi: '&chi;', phi: '&phi;', omega: '&omega;', infty: '&infin;',
-        pm: '&plusmn;', times: '&times;', div: '&divide;', neq: '&ne;',
-        leq: '&le;', geq: '&ge;', approx: '&approx;', cdot: '&middot;',
+        eta: '&eta;', zeta: '&zeta;', nu: '&nu;', xi: '&xi;', psi: '&psi;',
+        pm: '&plusmn;', mp: '&#8723;', times: '&times;', div: '&divide;', neq: '&ne;',
+        leq: '&le;', geq: '&ge;', approx: '&approx;', equiv: '&equiv;', cdot: '&middot;',
         rightarrow: '&rarr;', to: '&rarr;', leftarrow: '&larr;',
         leftrightarrow: '&harr;', Rightarrow: '&rArr;', propto: '&prop;',
-        quad: '&nbsp;&nbsp;',
+        isin: '&isin;', notin: '&notin;', subset: '&sub;', subseteq: '&sube;',
+        cup: '&cup;', cap: '&cap;', emptyset: '&empty;',
+        quad: '&nbsp;&nbsp;', qquad: '&nbsp;&nbsp;&nbsp;&nbsp;'
       };
       for (const [k, v] of Object.entries(syms)) s = s.replace(new RegExp('\\\\' + k + '\\b', 'g'), v);
 
-      // 7. Exponents: x^{2} → x<sup>2</sup>, x^2 → x<sup>2</sup>
+      // 10. Exponents: x^{2} → x<sup>2</sup>, x^2 → x<sup>2</sup>
       s = s.replace(/([a-zA-Z0-9&;>\}\)]+)\^\{([^}]+)\}/g, '$1<sup>$2</sup>');
       s = s.replace(/([a-zA-Z0-9&;>\}\)]+)\^([0-9a-zA-Z])/g, '$1<sup>$2</sup>');
 
-      // 8. Subscripts: x_{n} → x<sub>n</sub>, x_n → x<sub>n</sub>
+      // 11. Subscripts: x_{n} → x<sub>n</sub>, x_n → x<sub>n</sub>
       s = s.replace(/([a-zA-Z0-9&;>\}\)]+)_\{([^}]+)\}/g, '$1<sub>$2</sub>');
       s = s.replace(/([a-zA-Z0-9&;>\}\)]+)_([0-9a-zA-Z])/g, '$1<sub>$2</sub>');
 
-      // 9. Strip remaining LaTeX delimiters \( \) \[ \] $$ $
+      // 12. Delimiters
+      s = s.replace(/\\left\(|\\right\)/g, m => m.includes('(') ? '(' : ')');
+      s = s.replace(/\\left\[|\\right\]/g, m => m.includes('[') ? '[' : ']');
+      s = s.replace(/\\left\{|\\right\}|\\\{|\\\}/g, m => m.includes('{') ? '{' : '}');
+      s = s.replace(/\\left\||\\right\|/g, '|');
+
+      // 13. Strip remaining LaTeX delimiters \( \) \[ \] $$ $
       s = s.replace(/\\\(|\\\)|\\\[|\\\]/g, '');
       s = s.replace(/\$\$|\$/g, '');
 
@@ -2202,7 +3070,7 @@
      */
     function formatQuestionContent(text) {
       if (!text) return '';
-      let s = String(text).replace(/\{"?meta(data)?"?:?.*?\}/gi, '').trim();
+      let s = String(text).replace(/\{\\?"?meta(data)?\\?"?:?.*?\}/gi, '').trim();
 
       // 1. Extract and protect multi-line code blocks ```lang ... ```
       const codeRegex = /```(?:([a-zA-Z0-9_+\-]+))?\s*\n?([\s\S]*?)\n?```/g;
@@ -2242,33 +3110,53 @@
         return `<div style="overflow-x:auto;margin:8px 0;"><table style="border-collapse:collapse;width:100%;font-size:9pt;font-family:'Consolas','Courier New',monospace;"><thead><tr>${thHtml}</tr></thead><tbody>${trHtml}</tbody></table></div>`;
       });
 
-      // 4. Chemistry helper: ensure standalone \ce{...} is wrapped in \( \ce{...} \) for MathJax mhchem
-      s = s.replace(/(?<!\\\()\\ce\{((?:[^{}]|\{[^{}]*\})+)\}(?!\\\))/g, '\\(\\ce{$1}\\)');
+      // 4. Normalize matrix row breaks: ensure \\ separates rows inside pmatrix, bmatrix, vmatrix, matrix
+      s = s.replace(/\\begin\{(pmatrix|bmatrix|vmatrix|matrix)\}([\s\S]*?)\\end\{\1\}/g, (match, env, body) => {
+        let cleanBody = body.replace(/(?<!\\)\\\s*(?=[-0-9a-zA-Z\.\+\(])/g, ' \\\\ ');
+        return `\\begin{${env}}${cleanBody}\\end{${env}}`;
+      });
 
-      // 5. Math auto-wrapper: wrap common bare LaTeX math commands that escaped \( ... \) delimiters.
-      //    Protects already-wrapped ones using negative lookbehind.
-      const mathCmds = [
-        /(?<!\\\(|\\\[)(\\frac\{[^{}]+\}\{[^{}]+\})/g,
-        /(?<!\\\(|\\\[)(\\sqrt(?:\[[^\]]*\])?\{[^{}]+\})/g,
-        /(?<!\\\(|\\\[)(\\int(?:_\{[^{}]+\})?(?:\^\{[^{}]+\})?)/g,
-        /(?<!\\\(|\\\[)(\\sum(?:_\{[^{}]+\})?(?:\^\{[^{}]+\})?)/g,
-        /(?<!\\\(|\\\[)(\\lim_\{[^{}]+\})/g,
-        /(?<!\\\(|\\\[)(\\begin\{(?:pmatrix|bmatrix|vmatrix|matrix)\}[\s\S]*?\\end\{(?:pmatrix|bmatrix|vmatrix|matrix)\})/g,
-        /(?<!\\\(|\\\[)(\\vec\{[^{}]+\})/g,
-        /(?<!\\\(|\\\[)(\\hat\{[^{}]+\})/g,
-        /(?<!\\\(|\\\[)(\\overline\{[^{}]+\})/g,
-        /(?<!\\\(|\\\[)(\\binom\{[^{}]+\}\{[^{}]+\})/g,
-        /(?<!\\\(|\\\[)(\\left[([{|][\s\S]*?\\right[)\]}|])/g,
-      ];
-      mathCmds.forEach(re => { s = s.replace(re, '\\($1\\)'); });
+      // 5. Clean up any pre-existing nested/accidental double delimiters like \(\( or \)\)
+      s = s.replace(/\\\(\s*\\\(/g, '\\(');
+      s = s.replace(/\\\)\s*\\\)/g, '\\)');
 
-      // 6. Bold markdown **text** → <strong>
+      // 6. Protect all existing LaTeX math blocks before checking for bare math commands!
+      //    Matches: \[ ... \], $$ ... $$, \( ... \), and $ ... $
+      const mathBlocks = [];
+      s = s.replace(/\\\[([\s\S]*?)\\\]/g, m => { mathBlocks.push(m); return `__MATH_BLOCK_${mathBlocks.length - 1}__`; });
+      s = s.replace(/\$\$([\s\S]*?)\$\$/g, m => { mathBlocks.push(m); return `__MATH_BLOCK_${mathBlocks.length - 1}__`; });
+      s = s.replace(/\\\(([\s\S]*?)\\\)/g, m => { mathBlocks.push(m); return `__MATH_BLOCK_${mathBlocks.length - 1}__`; });
+      s = s.replace(/(?<!\\)\$([^\$\n]+?)(?<!\\)\$/g, m => { mathBlocks.push(m); return `__MATH_BLOCK_${mathBlocks.length - 1}__`; });
+
+      // 7. Auto-wrap only BARE LaTeX math commands that escaped delimiters completely:
+      s = s.replace(/(\\begin\{(?:pmatrix|bmatrix|vmatrix|matrix)\}[\s\S]*?\\end\{(?:pmatrix|bmatrix|vmatrix|matrix)\})/g, '\\($1\\)');
+      s = s.replace(/(\\ce\{((?:[^{}]|\{[^{}]*\})+)\})/g, '\\($1\\)');
+      s = s.replace(/(\\frac\{[^{}]+\}\{[^{}]+\})/g, '\\($1\\)');
+      s = s.replace(/(\\sqrt(?:\[[^\]]*\])?\{[^{}]+\})/g, '\\($1\\)');
+      s = s.replace(/(\\int(?:_\{[^{}]+\})?(?:\^\{[^{}]+\})?)/g, '\\($1\\)');
+      s = s.replace(/(\\sum(?:_\{[^{}]+\})?(?:\^\{[^{}]+\})?)/g, '\\($1\\)');
+      s = s.replace(/(\\lim_\{[^{}]+\})/g, '\\($1\\)');
+      s = s.replace(/(\\binom\{[^{}]+\}\{[^{}]+\})/g, '\\($1\\)');
+      s = s.replace(/(\\vec\{[^{}]+\})/g, '\\($1\\)');
+      s = s.replace(/(\\hat\{[^{}]+\})/g, '\\($1\\)');
+      s = s.replace(/(\\overline\{[^{}]+\})/g, '\\($1\\)');
+
+      // 8. Restore protected math blocks
+      mathBlocks.forEach((mb, i) => {
+        s = s.replace(`__MATH_BLOCK_${i}__`, mb);
+      });
+
+      // Final cleanup of double opening/closing
+      s = s.replace(/\\\(\s*\\\(/g, '\\(');
+      s = s.replace(/\\\)\s*\\\)/g, '\\)');
+
+      // 9. Bold markdown **text** → <strong>
       s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 
-      // 7. Newlines → line breaks (preserve multi-line question text)
+      // 10. Newlines → line breaks (preserve multi-line question text)
       s = s.replace(/\n/g, '<br>');
 
-      // 8. Restore code blocks and inline code
+      // 11. Restore code blocks and inline code
       codeBlocks.forEach((cb, i) => {
         s = s.replace(`__CODE_BLOCK_${i}__`, cb);
       });
@@ -2307,8 +3195,12 @@
             imgHtml = `<div style="text-align:center;margin:8px 0;"><img src="${q.image_base64}" style="max-width:320px;max-height:220px;object-fit:contain;border:1px solid #e2e8f0;border-radius:6px;padding:4px;background:#fff;" alt="Diagram"></div>`;
           } else if (q.image_path) {
             let cleanImgSrc = String(q.image_path).replace(/\\/g, '/');
-            if (!cleanImgSrc.startsWith('/') && !cleanImgSrc.startsWith('http')) cleanImgSrc = '/' + cleanImgSrc;
-            imgHtml = `<div style="text-align:center;margin:8px 0;"><img src="${cleanImgSrc}" style="max-width:320px;max-height:220px;object-fit:contain;border:1px solid #e2e8f0;border-radius:6px;padding:4px;background:#fff;" alt="Diagram"></div>`;
+            if (/^[a-zA-Z]:\//.test(cleanImgSrc)) {
+              imgHtml = `<div style="background:#fef08a;color:#854d0e;padding:6px 12px;border-radius:4px;font-size:8.5pt;font-weight:bold;margin:6px 0;display:inline-block;">[IMAGE: Attached in Word Export (Q${q.number || ''})]</div>`;
+            } else {
+              if (!cleanImgSrc.startsWith('/') && !cleanImgSrc.startsWith('http')) cleanImgSrc = '/' + cleanImgSrc;
+              imgHtml = `<div style="text-align:center;margin:8px 0;"><img src="${cleanImgSrc}" style="max-width:320px;max-height:220px;object-fit:contain;border:1px solid #e2e8f0;border-radius:6px;padding:4px;background:#fff;" alt="Diagram"></div>`;
+            }
           } else if (q.image_placeholder) {
             imgHtml = `<div style="background:#fef08a;color:#854d0e;padding:6px 12px;border-radius:4px;font-size:8.5pt;font-weight:bold;margin:6px 0;display:inline-block;">[IMAGE NEEDED: ${q.image_placeholder}]</div>`;
           } else if (q.needs_image) {
@@ -2392,7 +3284,7 @@
     <div class="p-school">${meta.school_name || 'RRB GROUP OF SCHOOLS'}</div>
     ${meta.school_address ? `<div class="p-addr">${meta.school_address}</div>` : ''}
     <div class="p-sub">${pType.toUpperCase()} &nbsp;·&nbsp; ${meta.exam_type} ${meta.academic_session ? `(Academic Session: ${meta.academic_session})` : ''}</div>
-    <div class="p-cls">CLASS: ${meta.class} &nbsp;|&nbsp; SUBJECT: ${(meta.subject || '').toUpperCase()}</div>
+    <div class="p-cls">CLASS: ${meta.class}${meta.section ? ` (${meta.section})` : ''} &nbsp;|&nbsp; SUBJECT: ${(meta.subject || '').toUpperCase()}</div>
     ${topicHtml}
   </div>
   <div class="p-meta">
@@ -2450,9 +3342,21 @@
       }
     }
 
+    function doDocx() {
+      if (_docxDownloadUrl) {
+        window.open(_docxDownloadUrl, '_blank');
+      } else {
+        doDoc();
+      }
+    }
+
     function doDoc() {
       const frame = document.getElementById('previewFrame');
-      const content = frame.srcdoc;
+      let content = frame.srcdoc || '';
+      // Strip script tags so MS Word does not display script warnings or broken blocks
+      content = content.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
+      // Format LaTeX formulas, fractions, matrices, chemistry into native Word-friendly HTML
+      content = latexToDocHtml(content);
       const blob = new Blob(['\ufeff', content], { type: 'application/msword' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2491,6 +3395,9 @@
     });
 
     document.addEventListener('DOMContentLoaded', () => {
+      if (window.self !== window.top) {
+        document.body.classList.add('is-iframe');
+      }
       // 1. Initialize paper type from backend passed default_paper_type
       const defaultType = typeof DEFAULT_PAPER_TYPE !== 'undefined' && DEFAULT_PAPER_TYPE ? DEFAULT_PAPER_TYPE : 'Descriptive Paper';
       const ptSelect = document.getElementById('paperType');
@@ -2506,22 +3413,31 @@
 
       const examSelect = document.getElementById('examType');
       if (examSelect) {
-        examSelect.addEventListener('change', () => applyOfficialBlueprint());
+        examSelect.addEventListener('change', () => applyOfficialBlueprint(true));
       }
 
-      // 3. Pre-load curriculum subjects for default class
+      // 3. Pre-load curriculum subjects / teacher scoped assignments
       const clsEl = document.getElementById('classInput');
-      const cls = (clsEl ? clsEl.value.trim() : '') || '10';
-      const board = document.getElementById('boardSelect') ? document.getElementById('boardSelect').value : 'CBSE';
-      loadCurriculumSubjects(cls, board);
+      if (!IS_ADMIN && clsEl && clsEl.options && clsEl.options.length === 2) {
+        clsEl.selectedIndex = 1;
+        filterSubjects(clsEl.value);
+      } else {
+        const cls = (clsEl ? clsEl.value.trim() : '') || '10';
+        const board = document.getElementById('boardSelect') ? document.getElementById('boardSelect').value : 'CBSE';
+        if (!IS_ADMIN) populateTeacherSections(cls, '');
+        loadCurriculumSubjects(cls, board);
+      }
 
       // 4. If subject input has initial value, load its topics
       const sInput = document.getElementById('subjectInput');
       if (sInput && sInput.value) {
         onSubjectChange(sInput.value);
       }
+      const _dpRef = document.getElementById('dpRefreshBtn');
+      if (_dpRef) _dpRef.addEventListener('click', () => window.location.reload());
     });
   </script>
+  <script src="{{ url_for('static', filename='js/ui_states.js') }}"></script>
 </body>
 
 </html>

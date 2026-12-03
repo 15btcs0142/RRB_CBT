@@ -1,0 +1,164 @@
+{% if request.args.get('legacy') == '1' %}
+{% include 'legacy/admin_reset_log.html' %}
+{% else %}
+{% from "_datatable.html" import datatable_assets, datatable_scripts, page_header %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Reset Log &amp; Archives - {{ school_name|default('RRB CBT') }}</title>
+    {{ datatable_assets() }}
+    {{ theme_vars_tag|safe }}
+    <style>
+        #resetLogMount .shine-dt-table th,
+        #resetLogMount .shine-dt-table td,
+        #resetArchivesMount .shine-dt-table th,
+        #resetArchivesMount .shine-dt-table td { padding: 5px 5px; font-size: 0.76rem; }
+        #resetLogMount .shine-dt-pill,
+        #resetArchivesMount .shine-dt-pill { max-width: 115px; overflow: hidden; text-overflow: ellipsis; }
+    </style>
+</head>
+<body class="shine-dt-page">
+
+    {% call page_header(
+        title='Reset Log & Archives',
+        subtitle='Audit history of test resets, schedule overrides, and archived student attempts',
+        refresh_id='dtRefreshBtn',
+        primary_label='New Test Reset',
+        primary_href='/admin/test_reset',
+        legacy_url='/admin/test_reset_log?legacy=1'
+    ) %}
+        <button type="button" id="tabResetsBtn" class="shine-dt-cta-btn" onclick="switchLogTab('resets')">Reset Log</button>
+        <button type="button" id="tabArchivesBtn" class="shine-dt-sec-btn" onclick="switchLogTab('archives')">Archived Attempts</button>
+    {% endcall %}
+
+    <div id="resetLogMount" style="flex:1 1 auto;min-height:0;display:flex;flex-direction:column;"></div>
+    <div id="resetArchivesMount" style="flex:1 1 auto;min-height:0;display:none;flex-direction:column;"></div>
+
+    {{ datatable_scripts() }}
+    <script>
+        const { el, pill, kvGrid } = window.ShineDataTable;
+        let currentTab = 'resets';
+        let archivesDt = null;
+
+        const resetsDt = window.ShineDataTable.create({
+            container: '#resetLogMount',
+            listId: 'reset_log',
+            mode: 'server',
+            apiUrl: '/admin/api/lists/reset_log',
+            rowPk: 'id',
+            countLabel: 'resets',
+            searchPlaceholder: 'Search test no, subject, performed by, reason...',
+            refreshButton: '#dtRefreshBtn',
+            defaultSort: 'performed_at',
+            defaultDir: 'desc',
+            filters: [
+                { key: 'mode', label: 'Modes', allLabel: 'All modes', options: [
+                    { value: 'archive', label: 'Archive' },
+                    { value: 'permanent_delete', label: 'Permanent Delete' },
+                ]},
+            ],
+            columns: [
+                { key: 'id', label: 'ID', render: r => el('span', { class: 'shine-dt-mono', text: `#${r.id}` }) },
+                { key: 'performed_at', label: 'Performed At', sortable: true, render: r => el('div', { class: 'shine-dt-wrap-cell', style: 'max-width:105px;', text: String(r.performed_at || '—').slice(0, 16) }) },
+                { key: 'performed_by', label: 'By', render: r => el('div', { class: 'shine-dt-wrap-cell', style: 'max-width:120px;', text: `${r.performed_by || '—'} (${r.performer_role || ''})` }) },
+                { key: 'test_no', label: 'Test', sortable: true, hideable: false, render: r => el('div', { class: 'shine-dt-wrap-cell', style: 'max-width:155px;' }, [el('span', { style: 'font-weight:600;color:#3730a3;', text: `${r.test_no || ''}` }), el('span', { class: 'shine-dt-subtext', text: r.subject || '' })]) },
+                { key: 'class', label: 'Class-Sec', render: r => pill(`${r.class || '—'}${r.section || ''}`, 'slate') },
+                { key: 'selected_count', label: 'Students', sortable: true, render: r => pill(`${r.selected_count || 0} (${r.force_ended_count || 0}f)`, 'teal') },
+                { key: 'mode', label: 'Mode', render: r => pill(r.mode === 'permanent_delete' ? 'Perm Delete' : 'Archive', r.mode === 'permanent_delete' ? 'red' : 'amber') },
+                { key: 'new_window_start', label: 'New Window', render: r => el('div', { class: 'shine-dt-wrap-cell', style: 'max-width:120px;', text: r.new_window_start ? `${String(r.new_window_start).slice(0, 16)} → ${String(r.new_window_end || '').slice(11, 16)}` : '—' }) },
+                { key: 'override_used', label: 'Override', render: r => r.override_used ? pill(`Yes (${r.override_by || ''})`, 'amber') : 'No' },
+                { key: 'actions', label: 'Action', align: 'right', hideable: false },
+            ],
+            renderDetail: (data, drawer) => {
+                const tr = data.record || {};
+                drawer.titleEl.textContent = `Reset #${tr.id} · ${tr.test_no || ''}`;
+                drawer.bodyEl.appendChild(kvGrid([
+                    ['Performed By', `${tr.performed_by || '—'} (${tr.performer_role || ''})`],
+                    ['Performed At', tr.performed_at],
+                    ['Class & Sec', `${tr.class || '—'}${tr.section || ''}`],
+                    ['Subject / Test', `${tr.subject || '—'} · ${tr.test_no || ''}`],
+                    ['Selected / Forced', `${tr.selected_count || 0} / ${tr.force_ended_count || 0}`],
+                    ['Mode', tr.mode],
+                    ['Window Start', tr.new_window_start],
+                    ['Window End', tr.new_window_end],
+                    ['Override Used', tr.override_used ? `Yes (${tr.override_by || ''})` : 'No'],
+                    ['Reason', tr.reason],
+                ]));
+                const stList = data.students || [];
+                drawer.bodyEl.appendChild(el('div', { class: 'shine-dt-section-box' }, [
+                    el('h4', { class: 'shine-dt-section-title', text: `Covered Students (${stList.length})` }),
+                    stList.length
+                        ? el('div', { class: 'shine-dt-drawer-list' }, stList.map(s =>
+                            el('div', { class: 'shine-dt-drawer-item' }, [
+                                el('div', null, [
+                                    el('div', { style: 'font-weight:600;', text: `${s.student_name || s.student_id}` }),
+                                    el('div', { class: 'shine-dt-subtext', text: s.was_in_progress ? 'Force-ended from In Progress' : 'Completed / Not started' }),
+                                ]),
+                                s.archive_id ? pill(`Archive #${s.archive_id}`, 'indigo') : pill('Cleared', 'slate'),
+                            ])
+                        ))
+                        : el('div', { style: 'color:#94a3b8;', text: 'Permanent delete mode or no student rows.' }),
+                ]));
+            },
+        });
+
+        function initArchivesTable() {
+            if (archivesDt) { archivesDt.reload(); return; }
+            archivesDt = window.ShineDataTable.create({
+                container: '#resetArchivesMount',
+                listId: 'reset_archives',
+                mode: 'server',
+                apiUrl: '/admin/api/lists/reset_archives',
+                rowPk: 'id',
+                countLabel: 'archived attempts',
+                searchPlaceholder: 'Search student ID, name, subject, test no...',
+                defaultSort: 'archived_at',
+                defaultDir: 'desc',
+                filters: [
+                    { key: 'reset_only', label: 'Scope', allLabel: 'All archives', defaultValue: '1', options: [
+                        { value: '1', label: 'Test-Reset archives only' },
+                    ]},
+                ],
+                columns: [
+                    { key: 'id', label: 'Archive ID', render: r => el('span', { class: 'shine-dt-mono', text: `#${r.id}` }) },
+                    { key: 'reset_id', label: 'Reset ID', render: r => r.reset_id ? pill(`Reset #${r.reset_id}`, 'indigo') : 'Reattempt' },
+                    { key: 'student_name', label: 'Student', sortable: true, hideable: false, render: r => el('div', { class: 'shine-dt-wrap-cell', style: 'max-width:140px;font-weight:600;', text: `${r.student_name || r.student_id}` }) },
+                    { key: 'class', label: 'Class-Sec', render: r => pill(`${r.class || '—'}${r.section || ''}`, 'slate') },
+                    { key: 'subject', label: 'Subject / Test', render: r => el('div', { class: 'shine-dt-wrap-cell', style: 'max-width:155px;' }, [el('span', { class: 'shine-dt-primary-text', text: r.subject || '—' }), el('span', { class: 'shine-dt-subtext', text: r.test_no || '' })]) },
+                    { key: 'attempt_number', label: 'Att #', render: r => pill(`#${r.attempt_number || 1}`, 'teal') },
+                    { key: 'score', label: 'Archived Score', sortable: true, render: r => el('div', { class: 'shine-dt-wrap-cell', style: 'max-width:110px;', text: `${r.score || 0}/${r.total_questions || 0} (${Number(r.percentage || 0).toFixed(1)}%)` }) },
+                    { key: 'archived_by', label: 'Archived By', render: r => el('div', { class: 'shine-dt-wrap-cell', style: 'max-width:105px;', text: r.archived_by || '—' }) },
+                    { key: 'archived_at', label: 'Archived At', sortable: true, render: r => el('div', { class: 'shine-dt-wrap-cell', style: 'max-width:105px;', text: String(r.archived_at || '—').slice(0, 16) }) },
+                    { key: 'actions', label: 'Action', align: 'right', hideable: false },
+                ],
+                renderDetail: (data, drawer) => {
+                    const a = data.record || {};
+                    drawer.titleEl.textContent = `Archive #${a.id} · ${a.student_name || a.student_id}`;
+                    drawer.bodyEl.appendChild(kvGrid([
+                        ['Student ID', a.student_id],
+                        ['Attempt #', a.attempt_number],
+                        ['Class & Sec', `${a.class || '—'}${a.section || ''}`],
+                        ['Subject / Test', `${a.subject || '—'} · ${a.test_no || ''}`],
+                        ['Score', `${a.score || 0} / ${a.total_questions || 0}`],
+                        ['Submission Reason', a.submission_reason],
+                        ['Archived By', a.archived_by],
+                        ['Archived At', a.archived_at],
+                    ]));
+                },
+            });
+        }
+
+        function switchLogTab(tab) {
+            currentTab = tab;
+            document.getElementById('resetLogMount').style.display = tab === 'resets' ? 'flex' : 'none';
+            document.getElementById('resetArchivesMount').style.display = tab === 'archives' ? 'flex' : 'none';
+            document.getElementById('tabResetsBtn').className = tab === 'resets' ? 'shine-dt-cta-btn' : 'shine-dt-sec-btn';
+            document.getElementById('tabArchivesBtn').className = tab === 'archives' ? 'shine-dt-cta-btn' : 'shine-dt-sec-btn';
+            if (tab === 'archives') initArchivesTable();
+        }
+    </script>
+</body>
+</html>
+{% endif %}

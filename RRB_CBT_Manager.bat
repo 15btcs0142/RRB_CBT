@@ -315,6 +315,12 @@ set TIMESTAMP=%date:~10,4%%date:~4,2%%date:~7,2%_%time:~0,2%%time:~3,2%
 set TIMESTAMP=%TIMESTAMP: =0%
 set BACKUP_FILE=backups\database_%TIMESTAMP%.db
 copy "database.db" "%BACKUP_FILE%" >nul
+if not "%PYTHON_CMD%"=="" (
+    %PYTHON_CMD% -c "import sqlite3; s=sqlite3.connect('database.db'); d=sqlite3.connect(r'%BACKUP_FILE%'); s.backup(d); d.close(); s.close()" >nul 2>&1
+    if errorlevel 1 copy "database.db" "%BACKUP_FILE%" >nul
+) else (
+    copy "database.db" "%BACKUP_FILE%" >nul
+)
 if errorlevel 1 (
     echo   [ERROR] Backup failed!
 ) else (

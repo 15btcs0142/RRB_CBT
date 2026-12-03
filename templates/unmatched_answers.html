@@ -1,0 +1,413 @@
+{% from "_datatable.html" import datatable_assets, datatable_scripts, page_header %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unmatched Answers Review - {{ test_no }} - RRB CBT</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    {{ datatable_assets() }}
+    {{ theme_vars_tag|safe }}
+    <style>
+        :root {
+            --primary: #4338ca;
+            --primary-hover: #3730a3;
+            --primary-light: #eef2ff;
+            --success: #16a34a;
+            --success-light: #dcfce7;
+            --warning: #d97706;
+            --warning-light: #fef3c7;
+            --danger: #dc2626;
+            --danger-light: #fee2e2;
+            --dark: #0f172a;
+            --gray: #64748b;
+            --light: #f8fafc;
+            --border: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: var(--dark);
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+            border: 1px solid var(--border);
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header-left h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-left p {
+            font-size: 0.86rem;
+            color: var(--gray);
+            margin-top: 4px;
+        }
+
+        .badge-test {
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .table-card {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        thead th {
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background 0.15s;
+        }
+
+        tbody tr:hover {
+            background: #fafafa;
+        }
+
+        td {
+            padding: 14px 18px;
+            font-size: 0.88rem;
+            vertical-align: middle;
+        }
+
+        .q-text {
+            font-weight: 500;
+            color: var(--dark);
+            max-width: 380px;
+            line-height: 1.5;
+        }
+
+        .type-badge {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .type-one_word { background: #fef3c7; color: #b45309; }
+        .type-fill_blank { background: #ccfbf1; color: #0f766e; }
+
+        .submitted-answer {
+            font-family: monospace;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #b91c1c;
+            background: #fef2f2;
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid #fecaca;
+            display: inline-block;
+        }
+
+        .count-badge {
+            background: #e0e7ff;
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .primary-answer {
+            color: var(--success);
+            font-weight: 600;
+            font-size: 0.84rem;
+        }
+
+        .btn-accept {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-accept:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-accept:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .empty-state {
+            padding: 48px;
+            text-align: center;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: #cbd5e1;
+            margin-bottom: 12px;
+        }
+
+        .toast-msg {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #1e293b;
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            font-size: 0.88rem;
+            font-weight: 600;
+            z-index: 9999;
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+    {{ theme_style_tag|safe }}
+</head>
+<body class="shine-unified shine-dt-page">
+
+    {% call page_header(
+        title='Post-Exam Answer Review',
+        subtitle=('Unmatched typed responses for Test ' ~ test_no ~ ' — accept alternate answers to re-evaluate scores'),
+        refresh_id='uaRefreshBtn'
+    ) %}
+        <span class="shine-dt-pill shine-dt-pill-indigo">{{ test_no }}</span>
+        <button type="button" onclick="window.history.back()" class="shine-dt-sec-btn">← Back</button>
+    {% endcall %}
+
+    <div id="unmatchedMount" style="flex:1 1 auto;min-height:0;display:flex;flex-direction:column;"></div>
+
+<div id="toast" class="toast-msg"></div>
+
+{{ datatable_scripts() }}
+<script>
+if (window.self !== window.top) document.body.classList.add('is-iframe');
+
+const unmatchedRows = [
+    {% for item in unmatched_list %}
+    {
+        _idx: {{ loop.index }},
+        question_id: {{ item.question_id }},
+        blank_index: {{ item.blank_index or 0 }},
+        question_type: {{ (item.question_type or 'fill_blank')|tojson }},
+        question: {{ (item.question or '')|tojson }},
+        student_answer: {{ (item.student_answer or '')|tojson }},
+        count: {{ item.count or 1 }},
+        current_primary: {{ (item.current_primary or '')|tojson }},
+        _accepted: false
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
+
+const { el, pill, kvGrid } = window.ShineDataTable;
+let uaDt = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+    const qTypes = Array.from(new Set(unmatchedRows.map(r => r.question_type).filter(Boolean)));
+    uaDt = window.ShineDataTable.create({
+        container: '#unmatchedMount',
+        listId: 'unmatched_answers',
+        mode: 'local',
+        rowPk: '_idx',
+        localRows: unmatchedRows,
+        countLabel: 'responses',
+        refreshButton: '#uaRefreshBtn',
+        searchPlaceholder: 'Search question, submitted answer, accepted answer...',
+        emptyTitle: 'No Unmatched Typed Answers Found',
+        emptyHint: 'All typed answers for this test already match an accepted key.',
+        filters: qTypes.length ? [{
+            key: 'question_type',
+            label: 'Type',
+            allLabel: 'All question types',
+            options: qTypes.map(t => ({ value: t, label: t.replace(/_/g, ' ') })),
+        }] : [],
+        localFilterFn: (r, q, filters) => {
+            if (filters.question_type && r.question_type !== filters.question_type) return false;
+            if (q) {
+                const hay = `${r.question} ${r.student_answer} ${r.current_primary} ${r.question_type}`.toLowerCase();
+                if (!hay.includes(q.toLowerCase())) return false;
+            }
+            return true;
+        },
+        columns: [
+            { key: '_idx', label: '#', sortable: true, render: r => el('span', { class: 'shine-dt-mono', text: `#${r._idx}` }) },
+            {
+                key: 'question',
+                label: 'Question',
+                sortable: true,
+                hideable: false,
+                render: r => el('div', { class: 'shine-dt-wrap-cell', style: 'max-width:290px;' }, [
+                    pill(`${r.question_type.replace(/_/g, ' ')}${r.blank_index > 0 ? ' (Blank ' + r.blank_index + ')' : ''}`, 'indigo'),
+                    el('div', { style: 'margin-top:3px;font-weight:500;', text: r.question || '' }),
+                ]),
+            },
+            {
+                key: 'student_answer',
+                label: 'Student Submitted Answer',
+                sortable: true,
+                render: r => el('div', { class: 'shine-dt-wrap-cell', style: 'max-width:190px;' }, [
+                    pill(`"${r.student_answer}"`, 'amber'),
+                ]),
+            },
+            { key: 'count', label: 'Students Count', sortable: true, render: r => pill(`${r.count} student(s)`, 'teal') },
+            {
+                key: 'current_primary',
+                label: 'Current Accepted Answer',
+                render: r => el('div', { class: 'shine-dt-wrap-cell', style: 'max-width:190px;', text: r.current_primary || '—' }),
+            },
+            {
+                key: 'actions',
+                label: 'Action',
+                align: 'right',
+                hideable: false,
+                render: (r) => [
+                    el('button', {
+                        type: 'button',
+                        class: `shine-dt-row-btn ${r._accepted ? 'success' : ''}`,
+                        disabled: r._accepted,
+                        text: r._accepted ? 'Accepted ✓' : 'Accept as Alternate',
+                        onClick: (e) => { e.stopPropagation(); acceptAlternateRow(r, e.currentTarget); },
+                    }),
+                ],
+            },
+        ],
+        detailTitle: (r) => r ? `Question #${r.question_id}` : 'Response Detail',
+        renderLocalDetail: (r, drawer) => {
+            drawer.titleEl.textContent = `Question #${r.question_id}`;
+            drawer.bodyEl.textContent = '';
+            drawer.footEl.textContent = '';
+            drawer.bodyEl.appendChild(kvGrid([
+                ['Question Type', r.question_type.replace(/_/g, ' ')],
+                ['Blank Index', r.blank_index > 0 ? r.blank_index : 'Single'],
+                ['Students With This Answer', r.count],
+                ['Submitted Answer', r.student_answer],
+                ['Current Accepted Answer', r.current_primary],
+            ]));
+            drawer.bodyEl.appendChild(el('div', { class: 'shine-dt-section-box' }, [
+                el('h4', { class: 'shine-dt-section-title', text: 'Full Question' }),
+                el('div', { style: 'font-size:0.85rem;line-height:1.55;', text: r.question || '' }),
+            ]));
+        },
+    });
+    const rb = document.getElementById('uaRefreshBtn');
+    if (rb) rb.addEventListener('click', () => location.reload());
+});
+
+async function acceptAlternateRow(r, btn) {
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Re-evaluating...';
+    }
+    try {
+        const res = await fetch('/api/accept_alternate_answer', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                question_id: r.question_id,
+                blank_index: r.blank_index,
+                alternate_text: r.student_answer,
+                test_no: '{{ test_no }}'
+            })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+            r._accepted = true;
+            showToast(data.message || 'Accepted and re-evaluated!');
+            if (uaDt) uaDt.setLocalRows(unmatchedRows, true);
+        } else {
+            showToast(data.message || 'Error accepting answer', true);
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = 'Accept as Alternate';
+            }
+        }
+    } catch (e) {
+        showToast('Request failed: ' + e, true);
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'Accept as Alternate';
+        }
+    }
+}
+
+function showToast(msg, isErr = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.background = isErr ? '#dc2626' : '#16a34a';
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 4000);
+}
+</script>
+</body>
+</html>
+

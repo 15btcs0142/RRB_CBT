@@ -1,484 +1,360 @@
+{% if request.args.get('legacy') == '1' %}
+{% include 'legacy/scheduled_tests.html' %}
+{% else %}
+{% from "_datatable.html" import datatable_assets, datatable_scripts, page_header %}
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Test Scheduler — RRB CBT</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <title>Test Scheduler - {{ school_name|default('RRB CBT') }}</title>
+    {{ datatable_assets() }}
+    {{ theme_vars_tag|safe }}
     <style>
-        * { margin:0; padding:0; box-sizing:border-box; }
-        body { font-family:'Poppins', sans-serif; background:#f0f4f8; padding:20px; color:#1e293b; }
-        .card { background:#fff; border-radius:14px; padding:20px; margin-bottom:20px; box-shadow:0 4px 20px rgba(0,0,0,0.06); }
-        .card-header { font-size:1.05rem; font-weight:700; color:#1a237e; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; border-bottom:2px solid #e2e8f0; padding-bottom:10px; }
-        .form-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:14px; }
-        .fg { display:flex; flex-direction:column; gap:4px; }
-        .fg label { font-size:0.8rem; font-weight:600; color:#475569; }
-        .fg input, .fg select { padding:8px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.88rem; font-family:inherit; }
-        .btn { padding:8px 16px; border:none; border-radius:8px; font-weight:700; cursor:pointer; font-size:0.85rem; display:inline-flex; align-items:center; gap:6px; transition:0.2s; text-decoration:none; }
-        .btn-primary { background:#1a237e; color:#fff; }
-        .btn-primary:hover { background:#3949ab; }
-        .btn-warning { background:#eab308; color:#fff; }
-        .btn-danger { background:#ef4444; color:#fff; }
-        .btn-success { background:#22c55e; color:#fff; }
-        .btn-sm { padding:4px 10px; font-size:0.78rem; }
-        .badge { padding:3px 10px; border-radius:12px; font-size:0.75rem; font-weight:700; text-transform:uppercase; display:inline-block; }
-        .badge-scheduled { background:#fef08a; color:#854d0e; }
-        .badge-active { background:#dcfce7; color:#166534; }
-        .badge-expired { background:#fee2e2; color:#991b1b; }
-        .badge-cancelled { background:#f1f5f9; color:#64748b; }
-        table { width:100%; border-collapse:collapse; font-size:0.88rem; }
-        th, td { padding:10px 12px; border-bottom:1px solid #e2e8f0; text-align:left; }
-        th { background:#0f172a; color:#fff; font-weight:600; }
-        .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); display:none; justify-content:center; align-items:center; z-index:9999; backdrop-filter:blur(3px); }
-        .modal-card { background:#fff; padding:24px; border-radius:14px; width:100%; max-width:450px; box-shadow:0 10px 30px rgba(0,0,0,0.2); }
-        .alert { padding:12px 16px; border-radius:8px; font-size:0.85rem; font-weight:600; margin-bottom:16px; display:none; align-items:center; gap:8px; }
-        .alert-success { background:#dcfce7; color:#166534; border:1px solid #bbf7d0; }
-        .alert-error { background:#fee2e2; color:#991b1b; border:1px solid #fecaca; }
-        .filter-bar {
-            display:flex;
-            flex-wrap:wrap;
-            gap:10px;
-            align-items:center;
-            background:#f8fafc;
-            border:1px solid #e2e8f0;
-            border-radius:10px;
-            padding:12px 14px;
-            margin-bottom:16px;
+        .sc-modal-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+            z-index: 9500; align-items: center; justify-content: center; padding: 16px;
         }
-        .filter-bar .filter-item {
-            display:flex;
-            align-items:center;
-            gap:6px;
-            font-size:0.82rem;
-            font-weight:600;
-            color:#475569;
+        .sc-modal-overlay.active { display: flex; }
+        .sc-modal-card {
+            background: #ffffff; width: 100%; max-width: 560px; border-radius: 14px;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25); border: 1px solid #e2e8f0; overflow: hidden;
         }
-        .filter-bar select, .filter-bar input {
-            padding:7px 10px;
-            border:1px solid #cbd5e1;
-            border-radius:7px;
-            font-size:0.82rem;
-            font-family:inherit;
-            background:#fff;
-            color:#1e293b;
-        }
-        .filter-bar select:focus, .filter-bar input:focus {
-            outline:none;
-            border-color:#1a237e;
-        }
-        .filter-search-box {
-            flex:1;
-            min-width:200px;
-            position:relative;
-        }
-        .filter-search-box input {
-            width:100%;
-            padding-left:30px;
-        }
-        .filter-search-box i {
-            position:absolute;
-            left:10px;
-            top:50%;
-            transform:translateY(-50%);
-            color:#94a3b8;
-            font-size:0.82rem;
-            pointer-events:none;
-        }
-        .badge-count {
-            background:#e0e7ff;
-            color:#3730a3;
-            font-size:0.76rem;
-            padding:3px 10px;
-            border-radius:12px;
-            font-weight:700;
-            letter-spacing:0.2px;
-        }
+        .sc-modal-head { padding: 14px 20px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+        .sc-modal-head h3 { margin: 0; font-family: var(--dt-font-serif); font-size: 1.15rem; }
+        .sc-grid { padding: 18px 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .sc-fg { display: flex; flex-direction: column; gap: 4px; }
+        .sc-fg label { font-size: 0.74rem; font-weight: 600; color: #475569; }
+        .sc-fg input, .sc-fg select { height: 36px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 0.83rem; }
+        .sc-modal-foot { padding: 12px 20px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 8px; }
+        @media (max-width: 600px) { .sc-grid { grid-template-columns: 1fr; } }
     </style>
-    {{ theme_style_tag|safe }}
 </head>
-<body>
+<body class="shine-dt-page">
 
-    <div id="alertBox" class="alert"></div>
+    {% call page_header(
+        title='Test Scheduler',
+        subtitle='Schedule date/time exam windows and reschedule or cancel existing tests',
+        refresh_id='dtRefreshBtn',
+        primary_label='Schedule Test',
+        primary_id='openSchedModalBtn',
+        legacy_url=request.path ~ '?legacy=1'
+    ) %}{% endcall %}
 
-    <!-- ─── SCHEDULE FORM ─────────────────────────────────────────────── -->
-    <div class="card">
-        <div class="card-header">
-            <span><i class="fas fa-calendar-plus"></i> Schedule New Test Window</span>
-            <span style="font-size:0.8rem;color:#64748b;font-weight:400;">Select class, section, subject, date &amp; existing test</span>
-        </div>
-        <form id="scheduleForm" onsubmit="handleScheduleSubmit(event)">
-            <div class="form-grid">
-                <div class="fg">
-                    <label>Class *</label>
-                    <select name="class" id="schedClass" required onchange="loadTestNumbers()">
-                        <option value="">Select Class</option>
-                        <option value="1">Class 1</option>
-                        <option value="2">Class 2</option>
-                        <option value="3">Class 3</option>
-                        <option value="4">Class 4</option>
-                        <option value="5">Class 5</option>
-                        <option value="6">Class 6</option>
-                        <option value="7">Class 7</option>
-                        <option value="8">Class 8</option>
-                        <option value="9">Class 9</option>
-                        <option value="10">Class 10</option>
-                        <option value="11">Class 11</option>
-                        <option value="12">Class 12</option>
-                    </select>
-                </div>
-                <div class="fg">
-                    <label>Section</label>
-                    <select name="section" id="schedSection">
-                        <option value="">All Sections</option>
-                        <option value="A">Section A</option>
-                        <option value="B">Section B</option>
-                        <option value="C">Section C</option>
-                        <option value="D">Section D</option>
-                    </select>
-                </div>
-                <div class="fg">
-                    <label>Subject *</label>
-                    <input type="text" name="subject" id="schedSubject" required placeholder="e.g. Mathematics" oninput="loadTestNumbers()">
-                </div>
-                <div class="fg">
-                    <label>Existing Test No *</label>
-                    <select name="test_no" id="schedTestNo" required>
-                        <option value="">Select Class / Subject first</option>
-                    </select>
-                </div>
-                <div class="fg">
-                    <label>Scheduled Date *</label>
-                    <input type="date" name="scheduled_date" id="schedDate" required>
-                </div>
-                <div class="fg">
-                    <label>Start Time *</label>
-                    <input type="time" name="start_time" id="schedStartTime" required>
-                </div>
-                <div class="fg">
-                    <label>End Time (Window Close) *</label>
-                    <input type="time" name="end_time" id="schedEndTime" required>
-                </div>
-                <div class="fg">
-                    <label>Exam Duration (Minutes) *</label>
-                    <input type="number" name="duration_minutes" id="schedDuration" min="1" max="180" value="30" required>
-                </div>
-            </div>
-            <div style="margin-top:16px;text-align:right;">
-                <button type="submit" class="btn btn-primary"><i class="fas fa-calendar-check"></i> Schedule Test</button>
-            </div>
-        </form>
-    </div>
+    <div id="schedTableMount" style="flex:1 1 auto;min-height:0;display:flex;flex-direction:column;"></div>
 
-    <!-- ─── SCHEDULED TESTS LIST ──────────────────────────────────────── -->
-    <div class="card">
-        <div class="card-header">
-            <div style="display:flex; align-items:center; gap:8px;">
-                <span><i class="fas fa-list-check"></i> Scheduled &amp; Active Test Windows</span>
-                <span id="schedCountBadge" class="badge-count">0 Windows</span>
+    <!-- Schedule New Window Modal -->
+    <div class="sc-modal-overlay" id="createSchedModal">
+        <div class="sc-modal-card">
+            <div class="sc-modal-head">
+                <h3>Schedule New Exam Window</h3>
+                <button type="button" class="shine-dt-drawer-close" onclick="closeCreateModal()">&times;</button>
             </div>
-            <div style="display:flex; gap:8px;">
-                <button class="btn btn-sm" style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;" onclick="resetFilters()" title="Reset all filters"><i class="fas fa-filter-circle-xmark"></i> Clear Filters</button>
-                <button class="btn btn-sm btn-primary" onclick="loadScheduledTests()" title="Reload from server"><i class="fas fa-rotate"></i> Refresh</button>
-            </div>
-        </div>
-
-        <!-- ── Filter Toolbar ── -->
-        <div class="filter-bar">
-            <div class="filter-search-box">
-                <i class="fas fa-search"></i>
-                <input type="text" id="filterSearch" placeholder="Search subject, test no, created by..." oninput="filterAndRenderScheduledTests()">
-            </div>
-            <div class="filter-item">
-                <i class="fas fa-toggle-on" style="color:#6366f1;"></i>
-                <select id="filterStatus" onchange="filterAndRenderScheduledTests()">
-                    <option value="">All Statuses</option>
-                    <option value="active">🟢 Active Now</option>
-                    <option value="scheduled">🟡 Scheduled</option>
-                    <option value="expired">🔴 Expired</option>
-                    <option value="cancelled">⚪ Cancelled</option>
-                </select>
-            </div>
-            <div class="filter-item">
-                <i class="fas fa-graduation-cap" style="color:#6366f1;"></i>
-                <select id="filterClass" onchange="filterAndRenderScheduledTests()">
-                    <option value="">All Classes</option>
-                    <option value="1">Class 1</option>
-                    <option value="2">Class 2</option>
-                    <option value="3">Class 3</option>
-                    <option value="4">Class 4</option>
-                    <option value="5">Class 5</option>
-                    <option value="6">Class 6</option>
-                    <option value="7">Class 7</option>
-                    <option value="8">Class 8</option>
-                    <option value="9">Class 9</option>
-                    <option value="10">Class 10</option>
-                    <option value="11">Class 11</option>
-                    <option value="12">Class 12</option>
-                </select>
-            </div>
-            <div class="filter-item">
-                <i class="fas fa-layer-group" style="color:#6366f1;"></i>
-                <select id="filterSection" onchange="filterAndRenderScheduledTests()">
-                    <option value="">All Sections</option>
-                    <option value="A">Section A</option>
-                    <option value="B">Section B</option>
-                    <option value="C">Section C</option>
-                    <option value="D">Section D</option>
-                </select>
-            </div>
-            <div class="filter-item">
-                <i class="fas fa-calendar" style="color:#6366f1;"></i>
-                <input type="date" id="filterDate" onchange="filterAndRenderScheduledTests()" title="Filter by scheduled date">
-            </div>
-        </div>
-        <div style="overflow-x:auto;">
-            <table>
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Class &amp; Sec</th>
-                        <th>Subject &amp; Test</th>
-                        <th>Scheduled Date</th>
-                        <th>Window (Start — End)</th>
-                        <th>Duration</th>
-                        <th>Status</th>
-                        <th>Created By</th>
-                        <th style="text-align:center;">Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="scheduleTableBody">
-                    <tr><td colspan="9" style="text-align:center;padding:20px;color:#64748b;">Loading scheduled tests…</td></tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- ─── REOPEN MODAL ─────────────────────────────────────────────── -->
-    <div class="modal-overlay" id="reopenModal">
-        <div class="modal-card">
-            <h3 style="margin-bottom:12px;color:#1a237e;"><i class="fas fa-redo"></i> Reopen Expired Test</h3>
-            <p style="font-size:0.82rem;color:#64748b;margin-bottom:16px;">Creates a fresh schedule entry for this test with a new date and time window.</p>
-            <form id="reopenForm" onsubmit="handleReopenSubmit(event)">
-                <input type="hidden" id="reopenId">
-                <div class="fg" style="margin-bottom:10px;">
-                    <label>New Scheduled Date *</label>
-                    <input type="date" id="reopenDate" required>
+            <form id="createSchedForm" onsubmit="submitCreateSched(event)">
+                <div class="sc-grid">
+                    <div class="sc-fg">
+                        <label>Board</label>
+                        <select name="board" id="schedBoard">
+                            <option value="CBSE">CBSE</option>
+                            <option value="ICSE">ICSE</option>
+                            <option value="UP Board">UP Board</option>
+                            <option value="State Board">State Board</option>
+                        </select>
+                    </div>
+                    <div class="sc-fg">
+                        <label>Class *</label>
+                        <select name="class" id="schedClass" required onchange="loadSchedSubjects();loadSchedTestNos()">
+                            <option value="">Select Class...</option>
+                            {% for c in range(1, 13) %}<option value="{{ c }}">Class {{ c }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="sc-fg">
+                        <label>Section</label>
+                        <select name="section" id="schedSection" onchange="loadSchedTestNos()">
+                            <option value="">All Sections</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                        </select>
+                    </div>
+                    <div class="sc-fg">
+                        <label>Subject *</label>
+                        <input type="text" name="subject" id="schedSubject" list="schedSubList" required placeholder="e.g. Science" onchange="loadSchedTestNos()" oninput="clearTimeout(window._stNoT);window._stNoT=setTimeout(loadSchedTestNos,220)">
+                        <datalist id="schedSubList"></datalist>
+                    </div>
+                    <div class="sc-fg">
+                        <label>Test No *</label>
+                        <select name="test_no" id="schedTestNo" required onchange="onSchedTestNoChange(this.value)">
+                            <option value="">Select Test No...</option>
+                        </select>
+                        <input type="text" id="schedTestNoCustom" placeholder="Enter custom Test No e.g. Test01" style="display:none;margin-top:6px;">
+                    </div>
+                    <div class="sc-fg">
+                        <label>Duration (mins) *</label>
+                        <input type="number" name="duration_minutes" id="schedDuration" min="5" max="300" value="30" required>
+                    </div>
+                    <div class="sc-fg" style="grid-column:1 / -1;">
+                        <label>Scheduled Date *</label>
+                        <input type="date" name="scheduled_date" id="schedDate" required>
+                    </div>
+                    <div class="sc-fg">
+                        <label>Start Time *</label>
+                        <input type="time" name="start_time" required value="09:00">
+                    </div>
+                    <div class="sc-fg">
+                        <label>End Time *</label>
+                        <input type="time" name="end_time" required value="12:00">
+                    </div>
                 </div>
-                <div class="fg" style="margin-bottom:10px;">
-                    <label>New Start Time *</label>
-                    <input type="time" id="reopenStart" required>
-                </div>
-                <div class="fg" style="margin-bottom:10px;">
-                    <label>New End Time *</label>
-                    <input type="time" id="reopenEnd" required>
-                </div>
-                <div class="fg" style="margin-bottom:16px;">
-                    <label>Exam Duration (Minutes) *</label>
-                    <input type="number" id="reopenDuration" min="1" max="180" value="30" required>
-                </div>
-                <div style="display:flex;justify-content:flex-end;gap:8px;">
-                    <button type="button" class="btn" style="background:#e2e8f0;color:#333;" onclick="closeReopenModal()">Cancel</button>
-                    <button type="submit" class="btn btn-success"><i class="fas fa-check"></i> Reopen Test</button>
+                <div class="sc-modal-foot">
+                    <button type="button" class="shine-dt-sec-btn" onclick="closeCreateModal()">Cancel</button>
+                    <button type="submit" class="shine-dt-cta-btn">Save Schedule</button>
                 </div>
             </form>
         </div>
     </div>
 
+    <!-- Reopen / Reschedule Modal -->
+    <div class="sc-modal-overlay" id="reopenModal">
+        <div class="sc-modal-card" style="max-width:440px;">
+            <div class="sc-modal-head">
+                <h3>Reschedule / Reopen Window</h3>
+                <button type="button" class="shine-dt-drawer-close" onclick="closeReopenModal()">&times;</button>
+            </div>
+            <form onsubmit="submitReopen(event)">
+                <input type="hidden" id="reopenId">
+                <div class="sc-grid">
+                    <div class="sc-fg" style="grid-column:1 / -1;"><label>Date *</label><input type="date" id="reopenDate" name="scheduled_date" required></div>
+                    <div class="sc-fg"><label>Start Time *</label><input type="time" id="reopenStart" name="start_time" required></div>
+                    <div class="sc-fg"><label>End Time *</label><input type="time" id="reopenEnd" name="end_time" required></div>
+                    <div class="sc-fg" style="grid-column:1 / -1;"><label>Duration (mins) *</label><input type="number" id="reopenDuration" name="duration_minutes" min="5" max="300" required></div>
+                </div>
+                <div class="sc-modal-foot">
+                    <button type="button" class="shine-dt-sec-btn" onclick="closeReopenModal()">Cancel</button>
+                    <button type="submit" class="shine-dt-cta-btn">Update Window</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{ datatable_scripts() }}
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('schedDate').value = today;
-            loadTestNumbers();
-            loadScheduledTests();
+        const { el, pill, kvGrid } = window.ShineDataTable;
+
+        function schedTone(st) {
+            if (st === 'active') return 'green';
+            if (st === 'expired') return 'red';
+            if (st === 'cancelled') return 'slate';
+            return 'indigo';
+        }
+
+        const schedDt = window.ShineDataTable.create({
+            container: '#schedTableMount',
+            listId: 'scheduled_tests',
+            mode: 'server',
+            apiUrl: '/admin/api/lists/scheduled_tests',
+            rowPk: 'id',
+            countLabel: 'windows',
+            searchPlaceholder: 'Search subject, test no, creator...',
+            refreshButton: '#dtRefreshBtn',
+            defaultSort: 'scheduled_date',
+            defaultDir: 'desc',
+            filters: [
+                { key: 'board', label: 'Boards', allLabel: 'All boards', facetKey: 'boards' },
+                { key: 'status', label: 'Statuses', allLabel: 'All statuses', facetKey: 'statuses' },
+                { key: 'class', label: 'Classes', allLabel: 'All classes', facetKey: 'classes', optionPrefix: 'Class ' },
+                { key: 'section', label: 'Sections', allLabel: 'All sections', facetKey: 'sections', optionPrefix: 'Sec ' },
+            ],
+            columns: [
+                { key: 'class', label: 'Class & Sec', sortable: true, render: r => pill(`Class ${r.class}${r.section ? ' · ' + r.section : ' (All)'}`, 'indigo') },
+                {
+                    key: 'subject',
+                    label: 'Subject & Test',
+                    sortable: true,
+                    hideable: false,
+                    render: r => el('div', { class: 'shine-dt-wrap-cell', style: 'max-width:190px;' }, [
+                        el('span', { class: 'shine-dt-primary-text', text: `${r.subject || '—'} · ${r.test_no || ''}` }),
+                        el('span', { class: 'shine-dt-subtext', text: r.board || 'CBSE' }),
+                    ]),
+                },
+                { key: 'scheduled_date', label: 'Date', sortable: true },
+                {
+                    key: 'start_time',
+                    label: 'Window',
+                    render: r => {
+                        const s = String(r.start_time || '').split(' ').pop().slice(0, 5);
+                        const e = String(r.end_time || '').split(' ').pop().slice(0, 5);
+                        return `${s} — ${e}`;
+                    },
+                },
+                { key: 'duration_minutes', label: 'Duration', render: r => pill(`${r.duration_minutes || 30} min`, 'teal') },
+                { key: 'status', label: 'Status', sortable: true, render: r => pill(String(r.status || 'scheduled').toUpperCase(), schedTone(r.status)) },
+                { key: 'created_by', label: 'Created By', render: r => r.created_by || 'Admin' },
+                {
+                    key: 'actions',
+                    label: 'Action',
+                    align: 'right',
+                    hideable: false,
+                    render: (r) => {
+                        const btns = [
+                            el('button', {
+                                type: 'button',
+                                class: 'shine-dt-row-btn',
+                                text: 'Reschedule',
+                                onClick: (e) => { e.stopPropagation(); openReopenModal(r); },
+                            }),
+                        ];
+                        if (r.status === 'scheduled' || r.status === 'active') {
+                            btns.push(el('button', {
+                                type: 'button',
+                                class: 'shine-dt-row-btn danger',
+                                text: 'Cancel',
+                                onClick: (e) => { e.stopPropagation(); cancelSchedule(r.id); },
+                            }));
+                        }
+                        return btns;
+                    },
+                },
+            ],
+            renderDetail: (data, drawer) => {
+                const s = data.record || {};
+                drawer.titleEl.textContent = `${s.subject || ''} · ${s.test_no || ''}`;
+                drawer.bodyEl.appendChild(kvGrid([
+                    ['Board', s.board],
+                    ['Class & Sec', `${s.class || '—'}${s.section ? ' (' + s.section + ')' : ' (All)'}`],
+                    ['Date', s.scheduled_date],
+                    ['Start Time', s.start_time],
+                    ['End Time', s.end_time],
+                    ['Duration', `${s.duration_minutes} minutes`],
+                    ['Status', String(s.status || '').toUpperCase()],
+                    ['Created By', s.created_by],
+                ]));
+            },
         });
 
-        function showAlert(msg, type) {
-            const box = document.getElementById('alertBox');
-            box.className = 'alert alert-' + type;
-            box.innerHTML = `<i class="fas fa-${type==='success'?'check-circle':'exclamation-circle'}"></i> ${msg}`;
-            box.style.display = 'flex';
-            window.scrollTo(0,0);
-            setTimeout(() => box.style.display = 'none', 6000);
+        document.getElementById('openSchedModalBtn').addEventListener('click', () => {
+            document.getElementById('schedDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('createSchedModal').classList.add('active');
+            loadSchedTestNos();
+        });
+        function closeCreateModal() { document.getElementById('createSchedModal').classList.remove('active'); }
+
+        function onSchedTestNoChange(val) {
+            const custom = document.getElementById('schedTestNoCustom');
+            if (!custom) return;
+            const isCustom = val === '__custom__';
+            custom.style.display = isCustom ? 'block' : 'none';
+            custom.required = isCustom;
+            if (isCustom) custom.focus();
         }
 
-        async function loadTestNumbers() {
+        async function loadSchedSubjects() {
             const cls = document.getElementById('schedClass').value;
-            const subj = document.getElementById('schedSubject').value;
-            const select = document.getElementById('schedTestNo');
-
-            try {
-                const res = await fetch(`/api/available_test_numbers?class=${encodeURIComponent(cls)}&subject=${encodeURIComponent(subj)}`);
-                const data = await res.json();
-                if (data.status === 'success' && data.test_numbers && data.test_numbers.length > 0) {
-                    select.innerHTML = '<option value="">Select Existing Test No</option>' + 
-                        data.test_numbers.map(t => `<option value="${t}">${t}</option>`).join('');
-                } else {
-                    select.innerHTML = '<option value="">No existing tests found for selection</option>';
-                }
-            } catch(e) {
-                console.error("Failed to load test numbers", e);
-            }
+            const board = document.getElementById('schedBoard').value;
+            if (!cls) return;
+            const res = await fetch(`/api/available_scheduled_subjects?class=${encodeURIComponent(cls)}&board=${encodeURIComponent(board)}`);
+            const data = await res.json();
+            const dl = document.getElementById('schedSubList');
+            dl.textContent = '';
+            (data.subjects || []).forEach(s => dl.appendChild(el('option', { value: s })));
         }
 
-        let allScheduledTests = [];
-
-        async function loadScheduledTests() {
-            const tbody = document.getElementById('scheduleTableBody');
-            tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:24px;color:#64748b;"><i class="fas fa-spinner fa-spin"></i> Loading scheduled tests…</td></tr>';
+        async function loadSchedTestNos() {
+            const cls = document.getElementById('schedClass').value;
+            const sec = document.getElementById('schedSection').value;
+            const subj = document.getElementById('schedSubject').value.trim();
+            const board = document.getElementById('schedBoard').value;
+            const sel = document.getElementById('schedTestNo');
+            const prev = sel.value;
+            let list = [];
             try {
-                const res = await fetch('/api/scheduled_tests');
-                const data = await res.json();
-                if (data.status !== 'success' || !data.scheduled_tests) {
-                    allScheduledTests = [];
-                    renderFilteredScheduledTests([]);
+                if (cls && subj) {
+                    const res = await fetch(`/api/available_test_numbers?class=${encodeURIComponent(cls)}&subject=${encodeURIComponent(subj)}&board=${encodeURIComponent(board)}`);
+                    const data = await res.json();
+                    list = Array.isArray(data.test_numbers) ? data.test_numbers : [];
+                }
+                if (!list.length) {
+                    const qs = new URLSearchParams();
+                    if (cls) qs.set('class', cls);
+                    if (sec) qs.set('section', sec);
+                    if (subj) qs.set('subject', subj);
+                    const res2 = await fetch(`/api/questions/test_numbers?${qs.toString()}`);
+                    const data2 = await res2.json();
+                    list = Array.isArray(data2.test_numbers) ? data2.test_numbers : [];
+                }
+            } catch (err) {
+                list = [];
+            }
+            sel.textContent = '';
+            sel.appendChild(el('option', { value: '', text: list.length ? 'Select Test No...' : 'No saved tests — select Custom...' }));
+            list.forEach(t => sel.appendChild(el('option', { value: t, text: t })));
+            sel.appendChild(el('option', { value: '__custom__', text: '+ Other / Custom Test No...' }));
+            if (prev && (list.includes(prev) || prev === '__custom__')) {
+                sel.value = prev;
+            }
+            onSchedTestNoChange(sel.value);
+        }
+
+        async function submitCreateSched(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            if (fd.get('test_no') === '__custom__') {
+                const customVal = (document.getElementById('schedTestNoCustom')?.value || '').trim();
+                if (!customVal) {
+                    window.ShineDataTable.toast('Please enter a custom Test No.', 'warning');
                     return;
                 }
-                allScheduledTests = data.scheduled_tests;
-                filterAndRenderScheduledTests();
-            } catch(e) {
-                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:20px;color:#ef4444;">Failed to load scheduled tests.</td></tr>';
+                fd.set('test_no', customVal);
+            }
+            const res = await fetch('/api/scheduled_test/create', { method: 'POST', body: fd });
+            const data = await res.json();
+            window.ShineDataTable.toast(data.message || 'Scheduled.', res.ok && data.status === 'success' ? 'success' : 'error');
+            if (res.ok && data.status === 'success') {
+                closeCreateModal();
+                e.target.reset();
+                onSchedTestNoChange('');
+                schedDt.reload();
             }
         }
 
-        function filterAndRenderScheduledTests() {
-            const statusVal = (document.getElementById('filterStatus').value || '').trim();
-            const classVal = (document.getElementById('filterClass').value || '').trim();
-            const secVal = (document.getElementById('filterSection').value || '').trim();
-            const dateVal = (document.getElementById('filterDate').value || '').trim();
-            const searchVal = (document.getElementById('filterSearch').value || '').toLowerCase().trim();
-
-            const filtered = allScheduledTests.filter(s => {
-                if (statusVal && s.status !== statusVal) return false;
-                if (classVal && String(s.class) !== String(classVal)) return false;
-                if (secVal && String(s.section || '').toUpperCase() !== secVal.toUpperCase()) return false;
-                if (dateVal && s.scheduled_date !== dateVal) return false;
-                if (searchVal) {
-                    const combined = `${s.class || ''} ${s.section || ''} ${s.subject || ''} ${s.test_no || ''} ${s.created_by || ''} ${s.status || ''}`.toLowerCase();
-                    if (!combined.includes(searchVal)) return false;
-                }
-                return true;
-            });
-
-            renderFilteredScheduledTests(filtered);
+        function openReopenModal(s) {
+            document.getElementById('reopenId').value = s.id;
+            document.getElementById('reopenDate').value = s.scheduled_date;
+            document.getElementById('reopenStart').value = String(s.start_time || '').split(' ').pop().slice(0, 5);
+            document.getElementById('reopenEnd').value = String(s.end_time || '').split(' ').pop().slice(0, 5);
+            document.getElementById('reopenDuration').value = s.duration_minutes || 30;
+            document.getElementById('reopenModal').classList.add('active');
         }
+        function closeReopenModal() { document.getElementById('reopenModal').classList.remove('active'); }
 
-        function renderFilteredScheduledTests(tests) {
-            const tbody = document.getElementById('scheduleTableBody');
-            const badge = document.getElementById('schedCountBadge');
-            if (badge) {
-                badge.textContent = `${tests.length} of ${allScheduledTests.length} Windows`;
-            }
-
-            if (!tests || tests.length === 0) {
-                if (allScheduledTests.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:28px;color:#94a3b8;"><i class="fas fa-calendar-xmark" style="font-size:1.4rem;display:block;margin-bottom:8px;color:#cbd5e1;"></i>No scheduled test windows found in system.</td></tr>';
-                } else {
-                    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:28px;color:#64748b;"><i class="fas fa-filter-circle-xmark" style="font-size:1.4rem;display:block;margin-bottom:8px;color:#94a3b8;"></i>No tests match your filter criteria. <br><button onclick="resetFilters()" class="btn btn-sm btn-primary" style="margin-top:10px;"><i class="fas fa-rotate-left"></i> Reset Filters</button></td></tr>';
-                }
-                return;
-            }
-
-            let html = '';
-            tests.forEach((s, idx) => {
-                let badgeCls = 'badge-scheduled';
-                let statusLabel = 'Scheduled';
-                if (s.status === 'active') { badgeCls = 'badge-active'; statusLabel = '🟢 Active Now'; }
-                else if (s.status === 'expired') { badgeCls = 'badge-expired'; statusLabel = '🔴 Expired'; }
-                else if (s.status === 'cancelled') { badgeCls = 'badge-cancelled'; statusLabel = '⚪ Cancelled'; }
-
-                const stTime = s.start_time.split(' ')[1] || s.start_time;
-                const endTime = s.end_time.split(' ')[1] || s.end_time;
-
-                html += `<tr>
-                    <td><strong>${idx + 1}</strong></td>
-                    <td><strong>Class ${s.class}</strong>${s.section ? ' <span style="color:#6366f1;font-weight:600;">(Sec ' + s.section + ')</span>' : ' <span style="color:#94a3b8;font-size:0.78rem;">(All)</span>'}</td>
-                    <td><strong>${s.subject}</strong><br><span style="color:#4f46e5;font-weight:700;font-size:0.82rem;">${s.test_no}</span></td>
-                    <td>${s.scheduled_date}</td>
-                    <td>${stTime.slice(0,5)} — ${endTime.slice(0,5)}</td>
-                    <td>${s.duration_minutes} mins</td>
-                    <td><span class="badge ${badgeCls}">${statusLabel}</span></td>
-                    <td><span style="color:#475569;font-size:0.84rem;">${s.created_by || 'Admin'}</span></td>
-                    <td style="text-align:center; display:flex; gap:6px; justify-content:center;">
-                        <button onclick="openReopenModal(${s.id}, '${s.scheduled_date}', '${stTime.slice(0,5)}', '${endTime.slice(0,5)}', ${s.duration_minutes})" class="btn btn-sm btn-warning" title="Reschedule Test Window"><i class="fas fa-clock"></i> Reschedule</button>
-                        ${s.status === 'scheduled' || s.status === 'active' ? `<button onclick="cancelSchedule(${s.id})" class="btn btn-sm btn-danger" title="Cancel Window"><i class="fas fa-ban"></i> Cancel</button>` : ''}
-                    </td>
-                </tr>`;
-            });
-            tbody.innerHTML = html;
-        }
-
-        function resetFilters() {
-            document.getElementById('filterSearch').value = '';
-            document.getElementById('filterStatus').value = '';
-            document.getElementById('filterClass').value = '';
-            document.getElementById('filterSection').value = '';
-            document.getElementById('filterDate').value = '';
-            filterAndRenderScheduledTests();
-        }
-
-        async function handleScheduleSubmit(e) {
+        async function submitReopen(e) {
             e.preventDefault();
-            const formData = new FormData(e.target);
-            try {
-                const res = await fetch('/api/scheduled_test/create', { method: 'POST', body: formData });
-                const data = await res.json();
-                if (data.status === 'success') {
-                    showAlert(data.message, 'success');
-                    e.target.reset();
-                    document.getElementById('schedDate').value = new Date().toISOString().split('T')[0];
-                    loadScheduledTests();
-                } else {
-                    showAlert(data.message, 'error');
-                }
-            } catch(err) {
-                showAlert('Error creating schedule: ' + err.message, 'error');
+            const id = document.getElementById('reopenId').value;
+            const fd = new FormData(e.target);
+            const res = await fetch(`/api/scheduled_test/${id}/reopen`, { method: 'POST', body: fd });
+            const data = await res.json();
+            window.ShineDataTable.toast(data.message || 'Updated.', res.ok && data.status === 'success' ? 'success' : 'error');
+            if (res.ok && data.status === 'success') {
+                closeReopenModal();
+                schedDt.reload();
             }
         }
 
         async function cancelSchedule(id) {
-            if (!confirm('Are you sure you want to cancel this scheduled test window?')) return;
-            try {
-                const res = await fetch(`/api/scheduled_test/${id}/cancel`, { method: 'POST' });
-                const data = await res.json();
-                showAlert(data.message, data.status);
-                loadScheduledTests();
-            } catch(e) {
-                showAlert('Error cancelling schedule: ' + e.message, 'error');
-            }
-        }
-
-        function openReopenModal(id, dateStr, startStr, endStr, dur) {
-            document.getElementById('reopenId').value = id;
-            document.getElementById('reopenDate').value = dateStr || new Date().toISOString().split('T')[0];
-            document.getElementById('reopenStart').value = startStr || '';
-            document.getElementById('reopenEnd').value = endStr || '';
-            document.getElementById('reopenDuration').value = dur || 30;
-            document.getElementById('reopenModal').style.display = 'flex';
-        }
-
-        function closeReopenModal() {
-            document.getElementById('reopenModal').style.display = 'none';
-        }
-
-        async function handleReopenSubmit(e) {
-            e.preventDefault();
-            const id = document.getElementById('reopenId').value;
-            const formData = new FormData();
-            formData.append('scheduled_date', document.getElementById('reopenDate').value);
-            formData.append('start_time', document.getElementById('reopenStart').value);
-            formData.append('end_time', document.getElementById('reopenEnd').value);
-            formData.append('duration_minutes', document.getElementById('reopenDuration').value);
-
-            try {
-                const res = await fetch(`/api/scheduled_test/${id}/reopen`, { method: 'POST', body: formData });
-                const data = await res.json();
-                showAlert(data.message, data.status);
-                closeReopenModal();
-                loadScheduledTests();
-            } catch(err) {
-                showAlert('Error rescheduling test: ' + err.message, 'error');
-            }
+            const ok = await window.ShineDataTable.confirm({
+                title: 'Cancel Test Window?',
+                message: 'Students will no longer be able to start this test in this window.',
+                confirmLabel: 'Cancel Window',
+                variant: 'danger',
+            });
+            if (!ok) return;
+            const res = await fetch(`/api/scheduled_test/${id}/cancel`, { method: 'POST' });
+            const data = await res.json();
+            window.ShineDataTable.toast(data.message || 'Cancelled.', res.ok ? 'success' : 'error');
+            schedDt.reload();
         }
     </script>
 </body>
 </html>
+{% endif %}

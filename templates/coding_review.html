@@ -1,3 +1,4 @@
+{% from "_datatable.html" import datatable_assets, page_header %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,6 +7,8 @@
     <title>AI Coding Questions Review &amp; Approval Portal</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    {{ datatable_assets() }}
+    {{ theme_vars_tag|safe }}
     <style>
         :root {
             --primary: #4f46e5;
@@ -278,8 +281,9 @@
         }
         .empty-state i { font-size: 3rem; color: #cbd5e1; margin-bottom: 12px; }
     </style>
+    {{ theme_style_tag|safe }}
 </head>
-<body>
+<body class="shine-unified">
 
 <div class="topbar">
     <div class="title-group">
@@ -291,26 +295,35 @@
     <a href="/admin/test_papers"><i class="fas fa-arrow-left"></i> Test Papers Portal</a>
 </div>
 
-<div class="container">
-    <div id="alertBox" class="alert"></div>
+<div class="container" style="max-width:1380px;">
+    {% call page_header(
+        title='AI Coding Questions Review',
+        subtitle=('Inspect coding prompts and test cases' ~ (' · Test ' ~ test_no if test_no else '')),
+        refresh_id='crRefreshBtn'
+    ) %}
+        <button type="button" class="shine-dt-cta-btn" onclick="approveAllQuestions('{{ test_no }}')">Approve All Questions</button>
+        <a href="{% if is_admin %}/admin/create_test?category=coding_test{% else %}/teacher/create_test_v2?category=coding_test{% endif %}" class="shine-dt-sec-btn">+ Generate More</a>
+    {% endcall %}
 
-    <div class="summary-bar">
-        <div>
-            <strong style="font-size:1.05rem;color:var(--dark);"><i class="fas fa-list-check" style="color:var(--primary);"></i> AI Draft Coding Questions</strong>
-            <div style="font-size:0.8rem;color:#64748b;margin-top:2px;">
-                Review each question statement and test case input/output pairs before approving for live tests.
-                {% if test_no %} Filtered by Test: <strong>{{ test_no }}</strong> {% endif %}
-            </div>
+    <div id="alertBox" class="alert" style="margin-top:12px;"></div>
+
+    {% if questions %}
+    <div class="shine-unified-card" style="padding:10px 14px;margin:14px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <input type="text" id="crSearchInput" placeholder="Search coding title, topic..." oninput="applyCodingPaging(1)" style="height:34px;padding:0 12px;border:1px solid var(--border);border-radius:8px;font-size:0.82rem;min-width:240px;">
+            <span id="crMatchCount" style="font-size:0.79rem;color:#64748b;font-weight:500;">{{ questions|length }} questions</span>
         </div>
-        <div style="display:flex;gap:10px;align-items:center;">
-            <button class="btn btn-success" onclick="approveAllQuestions('{{ test_no }}')">
-                <i class="fas fa-circle-check"></i> Approve All Questions
-            </button>
-            <a href="{% if is_admin %}/admin/create_test?category=coding_test{% else %}/teacher/create_test_v2?category=coding_test{% endif %}" class="btn btn-outline">
-                <i class="fas fa-plus"></i> Generate More
-            </a>
+        <div style="display:flex;align-items:center;gap:8px;font-size:0.79rem;color:#64748b;">
+            <span>Show</span>
+            <select id="crPerPage" onchange="applyCodingPaging(1)" style="height:34px;padding:0 10px;border:1px solid var(--border);border-radius:8px;font-size:0.8rem;">
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="15">15</option>
+                <option value="25">25</option>
+            </select>
         </div>
     </div>
+    {% endif %}
 
     <div id="questionsList">
         {% if not questions %}
@@ -385,7 +398,7 @@
                     </button>
                 </div>
                 <div class="tc-table-wrap">
-                    <table class="tc-table" id="tctable-{{ q.id }}">
+                    <table class="tc-table shine-fit-table" id="tctable-{{ q.id }}">
                         <thead>
                             <tr>
                                 <th>#</th>
@@ -434,6 +447,16 @@
             </div>
         </div>
         {% endfor %}
+        <div class="shine-unified-card" style="padding:10px 16px;margin-top:12px;display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;font-size:0.79rem;color:#64748b;">
+            <span id="crRangeLabel" class="shine-dt-range" style="font-weight:500;"></span>
+            <div class="shine-dt-pager">
+                <button type="button" id="crFirstBtn" class="shine-dt-pg-btn" onclick="applyCodingPaging(1)">«</button>
+                <button type="button" id="crPrevBtn" class="shine-dt-pg-btn" onclick="applyCodingPaging(_crPage - 1)">‹</button>
+                <span id="crPageLabel" class="shine-dt-page-label" style="padding:0 6px;">Page 1 of 1</span>
+                <button type="button" id="crNextBtn" class="shine-dt-pg-btn" onclick="applyCodingPaging(_crPage + 1)">›</button>
+                <button type="button" id="crLastBtn" class="shine-dt-pg-btn" onclick="applyCodingPaging(_crPages)">»</button>
+            </div>
+        </div>
         {% endif %}
     </div>
 </div>
@@ -571,7 +594,10 @@ async function deleteQuestion(qid) {
         if (resData.status === 'success') {
             showAlert(resData.message, 'success');
             const card = document.getElementById('qcard-' + qid);
-            if (card) card.remove();
+            if (card) {
+                card.remove();
+                applyCodingPaging(_crPage);
+            }
         } else {
             showAlert(resData.message || 'Failed to delete draft', 'error');
         }
@@ -579,6 +605,49 @@ async function deleteQuestion(qid) {
         showAlert('Network error: ' + err.message, 'error');
     }
 }
+
+let _crPage = 1;
+let _crPages = 1;
+
+function applyCodingPaging(targetPage) {
+    const cards = Array.from(document.querySelectorAll('#questionsList .q-card'));
+    if (!cards.length) return;
+    const q = (document.getElementById('crSearchInput')?.value || '').trim().toLowerCase();
+    const perPage = parseInt(document.getElementById('crPerPage')?.value || '10', 10) || 10;
+    const matched = cards.filter(card => {
+        if (!q) return true;
+        const id = card.id.replace('qcard-', '');
+        const title = (document.getElementById('title-' + id)?.value || '').toLowerCase();
+        const topic = (document.getElementById('topic-' + id)?.value || '').toLowerCase();
+        return title.includes(q) || topic.includes(q);
+    });
+    const total = matched.length;
+    _crPages = Math.max(1, Math.ceil(total / perPage));
+    _crPage = Math.max(1, Math.min(targetPage || 1, _crPages));
+    const start = (_crPage - 1) * perPage;
+    const visibleSet = new Set(matched.slice(start, start + perPage));
+    cards.forEach(card => { card.style.display = visibleSet.has(card) ? '' : 'none'; });
+
+    const cnt = document.getElementById('crMatchCount');
+    if (cnt) cnt.textContent = `${total} question${total === 1 ? '' : 's'}`;
+    const rng = document.getElementById('crRangeLabel');
+    if (rng) rng.textContent = total ? `${start + 1} to ${Math.min(start + perPage, total)} of ${total}` : '0 of 0';
+    const pl = document.getElementById('crPageLabel');
+    if (pl) pl.textContent = `Page ${_crPage} of ${_crPages}`;
+    const fb = document.getElementById('crFirstBtn'), pb = document.getElementById('crPrevBtn');
+    const nb = document.getElementById('crNextBtn'), lb = document.getElementById('crLastBtn');
+    if (fb) fb.disabled = _crPage <= 1;
+    if (pb) pb.disabled = _crPage <= 1;
+    if (nb) nb.disabled = _crPage >= _crPages;
+    if (lb) lb.disabled = _crPage >= _crPages;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    if (window.self !== window.top) document.body.classList.add('is-iframe');
+    const rb = document.getElementById('crRefreshBtn');
+    if (rb) rb.addEventListener('click', () => window.location.reload());
+    applyCodingPaging(1);
+});
 </script>
 </body>
 </html>

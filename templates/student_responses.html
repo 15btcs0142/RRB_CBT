@@ -1,3 +1,4 @@
+{% from "_datatable.html" import datatable_assets, datatable_scripts, page_header %}
 <!DOCTYPE html>
 <html>
 <head>
@@ -5,6 +6,8 @@
     <title>Student Responses - RRB CBT</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    {{ datatable_assets() }}
+    {{ theme_vars_tag|safe }}
     <script>
         window.MathJax = {
             tex: {
@@ -136,7 +139,7 @@
             width: 40px;
             height: 40px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #1a237e, #3949ab);
+            background: var(--theme-btn-bg, var(--primary, #000000));
             display: flex;
             align-items: center;
             justify-content: center;
@@ -181,7 +184,7 @@
         }
 
         .brand-bar .nav-links .back-btn {
-            background: linear-gradient(135deg, #1a237e, #3949ab);
+            background: var(--theme-btn-bg, var(--primary, #000000));
             color: white;
         }
 
@@ -405,7 +408,7 @@
         }
 
         .filter-btn.active {
-            background: linear-gradient(135deg, #1a237e, #3949ab);
+            background: var(--theme-btn-bg, var(--primary, #000000));
             color: white;
             border-color: #1a237e;
             box-shadow: 0 4px 12px rgba(26, 35, 126, 0.2);
@@ -448,7 +451,7 @@
         }
 
         th {
-            background: linear-gradient(135deg, #1a237e, #3949ab);
+            background: var(--theme-btn-bg, var(--primary, #000000));
             color: white;
             font-weight: 600;
             padding: 14px 16px;
@@ -674,7 +677,7 @@
     </style>
     {{ theme_style_tag|safe }}
 </head>
-<body>
+<body class="shine-unified">
 
     <!-- ─── Floating Particles ────────────────────────────────────────── -->
     <div class="particles">
@@ -717,7 +720,16 @@
     </div>
 
     <!-- ─── Container ───────────────────────────────────────────────────── -->
-    <div class="container">
+    <div class="container" style="max-width:1380px;">
+
+        {% call page_header(
+            title='Student Response Viewer',
+            subtitle=(student['name'] ~ ' · Class ' ~ student['class'] ~ ' · ' ~ student['subject']),
+            refresh_id='srRefreshBtn'
+        ) %}
+            <a href="javascript:history.back()" class="shine-dt-sec-btn">← Back</a>
+            <a href="{{ url_for('admin_dashboard') }}" class="shine-dt-sec-btn">Dashboard</a>
+        {% endcall %}
 
         <!-- Student Information Card -->
         <div class="student-info-card">
@@ -802,80 +814,9 @@
         </div>
         {% endif %}
 
-        <!-- Filter Bar -->
-        <div class="filter-bar">
-            <div class="filter-label">
-                <i class="fas fa-filter"></i> Filter:
-            </div>
-            <div class="filter-buttons">
-                <button class="filter-btn active" data-filter="all"><i class="fas fa-list"></i> All</button>
-                <button class="filter-btn" data-filter="correct"><i class="fas fa-check-circle"></i> Correct</button>
-                <button class="filter-btn" data-filter="incorrect"><i class="fas fa-times-circle"></i> Incorrect</button>
-                <button class="filter-btn" data-filter="not-attempted"><i class="fas fa-minus-circle"></i> Not Attempted</button>
-            </div>
-            <div class="filter-count">
-                Showing <span id="visibleCount">{{ questions|length }}</span> of {{ questions|length }}
-            </div>
-        </div>
-
-        <!-- Responses Table -->
-        <div class="response-table">
-            <div class="table-wrap">
-                <table id="responsesTable">
-                    <thead>
-                        <tr>
-                            <th style="width:50px;">#</th>
-                            <th>Question</th>
-                            <th style="min-width:160px;">Options</th>
-                            <th style="min-width:100px;">Selected</th>
-                            <th style="min-width:60px;">Correct</th>
-                            <th style="min-width:100px;">Result</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for q in questions %}
-                        <tr class="response-row" 
-                            data-correct="{{ 'true' if q.is_correct else 'false' }}"
-                            data-attempted="{{ 'true' if q.selected else 'false' }}">
-                            <td><strong>{{ loop.index }}</strong></td>
-                            <td class="question-text">
-                                {% if q.section_name %}
-                                <span style="display:inline-block; margin-bottom:4px; font-size:0.7rem; font-weight:700; background:#e8eaf6; color:#1a237e; padding:1px 8px; border-radius:10px;">{{ q.section_name }}</span><br>
-                                {% endif %}
-                                {{ q.question }}
-                            </td>
-                            <td class="options-list">
-                                <span>A. {{ q.options.A }}</span>
-                                <span>B. {{ q.options.B }}</span>
-                                <span>C. {{ q.options.C }}</span>
-                                <span>D. {{ q.options.D }}</span>
-                            </td>
-                            <td class="selected-option">
-                                {% if q.selected %}
-                                    <span class="{% if q.is_correct %}selected-correct{% else %}selected-incorrect{% endif %}">
-                                        {{ q.selected }}
-                                    </span>
-                                {% else %}
-                                    <span class="selected-not">—</span>
-                                {% endif %}
-                            </td>
-                            <td class="correct-answer">{{ q.correct }}</td>
-                            <td>
-                                {% if q.selected %}
-                                    {% if q.is_correct %}
-                                        <span class="correct-badge"><i class="fas fa-check-circle"></i> Correct</span>
-                                    {% else %}
-                                        <span class="incorrect-badge"><i class="fas fa-times-circle"></i> Incorrect</span>
-                                    {% endif %}
-                                {% else %}
-                                    <span style="color:#999;">—</span>
-                                {% endif %}
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+        <!-- Responses DataTable (SHINE Paginated) -->
+        <div id="responsesTableMount" style="margin-bottom:20px;"></div>
+        <div class="response-table" style="border:none;background:transparent;box-shadow:none;padding:0;">
         {% if coding_responses %}
         <div style="margin-top: 32px;">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
@@ -928,7 +869,7 @@
                         Test Cases Evaluation (Passed {{ cq.test_cases_passed }}/{{ cq.total_test_cases }})
                     </div>
                     <div style="overflow-x: auto;">
-                        <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem;">
+                        <table class="shine-fit-table" style="width: 100%; border-collapse: collapse; font-size: 0.8rem;">
                             <thead>
                                 <tr style="background: #f0f4f8; color: #333;">
                                     <th style="padding: 6px 10px; text-align: left; font-weight: 600; color: #1a237e;">#</th>
@@ -980,58 +921,151 @@
     </div>
 
     <!-- ─── JavaScript ──────────────────────────────────────────────────── -->
+    {{ datatable_scripts() }}
     <script>
+        if (window.self !== window.top) document.body.classList.add('is-iframe');
         (function() {
-            const filterButtons = document.querySelectorAll('.filter-btn');
-            const rows = document.querySelectorAll('.response-row');
-            const visibleCountSpan = document.getElementById('visibleCount');
-
-            function updateVisibleCount() {
-                const visibleRows = document.querySelectorAll('.response-row:not(.hidden-row)');
-                visibleCountSpan.textContent = visibleRows.length;
-                if (window.MathJax && window.MathJax.typesetPromise) {
-                    window.MathJax.typesetPromise().catch(() => {});
-                }
+            const responseRows = [
+                {% for q in questions %}
+                {
+                    _idx: {{ loop.index }},
+                    section_name: {{ (q.section_name or '')|tojson }},
+                    question_type: {{ (q.question_type or 'mcq')|tojson }},
+                    question: {{ (q.question or '')|tojson }},
+                    opt_a: {{ (q.options.A if q.options is defined and q.options and q.options.A is defined else '')|tojson }},
+                    opt_b: {{ (q.options.B if q.options is defined and q.options and q.options.B is defined else '')|tojson }},
+                    opt_c: {{ (q.options.C if q.options is defined and q.options and q.options.C is defined else '')|tojson }},
+                    opt_d: {{ (q.options.D if q.options is defined and q.options and q.options.D is defined else '')|tojson }},
+                    selected: {{ (q.selected or '')|tojson }},
+                    correct: {{ (q.correct or '')|tojson }},
+                    is_correct: {{ 'true' if q.is_correct else 'false' }}
+                }{% if not loop.last %},{% endif %}
+                {% endfor %}
+            ];
+            const { el, pill, kvGrid } = window.ShineDataTable;
+            const sections = Array.from(new Set(responseRows.map(r => r.section_name).filter(Boolean)));
+            const filters = [
+                {
+                    key: 'outcome',
+                    label: 'Outcome',
+                    allLabel: 'All responses',
+                    options: [
+                        { value: 'correct', label: 'Correct' },
+                        { value: 'incorrect', label: 'Incorrect' },
+                        { value: 'not_attempted', label: 'Not Attempted' },
+                    ],
+                },
+            ];
+            if (sections.length) {
+                filters.push({
+                    key: 'section_name',
+                    label: 'Section',
+                    allLabel: 'All sections',
+                    options: sections.map(s => ({ value: s, label: s })),
+                });
             }
-
-            function filterRows(filterType) {
-                rows.forEach(row => {
-                    const isCorrect = row.dataset.correct === 'true';
-                    const isAttempted = row.dataset.attempted === 'true';
-                    
-                    let show = false;
-                    switch(filterType) {
-                        case 'all':
-                            show = true;
-                            break;
-                        case 'correct':
-                            show = isAttempted && isCorrect;
-                            break;
-                        case 'incorrect':
-                            show = isAttempted && !isCorrect;
-                            break;
-                        case 'not-attempted':
-                            show = !isAttempted;
-                            break;
-                        default:
-                            show = true;
+            window.ShineDataTable.create({
+                container: '#responsesTableMount',
+                listId: 'student_responses',
+                mode: 'local',
+                cardClass: 'shine-embedded-dt-card',
+                rowPk: '_idx',
+                localRows: responseRows,
+                countLabel: 'questions',
+                refreshButton: '#srRefreshBtn',
+                searchPlaceholder: 'Search question, option, section...',
+                filters,
+                localFilterFn: (r, q, f) => {
+                    if (f.outcome) {
+                        if (f.outcome === 'correct' && !(r.selected && r.is_correct)) return false;
+                        if (f.outcome === 'incorrect' && !(r.selected && !r.is_correct)) return false;
+                        if (f.outcome === 'not_attempted' && r.selected) return false;
                     }
-                    
-                    row.classList.toggle('hidden-row', !show);
-                });
-                updateVisibleCount();
-            }
-
-            filterButtons.forEach(btn => {
-                btn.addEventListener('click', function() {
-                    filterButtons.forEach(b => b.classList.remove('active'));
-                    this.classList.add('active');
-                    filterRows(this.dataset.filter);
-                });
+                    if (f.section_name && r.section_name !== f.section_name) return false;
+                    if (q) {
+                        const hay = `${r.section_name} ${r.question} ${r.opt_a} ${r.opt_b} ${r.opt_c} ${r.opt_d} ${r.selected} ${r.correct}`.toLowerCase();
+                        if (!hay.includes(q.toLowerCase())) return false;
+                    }
+                    return true;
+                },
+                columns: [
+                    { key: '_idx', label: '#', sortable: true, render: r => el('span', { class: 'shine-dt-mono', text: `#${r._idx}` }) },
+                    {
+                        key: 'question',
+                        label: 'Question',
+                        sortable: true,
+                        hideable: false,
+                        render: r => el('div', { class: 'shine-dt-wrap-cell', style: 'max-width:300px;' }, [
+                            r.section_name ? pill(r.section_name, 'indigo') : null,
+                            el('div', { style: 'margin-top:2px;font-weight:500;color:#0f172a;', text: r.question || '' }),
+                        ]),
+                    },
+                    {
+                        key: 'options',
+                        label: 'Options / Type',
+                        render: r => {
+                            if (r.question_type === 'true_false') return pill('True / False', 'indigo');
+                            if (r.question_type === 'fill_blank') return pill('Fill in Blank', 'teal');
+                            if (r.question_type === 'one_word') return pill('One-Word Typed', 'amber');
+                            return el('div', { class: 'shine-dt-wrap-cell', style: 'max-width:210px;font-size:0.74rem;color:#475569;' }, [
+                                el('div', { text: `A. ${r.opt_a}` }),
+                                el('div', { text: `B. ${r.opt_b}` }),
+                                el('div', { text: `C. ${r.opt_c}` }),
+                                el('div', { text: `D. ${r.opt_d}` }),
+                            ]);
+                        },
+                    },
+                    {
+                        key: 'selected',
+                        label: 'Selected',
+                        render: r => r.selected
+                            ? pill(r.selected, r.is_correct ? 'green' : 'red')
+                            : el('span', { class: 'shine-dt-subtext', text: '—' }),
+                    },
+                    { key: 'correct', label: 'Correct', render: r => pill(r.correct || '—', 'slate') },
+                    {
+                        key: 'result',
+                        label: 'Result',
+                        render: r => !r.selected
+                            ? pill('Skipped', 'amber')
+                            : pill(r.is_correct ? 'Correct' : 'Incorrect', r.is_correct ? 'green' : 'red'),
+                    },
+                    { key: 'actions', label: 'Action', align: 'right', hideable: false },
+                ],
+                onRender: () => {
+                    if (window.MathJax && window.MathJax.typesetPromise) {
+                        window.MathJax.typesetPromise([document.getElementById('responsesTableMount')]).catch(() => {});
+                    }
+                },
+                detailTitle: (r) => r ? `Question #${r._idx}` : 'Response Detail',
+                renderLocalDetail: (r, drawer) => {
+                    drawer.titleEl.textContent = `Question #${r._idx}${r.section_name ? ' · ' + r.section_name : ''}`;
+                    drawer.bodyEl.textContent = '';
+                    drawer.footEl.textContent = '';
+                    drawer.bodyEl.appendChild(el('div', { class: 'shine-dt-section-box' }, [
+                        el('h4', { class: 'shine-dt-section-title', text: 'Question Prompt' }),
+                        el('div', { style: 'font-size:0.86rem;line-height:1.55;color:#0f172a;', text: r.question || '' }),
+                    ]));
+                    drawer.bodyEl.appendChild(kvGrid([
+                        ['Question Type', r.question_type || 'MCQ'],
+                        ['Section', r.section_name || 'General'],
+                        ['Student Answer', r.selected || 'Not Attempted'],
+                        ['Correct Answer', r.correct || '—'],
+                        ['Outcome', !r.selected ? 'Skipped' : (r.is_correct ? 'Correct' : 'Incorrect')],
+                    ]));
+                    if (r.question_type !== 'true_false' && r.question_type !== 'fill_blank' && r.question_type !== 'one_word') {
+                        drawer.bodyEl.appendChild(el('div', { class: 'shine-dt-section-box' }, [
+                            el('h4', { class: 'shine-dt-section-title', text: 'Options' }),
+                            el('div', { style: 'font-size:0.82rem;line-height:1.6;', text: `A) ${r.opt_a}\nB) ${r.opt_b}\nC) ${r.opt_c}\nD) ${r.opt_d}` }),
+                        ]));
+                    }
+                    if (window.MathJax && window.MathJax.typesetPromise) {
+                        window.MathJax.typesetPromise([drawer.bodyEl]).catch(() => {});
+                    }
+                },
             });
-
-            // Initial count
-            updateVisibleCount();
+            const srRef = document.getElementById('srRefreshBtn');
+            if (srRef) srRef.addEventListener('click', () => location.reload());
         })();
     </script>
 

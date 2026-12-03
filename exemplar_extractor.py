@@ -331,11 +331,19 @@ OUTPUT FORMAT: Return ONLY a valid JSON array of objects like this:
 """
 
     try:
+        from core.ai_providers import call_vision_ai, has_vision_provider_configured
+    except Exception:
+        call_vision_ai = None
+        has_vision_provider_configured = None
+
+    has_vision = has_vision_provider_configured() if has_vision_provider_configured else bool(api_key)
+
+    try:
         doc = fitz.open(pdf_path)
 
-        # If no Gemini API key, use direct offline text parsing
-        if not api_key:
-            logger.warning("No Gemini API key found in apikey.env / .api_key. Using offline PyMuPDF text extractor.")
+        # If no Vision AI key, use direct offline text parsing
+        if not has_vision:
+            logger.warning("No Vision AI key found (HF_TOKEN / OPENROUTER_API_KEY / GEMINI_API_KEY). Using offline PyMuPDF text extractor.")
             fallback_qs = _fallback_text_extract_questions(doc, subject, class_num, chapter_name)
             doc.close()
             return fallback_qs
@@ -348,10 +356,15 @@ OUTPUT FORMAT: Return ONLY a valid JSON array of objects like this:
             pix = page.get_pixmap(dpi=150)
             img_bytes = pix.tobytes("png")
 
-            raw_resp, err = _call_gemini_vision_page(img_bytes, prompt, api_key, timeout=60)
+            if call_vision_ai is not None:
+                raw_resp, prov, err = call_vision_ai(img_bytes, prompt, timeout=60, image_mime="image/png")
+            else:
+                raw_resp, err = _call_gemini_vision_page(img_bytes, prompt, api_key, timeout=60)
+                prov = "Gemini"
             if not raw_resp:
-                logger.warning(f"Gemini Vision failed on page {page_num}: {err}. Falling back to text for this page.")
+                logger.warning(f"Vision extraction failed on page {page_num}: {err}. Falling back to text for this page.")
                 continue
+            logger.info(f"Extracted Exemplar page {page_num} via {prov}")
 
             # Clean JSON fences if present
             clean_text = raw_resp.strip()

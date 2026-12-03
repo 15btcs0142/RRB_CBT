@@ -5,6 +5,7 @@
     <title>Teacher Panel - RRB CBT</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ui_states.css') }}">
     <style>
         /* ─── RESET & BASE ──────────────────────────────────────────────── */
         * {
@@ -35,7 +36,7 @@
         /* ─── SIDEBAR ───────────────────────────────────────────────────── */
         .sidebar {
             width: var(--sidebar-width);
-            background: linear-gradient(180deg, #0d1457 0%, #1a237e 50%, #3949ab 100%);
+            background: linear-gradient(180deg, var(--primary-dark, #0d1457) 0%, var(--primary, #1a237e) 50%, var(--primary-light, #3949ab) 100%);
             color: #fff;
             height: 100vh;
             position: fixed;
@@ -279,7 +280,7 @@
             cursor: pointer;
         }
         .btn-quick-primary {
-            background: linear-gradient(135deg, #1a237e, #3949ab);
+            background: linear-gradient(135deg, var(--primary, #1a237e), var(--primary-light, #3949ab));
             color: #fff;
             box-shadow: 0 4px 12px rgba(26, 35, 126, 0.25);
         }
@@ -307,7 +308,7 @@
 
         /* Welcome Banner */
         .welcome-card {
-            background: linear-gradient(135deg, #1a237e 0%, #3949ab 60%, #5c6bc0 100%);
+            background: linear-gradient(135deg, var(--primary, #1a237e) 0%, var(--primary-light, #3949ab) 60%, var(--primary-lighter, #5c6bc0) 100%);
             color: #fff;
             border-radius: 20px;
             padding: 28px 32px;
@@ -760,9 +761,9 @@
                     <i class="fas fa-file-alt"></i>
                     <span class="nav-label">Descriptive Paper</span>
                 </a>
-                <a href="javascript:void(0)" onclick="loadTab('/question-bank')" class="nav-item" id="nav-qb-generator">
-                    <i class="fas fa-layer-group"></i>
-                    <span class="nav-label">Question Bank</span>
+                <a href="javascript:void(0)" onclick="loadTab('/teacher/test_history')" class="nav-item" id="nav-test-history">
+                    <i class="fas fa-history"></i>
+                    <span class="nav-label">Paper &amp; Test History</span>
                 </a>
                 <a href="javascript:void(0)" onclick="loadTab('/teacher/questions')" class="nav-item" id="nav-questions">
                     <i class="fas fa-database"></i>
@@ -775,6 +776,10 @@
                 <a href="javascript:void(0)" onclick="loadTab('/teacher/schedule_test')" class="nav-item" id="nav-schedule-test">
                     <i class="fas fa-calendar-alt"></i>
                     <span class="nav-label">Test Scheduler</span>
+                </a>
+                <a href="javascript:void(0)" onclick="loadTab('/teacher/test_reset')" class="nav-item" id="nav-test-reset">
+                    <i class="fas fa-undo-alt"></i>
+                    <span class="nav-label">Test Reset</span>
                 </a>
             </div>
 
@@ -959,7 +964,7 @@
                         <button type="submit" class="btn-submit" id="tStartExamBtn" style="flex:1;padding:12px 20px;background:linear-gradient(135deg,#15803d,#166534);color:white;border:none;border-radius:10px;font-weight:700;cursor:pointer;font-family:inherit;font-size:0.92rem;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 12px rgba(21,128,61,0.25);transition:all 0.2s ease;">
                             <i class="fas fa-play"></i> Start Exam for Selected Class
                         </button>
-                        <a href="/teacher/stop_exam" id="tStopExamBtn" onclick="return confirm('Stop your active exam session(s)? Other teachers will not be affected.')" style="flex:1;padding:12px 20px;background:linear-gradient(135deg,#b91c1c,#991b1b);color:white;border:none;border-radius:10px;font-weight:700;cursor:pointer;font-family:inherit;font-size:0.92rem;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 12px rgba(185,28,28,0.25);transition:all 0.2s ease;">
+                        <a href="/teacher/stop_exam" id="tStopExamBtn" onclick="return confirmTeacherStopExam(event)" style="flex:1;padding:12px 20px;background:linear-gradient(135deg,#b91c1c,#991b1b);color:white;border:none;border-radius:10px;font-weight:700;cursor:pointer;font-family:inherit;font-size:0.92rem;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 12px rgba(185,28,28,0.25);transition:all 0.2s ease;">
                             <i class="fas fa-stop"></i> Stop My Exam(s)
                         </a>
                     </div>
@@ -1006,7 +1011,7 @@
             <div class="welcome-card">
                 <div class="welcome-text">
                     <h2>Welcome, {{ session.teacher_name }}! 👋</h2>
-                    <p>Manage your assigned classes, track student progress, review test creation by subject teachers, and launch AI-powered exams.</p>
+                    <p>Manage tests, monitor ongoing sessions, and review student results.</p>
                 </div>
             </div>
 
@@ -1286,12 +1291,15 @@
                 } else if (url.includes('create_test_v2')) {
                     headerTitle.textContent = 'AI Test Generator';
                     if (document.getElementById('nav-ai-test')) document.getElementById('nav-ai-test').classList.add('active');
-                } else if (url.includes('question_bank') || url.includes('question-bank')) {
-                    headerTitle.textContent = 'Question Bank';
-                    if (document.getElementById('nav-qb-generator')) document.getElementById('nav-qb-generator').classList.add('active');
-                } else if (url.includes('descriptive_paper')) {
+                } else if (url.includes('test_reset')) {
+                    headerTitle.textContent = 'Test Reset Wizard';
+                    if (document.getElementById('nav-test-reset')) document.getElementById('nav-test-reset').classList.add('active');
+                } else if (url.includes('test_history')) {
+                    headerTitle.textContent = 'Paper & Test Generation History';
+                    if (document.getElementById('nav-test-history')) document.getElementById('nav-test-history').classList.add('active');
+                } else if (url.includes('descriptive_paper') || url.includes('question_bank')) {
                     headerTitle.textContent = 'Descriptive Paper Generator';
-                    document.getElementById('nav-descriptive').classList.add('active');
+                    if (document.getElementById('nav-descriptive')) document.getElementById('nav-descriptive').classList.add('active');
                 } else if (url.includes('questions')) {
                     headerTitle.textContent = 'MCQ Bank Repository';
                     if (document.getElementById('nav-questions')) document.getElementById('nav-questions').classList.add('active');
@@ -1528,13 +1536,51 @@
             }
         }
 
+        function confirmTeacherStopExam(e) {
+            if (typeof usConfirm === 'function') {
+                e.preventDefault();
+                usConfirm({
+                    title: 'Stop Active Exam(s)?',
+                    message: 'Stop your active exam session(s)? Other teachers will not be affected.',
+                    confirmLabel: 'Yes, Stop Exam',
+                    cancelLabel: 'Keep Running',
+                    type: 'danger',
+                    onConfirm: function() {
+                        window.location.href = '/teacher/stop_exam';
+                    }
+                });
+                return false;
+            }
+            return confirm('Stop your active exam session(s)? Other teachers will not be affected.');
+        }
+
         async function endTeacherSession(id) {
+            const performEnd = async function() {
+                try {
+                    const res = await fetch(`/teacher/exam_sessions/${id}/end`, { method: 'POST' });
+                    const d = await res.json();
+                    if (typeof usToast === 'function') {
+                        usToast(d.status === 'success' ? 'success' : 'error', 'Session Update', d.message || 'Exam session ended.');
+                    }
+                    loadTeacherSessions();
+                } catch (e) {
+                    if (typeof usToast === 'function') usToast('error', 'Error', String(e));
+                    else alert('Error: ' + e);
+                }
+            };
+            if (typeof usConfirm === 'function') {
+                usConfirm({
+                    title: 'End Exam Session?',
+                    message: 'Are you sure you want to end this exam session? All active students in this lab/class will be submitted.',
+                    confirmLabel: 'Yes, End Session',
+                    cancelLabel: 'Cancel',
+                    type: 'danger',
+                    onConfirm: performEnd
+                });
+                return;
+            }
             if (!confirm('Are you sure you want to end this exam session? All active students in this lab/class will be submitted.')) return;
-            try {
-                const res = await fetch(`/teacher/exam_sessions/${id}/end`, { method: 'POST' });
-                const d = await res.json();
-                loadTeacherSessions();
-            } catch (e) { alert('Error: ' + e); }
+            await performEnd();
         }
 
         loadTeacherSessions();
@@ -1542,5 +1588,6 @@
         updateTeacherReattemptBadge();
         setInterval(updateTeacherReattemptBadge, 30000);
     </script>
+    <script src="{{ url_for('static', filename='js/ui_states.js') }}"></script>
 </body>
 </html>

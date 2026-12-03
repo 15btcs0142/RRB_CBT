@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Under Maintenance | {{ school_name|default('RRB CBT') }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ui_states.css') }}">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Poppins', sans-serif; }
+  </style>
+</head>
+<body>
+  <div class="us-maintenance-wrap">
+    <div class="us-maintenance-box">
+      <div class="us-big-icon">🔧</div>
+      <h2>Under Maintenance</h2>
+      <p>{{ message or 'The exam portal is temporarily under maintenance. Please wait a few minutes.' }}</p>
+      {% if eta %}
+      <div class="us-maintenance-eta">🕐 Expected back: {{ eta }}</div>
+      {% endif %}
+      <div style="margin-top: 24px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <button type="button" onclick="location.reload()" class="us-overlay-btn us-primary" style="background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3);">
+          <i class="fas fa-sync-alt"></i> Check Again
+        </button>
+        <a href="/admin" class="us-overlay-btn us-secondary" style="background: transparent; color: rgba(255,255,255,0.75); border-color: rgba(255,255,255,0.2);">
+          <i class="fas fa-user-shield"></i> Admin Login
+        </a>
+      </div>
+    </div>
+  </div>
+  <script>
+    setInterval(function () {
+      fetch('/api/maintenance_status')
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && !d.maintenance) window.location.href = '/';
+        })
+        .catch(function () {});
+    }, 8000);
+  </script>
+</body>
+</html>

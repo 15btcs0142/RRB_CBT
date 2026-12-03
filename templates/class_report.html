@@ -1,3 +1,4 @@
+{% from "_datatable.html" import datatable_assets, page_header %}
 <!DOCTYPE html>
 <html>
 <head>
@@ -5,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    {{ datatable_assets() }}
+    {{ theme_vars_tag|safe }}
     <style>
         * {
             margin: 0;
@@ -21,7 +24,7 @@
 
         /* ─── TOP BAR (TESTBOOK STYLE) ─────────────────────────────────── */
         .topbar {
-            background: linear-gradient(90deg, #1a237e, #3949ab);
+            background: linear-gradient(90deg, var(--theme-sidebar-bg, #000000), var(--primary, #111827));
             color: #fff;
             padding: 14px 28px;
             display: flex;
@@ -229,7 +232,7 @@
             text-decoration: none;
         }
         .btn-preview {
-            background: linear-gradient(135deg, #1a237e, #3949ab);
+            background: var(--theme-btn-bg, var(--primary, #000000));
             color: white;
             box-shadow: 0 4px 14px rgba(26, 35, 126, 0.25);
         }
@@ -268,7 +271,7 @@
             overflow: hidden;
         }
         .preview-table thead tr {
-            background: linear-gradient(90deg, #1a237e, #3949ab);
+            background: linear-gradient(90deg, var(--theme-sidebar-bg, #000000), var(--primary, #111827));
             color: white;
         }
         .preview-table th, .preview-table td {
@@ -289,7 +292,7 @@
             width: 34px;
             height: 34px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #1a237e, #3949ab);
+            background: var(--theme-btn-bg, var(--primary, #000000));
             display: flex;
             align-items: center;
             justify-content: center;
@@ -382,7 +385,7 @@
     </style>
     {{ theme_style_tag|safe }}
 </head>
-<body>
+<body class="shine-unified">
 <div class="topbar">
     <h1><i class="fas fa-chart-bar"></i> Class Report Generator</h1>
     <a href="javascript:void(0)" onclick="handleDashboardClick(event)" class="back-btn"><i class="fas fa-arrow-left"></i> Dashboard</a>
@@ -396,7 +399,16 @@
     </div>
 </div>
 
-<div class="container">
+<div class="container" style="max-width:1380px;">
+    <div style="margin:14px 0;">
+        {% call page_header(
+            title='Class Report Generator',
+            subtitle='Filter class, section, subject, and test scores, preview data, and export Excel or PDF',
+            refresh_id='crpRefreshBtn'
+        ) %}
+            <a href="javascript:void(0)" onclick="handleDashboardClick(event)" class="shine-dt-sec-btn">← Dashboard</a>
+        {% endcall %}
+    </div>
     <div id="alertBox" class="alert"></div>
 
     <div class="card">
@@ -689,6 +701,7 @@ async function previewReport() {
     document.getElementById('loadingOverlay').classList.remove('active');
 }
 
+let classReportDt = null;
 function renderPreview(students) {
     const card = document.getElementById('previewCard');
     const content = document.getElementById('previewContent');
@@ -697,30 +710,57 @@ function renderPreview(students) {
         card.style.display = 'block';
         return;
     }
-    const rows = students.map((s,i) => {
-        const pct = s.avg_percentage || 0;
-        const isAb = s.is_ab === true || s.score_ratio === 'AB';
-        const cls = isAb ? 'pct-ab' : (pct>=75?'pct-high':pct>=50?'pct-mid':'pct-low');
-        const scoreLabel = isAb ? 'AB' : (s.score_ratio||'0/0');
-        const picHtml = s.picture
-            ? `<div class="avatar"><img src="/static/${s.picture}" alt="${s.name}"></div>`
-            : `<div class="avatar"><i class="fas fa-user"></i></div>`;
-        return `<tr>
-            <td>${i+1}</td>
-            <td><div class="student-cell">${picHtml}<span>${s.name}</span></div></td>
-            <td>${s.admission_no || s.student_id || '\u2014'}</td>
-            <td>${s.class}${s.section||''}</td>
-            <td>${s.house||'\u2014'}</td>
-            <td>${s.total_tests}</td>
-            <td><span class="pct-badge ${cls}">${scoreLabel}</span></td>
-        </tr>`;
-    }).join('');
-    content.innerHTML = `<p style="color:#64748b;margin-bottom:10px;font-size:0.9rem;">Showing ${students.length} students</p>
-    <div style="overflow-x:auto;"><table class="preview-table">
-        <thead><tr><th>#</th><th>Name</th><th>Admission No</th><th>Class</th><th>House</th><th>Tests</th><th>Score</th></tr></thead>
-        <tbody>${rows}</tbody>
-    </table></div>`;
+    content.innerHTML = '<div id="crPreviewMount" style="height:56vh;min-height:380px;display:flex;flex-direction:column;"></div>';
     card.style.display = 'block';
+    const { el, pill, avatarCell, kvGrid } = window.ShineDataTable;
+    classReportDt = window.ShineDataTable.create({
+        container: '#crPreviewMount',
+        listId: 'class_report_preview',
+        mode: 'local',
+        rowPk: 'student_id',
+        localRows: students,
+        countLabel: 'students',
+        syncUrl: false,
+        searchPlaceholder: 'Search student name, admission no, house...',
+        columns: [
+            { key: 'name', label: 'Student', sortable: true, hideable: false, render: r => avatarCell(r.name || 'Student', r.admission_no || r.student_id) },
+            { key: 'admission_no', label: 'Admission No', render: r => el('span', { class: 'shine-dt-mono', text: r.admission_no || r.student_id || '—' }) },
+            { key: 'class', label: 'Class', render: r => pill(`${r.class || ''}${r.section || ''}`, 'indigo') },
+            { key: 'house', label: 'House', render: r => r.house || '—' },
+            { key: 'total_tests', label: 'Tests', sortable: true, render: r => pill(String(r.total_tests || 0), 'slate') },
+            {
+                key: 'avg_percentage',
+                label: 'Score',
+                sortable: true,
+                render: r => {
+                    const isAb = r.is_ab === true || r.score_ratio === 'AB';
+                    if (isAb) return pill('AB', 'slate');
+                    const pct = Number(r.avg_percentage || 0);
+                    return pill(r.score_ratio || `${pct.toFixed(1)}%`, pct >= 75 ? 'green' : (pct >= 50 ? 'amber' : 'red'));
+                },
+            },
+            { key: 'actions', label: 'Action', align: 'right', hideable: false },
+        ],
+        renderLocalDetail: (r, drawer) => {
+            drawer.titleEl.textContent = `${r.name || r.student_id} — Report`;
+            drawer.bodyEl.textContent = '';
+            drawer.footEl.textContent = '';
+            drawer.bodyEl.appendChild(kvGrid([
+                ['Admission No', r.admission_no || r.student_id],
+                ['Class & Sec', `${r.class || ''}${r.section || ''}`],
+                ['House', r.house || '—'],
+                ['Tests Counted', r.total_tests || 0],
+                ['Overall Score', r.is_ab ? 'AB (Absent)' : (r.score_ratio || '—')],
+                ['Percentage', r.is_ab ? 'AB' : `${Number(r.avg_percentage || 0).toFixed(1)}%`],
+            ]));
+            drawer.footEl.appendChild(el('a', {
+                href: `/admin/student/responses/${encodeURIComponent(r.student_id)}`,
+                target: '_blank',
+                class: 'shine-dt-cta-btn',
+                text: 'Open Responses',
+            }));
+        },
+    });
     card.scrollIntoView({behavior:'smooth'});
 }
 
@@ -791,6 +831,12 @@ function handleDashboardClick(e) {
         window.location.href = '/teacher/dashboard';
     }
 }
+</script>
+<script src="{{ url_for('static', filename='js/datatable.js') }}?v=20261202"></script>
+<script>
+if (window.self !== window.top) document.body.classList.add('is-iframe');
+const _crpRef = document.getElementById('crpRefreshBtn');
+if (_crpRef) _crpRef.addEventListener('click', () => location.reload());
 </script>
 <div class="footer">
     Generated by RRB CBT | {{ developer_credit }}

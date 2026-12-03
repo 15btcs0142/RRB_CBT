@@ -6,6 +6,7 @@
     <title>{{ school_name }} — CBT Portal</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ui_states.css') }}" />
     <style>
         /* ── RESET & BASE ──────────────────────────────────────────────── */
         *,
@@ -35,7 +36,7 @@
 
         /* ── TOP BAR ───────────────────────────────────────────────────── */
         .top-bar {
-            background: linear-gradient(90deg, #4338ca, #6366f1);
+            background: linear-gradient(90deg, var(--green-dk, var(--primary, #4338ca)), var(--green, var(--primary-light, #6366f1)));
             color: #ffffff;
             padding: 12px 28px;
             display: flex;
@@ -114,7 +115,7 @@
 
         /* ── LEFT : "HELLO STUDENT" with NOTICE BOARD ────────────────── */
         .hello-student {
-            background: linear-gradient(145deg, #1d4ed8, #4338ca);
+            background: linear-gradient(145deg, var(--green-dk, var(--primary, #1d4ed8)), var(--green, var(--primary-light, #4338ca)));
             color: #ffffff;
             padding: 32px 28px 28px;
             display: flex;
@@ -365,11 +366,11 @@
 
         .dt-pill {
             text-align: center;
-            background: #eef2ff;
+            background: #f1f5f9;
             border-radius: 999px;
             padding: 6px 12px;
             font-size: .8rem;
-            color: #1d4ed8;
+            color: var(--green-dk, var(--primary, #1d4ed8));
             font-weight: 600;
             margin-bottom: 10px;
             border: 1px solid rgba(99, 102, 241, 0.14);
@@ -398,7 +399,7 @@
             margin-bottom: 4px;
         }
         .fg label i {
-            color: #4f46e5;
+            color: var(--theme-icon-color, #4f46e5);
         }
         .fg input,
         .fg select {
@@ -415,7 +416,7 @@
         .fg input:focus,
         .fg select:focus {
             outline: none;
-            border-color: #6366f1;
+            border-color: var(--green, var(--primary, #6366f1));
             box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.10);
         }
         .fg-row {
@@ -430,7 +431,7 @@
             justify-content: center;
             align-items: center;
             gap: 8px;
-            background: linear-gradient(90deg, #4338ca, #6366f1);
+            background: linear-gradient(90deg, var(--green-dk, var(--primary, #4338ca)), var(--green, var(--primary-light, #6366f1)));
             color: #ffffff;
             border: none;
             padding: 10px 16px;
@@ -722,6 +723,279 @@
                 padding: 3px 8px;
             }
         }
+
+        /* ── Terms & Privacy Checkbox & Modal Styling ── */
+        .terms-agreement-box {
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin: 12px 0 10px 0;
+            transition: all 0.25s ease;
+        }
+        .terms-agreement-box:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+        .terms-agreement-box.checked-glow {
+            background: #f0fdf4;
+            border-color: #86efac;
+        }
+        .terms-checkbox-lbl {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 0.82rem;
+            color: #334155;
+            cursor: pointer;
+            user-select: none;
+            line-height: 1.45;
+        }
+        .terms-checkbox-lbl input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            accent-color: #4f46e5;
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .terms-checkbox-lbl a {
+            color: var(--theme-icon-color, #4f46e5);
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+            transition: color 0.15s ease;
+        }
+        .terms-checkbox-lbl a:hover {
+            color: #3730a3;
+        }
+
+        /* ── Legal Pop-Up Modal ── */
+        .legal-modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.70);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 999999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            animation: legalFadeIn 0.25s ease-out;
+        }
+        @keyframes legalFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes legalSlideUp {
+            from { opacity: 0; transform: translateY(24px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .legal-modal-dialog {
+            background: #ffffff;
+            width: 100%;
+            max-width: 680px;
+            max-height: 88vh;
+            border-radius: 20px;
+            box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.45);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: legalSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid rgba(226, 232, 240, 0.95);
+        }
+        .legal-modal-header {
+            padding: 16px 22px;
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+            color: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .legal-modal-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: -0.2px;
+        }
+        .legal-modal-title i {
+            color: #818cf8;
+            font-size: 1.25rem;
+        }
+        .legal-modal-close {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: #ffffff;
+            font-size: 1.4rem;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            line-height: 1;
+            transition: all 0.2s ease;
+        }
+        .legal-modal-close:hover {
+            background: rgba(239, 68, 68, 0.9);
+            transform: scale(1.06);
+        }
+        .legal-modal-tabs {
+            display: flex;
+            background: #f1f5f9;
+            padding: 8px 14px;
+            border-bottom: 1px solid #e2e8f0;
+            gap: 10px;
+        }
+        .legal-tab-btn {
+            flex: 1;
+            padding: 9px 16px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            border: none;
+            background: transparent;
+            color: #64748b;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .legal-tab-btn.active {
+            background: #ffffff;
+            color: #4338ca;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+        }
+        .legal-modal-body {
+            padding: 22px 26px;
+            overflow-y: auto;
+            flex: 1;
+            font-size: 0.88rem;
+            line-height: 1.65;
+            color: #334155;
+        }
+        .legal-summary-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+            border: 1px solid #bfdbfe;
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin-bottom: 18px;
+        }
+        .legal-summary-card .lsc-title {
+            font-weight: 700;
+            color: #1e3a8a;
+            font-size: 0.88rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .legal-summary-card .lsc-list {
+            margin: 0;
+            padding-left: 20px;
+            font-size: 0.83rem;
+            color: #334155;
+        }
+        .legal-summary-card .lsc-list li {
+            margin-bottom: 6px;
+        }
+        .legal-section h4 {
+            font-size: 0.94rem;
+            color: #0f172a;
+            margin-top: 16px;
+            margin-bottom: 6px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .legal-section p {
+            margin-bottom: 10px;
+            color: #475569;
+            font-size: 0.85rem;
+        }
+        .legal-modal-footer {
+            padding: 14px 24px;
+            border-top: 1px solid #e2e8f0;
+            background: #f8fafc;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
+        }
+        .legal-btn-secondary {
+            padding: 9px 20px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            font-weight: 600;
+            font-size: 0.86rem;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+        .legal-btn-secondary:hover {
+            background: #f1f5f9;
+        }
+        .legal-btn-primary {
+            padding: 10px 24px;
+            border-radius: 999px;
+            border: none;
+            background: linear-gradient(135deg, var(--green-dk, var(--primary, #4338ca)) 0%, var(--green, var(--primary-light, #6366f1)) 100%);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 14px rgba(67, 56, 202, 0.28);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .legal-btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(67, 56, 202, 0.36);
+        }
+
+        @keyframes btnRevealAnimation {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 640px) {
+            .legal-modal-dialog {
+                max-height: 94vh;
+                margin: 8px;
+                border-radius: 16px;
+            }
+            .legal-modal-body {
+                padding: 16px;
+                font-size: 0.82rem;
+            }
+            .legal-modal-footer {
+                padding: 12px 16px;
+                flex-direction: column-reverse;
+                gap: 8px;
+            }
+            .legal-btn-primary, .legal-btn-secondary {
+                width: 100%;
+                justify-content: center;
+            }
+            .legal-tab-btn {
+                font-size: 0.80rem;
+                padding: 8px 10px;
+            }
+        }
+
     </style>
     {{ theme_style_tag|safe }}
 </head>
@@ -868,6 +1142,14 @@
 
                 <div class="dt-pill"><i class="far fa-calendar-alt"></i> <span id="ds">--</span></div>
 
+                <div class="us-alert-card us-ac-info" style="margin: 8px 0 12px; padding: 8px 12px; font-size: 0.78rem;">
+                    <span class="us-onboarding-pulse" style="margin-right: 6px;"></span>
+                    <div class="us-ac-body">
+                        <strong>First time logging in?</strong>
+                        <span>Enter your Admission Number — your name and class will auto-fill.</span>
+                    </div>
+                </div>
+
                 {% if error %}
                 <div class="err-box"><i class="fas fa-exclamation-circle"></i> {{ error }}</div>
                 {% endif %}
@@ -919,7 +1201,18 @@
                         </select>
                     </div>
 
-                    <button type="submit" class="login-btn" id="loginSubmitBtn">
+                    <!-- Terms and Privacy Agreement Checkbox -->
+                    <div class="terms-agreement-box" id="termsAgreementBox">
+                        <label class="terms-checkbox-lbl" for="agreeTermsCheck">
+                            <input type="checkbox" id="agreeTermsCheck" name="terms_agreed" value="1" onchange="handleTermsAgreement(this.checked)">
+                            <span class="terms-text">
+                                I agree to the <a href="javascript:void(0)" onclick="openLegalModal('terms')" title="Click to view Terms & Conditions">Terms &amp; Conditions</a> and <a href="javascript:void(0)" onclick="openLegalModal('privacy')" title="Click to view Privacy Policy">Privacy Policy</a>
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- Login Button: Appears only after checking agreement -->
+                    <button type="submit" class="login-btn" id="loginSubmitBtn" style="display: none;">
                         <i class="fas fa-sign-in-alt"></i>&nbsp; {{ t('btn_login', 'Login & Start') }}
                     </button>
                 </form>
@@ -931,6 +1224,11 @@
                 <div class="portal-links">
                     <a href="/teacher" class="pl pl-t"><i class="fas fa-chalkboard-teacher"></i>Teacher Login</a>
                     <a href="/admin" class="pl pl-a"><i class="fas fa-user-shield"></i>Admin</a>
+                </div>
+
+                <div style="text-align:center; margin-top:14px; font-size:0.75rem; color:#64748b;">
+                    <a href="javascript:void(0)" onclick="openLegalModal('privacy')" style="color:#6366f1; text-decoration:none; margin:0 6px;"><i class="fas fa-shield-alt"></i> Privacy Policy</a> &bull;
+                    <a href="javascript:void(0)" onclick="openLegalModal('terms')" style="color:#6366f1; text-decoration:none; margin:0 6px;"><i class="fas fa-file-contract"></i> Terms &amp; Conditions</a>
                 </div>
             </div>
 
@@ -1012,9 +1310,17 @@
                 const selectedOpt = testNoEl && testNoEl.selectedOptions ? testNoEl.selectedOptions[0] : null;
                 if (!selectedVal || (selectedOpt && selectedOpt.disabled)) {
                     e.preventDefault();
-                    alert('No active scheduled test is available for the selected Class, Section, and Subject.\n\nOnly scheduled tests can be taken.');
+                    if (typeof usValidateField === 'function' && testNoEl) {
+                        usValidateField(testNoEl, false, 'No active scheduled test selected.');
+                    }
+                    if (typeof usToast === 'function') {
+                        usToast('warning', 'No Active Scheduled Test', 'Only scheduled tests for the selected Class, Section, and Subject can be taken.', 5000);
+                    } else {
+                        alert('No active scheduled test is available for the selected Class, Section, and Subject.\n\nOnly scheduled tests can be taken.');
+                    }
                     return false;
                 }
+                if (typeof usClearField === 'function' && testNoEl) usClearField(testNoEl);
             });
         }
 
@@ -1188,7 +1494,267 @@
                 console.error('Lang switch error:', e);
             }
         }
+
+        // ─── TERMS & CONDITIONS AND PRIVACY POP-UP MODAL LOGIC ──────────
+        function toggleLoginButtonVisibility(isChecked) {
+            const loginBtn = document.getElementById('loginSubmitBtn');
+            const box = document.getElementById('termsAgreementBox');
+            if (loginBtn) {
+                if (isChecked) {
+                    loginBtn.style.display = 'inline-flex';
+                    loginBtn.style.animation = 'btnRevealAnimation 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+                    if (box) box.classList.add('checked-glow');
+                } else {
+                    loginBtn.style.display = 'none';
+                    if (box) box.classList.remove('checked-glow');
+                }
+            }
+        }
+
+        function handleTermsAgreement(isChecked) {
+            toggleLoginButtonVisibility(isChecked);
+        }
+
+        function openLegalModal(initialTab) {
+            const modal = document.getElementById('legalModal');
+            if (!modal) return;
+            switchLegalTab(initialTab || 'terms');
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+        }
+
+        function closeLegalModal() {
+            const modal = document.getElementById('legalModal');
+            if (!modal) return;
+            modal.style.display = 'none';
+            document.body.style.overflow = '';
+        }
+
+        function switchLegalTab(tab) {
+            const paneTerms = document.getElementById('legalPaneTerms');
+            const panePrivacy = document.getElementById('legalPanePrivacy');
+            const btnTerms = document.getElementById('tabBtnTerms');
+            const btnPrivacy = document.getElementById('tabBtnPrivacy');
+            const heading = document.getElementById('legalModalHeading');
+            const icon = document.getElementById('legalModalIcon');
+            const body = document.getElementById('legalModalBody');
+
+            if (tab === 'privacy') {
+                if (paneTerms) paneTerms.style.display = 'none';
+                if (panePrivacy) panePrivacy.style.display = 'block';
+                if (btnTerms) btnTerms.classList.remove('active');
+                if (btnPrivacy) btnPrivacy.classList.add('active');
+                if (heading) heading.textContent = 'Privacy Policy';
+                if (icon) { icon.className = 'fas fa-user-shield'; icon.style.color = '#34d399'; }
+            } else {
+                if (paneTerms) paneTerms.style.display = 'block';
+                if (panePrivacy) panePrivacy.style.display = 'none';
+                if (btnTerms) btnTerms.classList.add('active');
+                if (btnPrivacy) btnPrivacy.classList.remove('active');
+                if (heading) heading.textContent = 'Terms & Conditions';
+                if (icon) { icon.className = 'fas fa-file-contract'; icon.style.color = '#818cf8'; }
+            }
+            if (body) body.scrollTop = 0;
+        }
+
+        function acceptAndAgreeLegal() {
+            const cb = document.getElementById('agreeTermsCheck');
+            if (cb) {
+                cb.checked = true;
+                handleTermsAgreement(true);
+            }
+            closeLegalModal();
+        }
+
+        function handleLegalBackdropClick(e) {
+            if (e.target.id === 'legalModal') {
+                closeLegalModal();
+            }
+        }
+
+        // Close on Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' || e.key === 'Esc') {
+                closeLegalModal();
+            }
+        });
+
+        // Form submission guard: ensure terms are agreed
+        const studentLoginFormEl = document.getElementById('studentLoginForm');
+        if (studentLoginFormEl) {
+            studentLoginFormEl.addEventListener('submit', function(e) {
+                const agreeCheck = document.getElementById('agreeTermsCheck');
+                if (!agreeCheck || !agreeCheck.checked) {
+                    e.preventDefault();
+                    if (typeof usToast === 'function') {
+                        usToast('warning', 'Agreement Required', 'Please read and agree to the Terms & Conditions and Privacy Policy before proceeding.', 4500);
+                    } else {
+                        alert('Please read and agree to the Terms & Conditions and Privacy Policy before proceeding.');
+                    }
+                    if (agreeCheck) agreeCheck.focus();
+                    return false;
+                }
+            });
+        }
+
     </script>
 
+
+    <!-- ── LEGAL POP-UP MODAL (Terms & Conditions and Privacy Policy) ── -->
+    <div id="legalModal" class="legal-modal-backdrop" style="display:none;" onclick="handleLegalBackdropClick(event)">
+        <div class="legal-modal-dialog">
+            <!-- Modal Header -->
+            <div class="legal-modal-header">
+                <div class="legal-modal-title">
+                    <i class="fas fa-shield-alt" id="legalModalIcon"></i>
+                    <span id="legalModalHeading">Terms &amp; Conditions</span>
+                </div>
+                <button type="button" class="legal-modal-close" onclick="closeLegalModal()" title="Close dialog">&times;</button>
+            </div>
+
+            <!-- Tab Switcher -->
+            <div class="legal-modal-tabs">
+                <button type="button" class="legal-tab-btn active" id="tabBtnTerms" onclick="switchLegalTab('terms')">
+                    <i class="fas fa-file-contract"></i> Terms &amp; Conditions
+                </button>
+                <button type="button" class="legal-tab-btn" id="tabBtnPrivacy" onclick="switchLegalTab('privacy')">
+                    <i class="fas fa-user-shield"></i> Privacy Policy
+                </button>
+            </div>
+
+            <!-- Modal Content Body -->
+            <div class="legal-modal-body" id="legalModalBody">
+                <!-- PANE 1: Terms & Conditions -->
+                <div id="legalPaneTerms" class="legal-pane">
+                    <div class="legal-summary-card">
+                        <div class="lsc-title"><i class="fas fa-bolt" style="color:#f59e0b;"></i> Key Examination Rules at a Glance:</div>
+                        <ul class="lsc-list">
+                            <li><strong>Academic Honesty:</strong> Tests must be taken independently. Any communication, unauthorized books, or external aids are strictly prohibited.</li>
+                            <li><strong>Integrity &amp; Cheating Prevention:</strong> Exiting fullscreen, switching tabs, or leaving the test window is automatically logged and reported to the proctor.</li>
+                            <li><strong>Continuous Exam Timer:</strong> The examination countdown continues without pause. When time expires, all saved answers are submitted automatically.</li>
+                            <li><strong>One Active Session:</strong> You can only be logged in on one computer or device at a time using your Admission Number.</li>
+                        </ul>
+                    </div>
+
+                    <div class="legal-section">
+                        <h4><i class="fas fa-check-circle" style="color:#4f46e5;"></i> 1. Acceptance of Terms</h4>
+                        <p>By logging into this Computer-Based Testing (CBT) portal, you agree to follow all school examination rules and education board guidelines (CBSE, ICSE/CISCE).</p>
+
+                        <h4><i class="fas fa-user-graduate" style="color:#4f46e5;"></i> 2. Candidate Conduct &amp; Fair Testing</h4>
+                        <p>You must not copy, open other browser tabs, inspect page code, or share your login details. Any cheating will result in immediate disqualification and test cancellation.</p>
+
+                        <h4><i class="fas fa-shield-alt" style="color:#4f46e5;"></i> 3. Session &amp; System Security</h4>
+                        <p>During exams, tests run in full-screen mode. Trying to bypass security, alter settings, or disconnect from the network is a serious disciplinary violation.</p>
+
+                        <h4><i class="fas fa-redo-alt" style="color:#4f46e5;"></i> 4. Technical Exceptions &amp; Reattempts</h4>
+                        <p>If a power cut, internet drop, or computer failure occurs, your class teacher or administrator can review and grant an authorized reattempt.</p>
+
+                        <h4><i class="fas fa-book" style="color:#4f46e5;"></i> 5. Intellectual Property</h4>
+                        <p>All test questions, curriculum content, and marking rubrics belong to the school. Copying, photographing, or sharing test questions without permission is strictly forbidden.</p>
+                    </div>
+                </div>
+
+                <!-- PANE 2: Privacy Policy -->
+                <div id="legalPanePrivacy" class="legal-pane" style="display:none;">
+                    <div class="legal-summary-card">
+                        <div class="lsc-title"><i class="fas fa-shield-alt" style="color:#10b981;"></i> Student Privacy Commitment:</div>
+                        <ul class="lsc-list">
+                            <li><strong>DPDP Act 2023 &amp; IT Act Compliant:</strong> All personal data is processed strictly in accordance with Indian data protection laws for legitimate educational purposes.</li>
+                            <li><strong>Limited Collection:</strong> Only basic identification details (Admission No, Name, Class, Section) and test answers are collected.</li>
+                            <li><strong>Zero Commercial Sharing:</strong> Student records are NEVER sold, rented, or shared with external third-party advertisers or commercial entities.</li>
+                            <li><strong>Encrypted &amp; Protected:</strong> Test answers, scores, and login tokens are encrypted and securely protected.</li>
+                        </ul>
+                    </div>
+
+                    <div class="legal-section">
+                        <h4><i class="fas fa-database" style="color:#10b981;"></i> 1. Information Collected &amp; Purpose</h4>
+                        <p>We collect your Admission Number, full name, class, section, test answers, and submission times only to verify your identity, calculate scores, and generate academic reports.</p>
+
+                        <h4><i class="fas fa-network-wired" style="color:#10b981;"></i> 2. Proctoring &amp; Audit Logs</h4>
+                        <p>To ensure fair testing, the system logs device IP addresses and records when you switch tabs or leave the exam window. Only authorized school staff can view these logs.</p>
+
+                        <h4><i class="fas fa-lock" style="color:#10b981;"></i> 3. Data Protection &amp; Confidentiality</h4>
+                        <p>Student evaluation records are stored on secure school servers. Access is strictly limited to authorized teachers and academic supervisors.</p>
+
+                        <h4><i class="fas fa-user-check" style="color:#10b981;"></i> 4. Student Rights &amp; Retention</h4>
+                        <p>Academic records are kept for the duration of the school academic year. Students and parents may review results or request corrections through the school examination office.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="legal-modal-footer">
+                <button type="button" class="legal-btn-secondary" onclick="closeLegalModal()">Close</button>
+                <button type="button" class="legal-btn-primary" onclick="acceptAndAgreeLegal()">
+                    <i class="fas fa-check-circle"></i> I Have Read &amp; Agree
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- UI States Library -->
+    <script src="{{ url_for('static', filename='js/ui_states.js') }}"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Check maintenance mode on load
+        if (typeof usCheckMaintenance === 'function') usCheckMaintenance();
+
+        {% if error %}
+        if (typeof usToast === 'function') {
+            usToast('error', 'Login Issue', {{ error|tojson }}, 5000);
+        }
+        {% endif %}
+
+        // Live validation feedback on Student Name & Scheduled Test
+        const nameEl = document.getElementById('studentNameInput');
+        if (nameEl && typeof usValidateField === 'function') {
+            nameEl.addEventListener('blur', function() {
+                const v = this.value.trim();
+                if (!v) return;
+                if (v.length < 2) {
+                    usValidateField(this, false, 'Please enter your full name.');
+                } else {
+                    usValidateField(this, true, 'Looks good');
+                }
+            });
+            nameEl.addEventListener('input', function() {
+                if (this.classList.contains('us-invalid') && this.value.trim().length >= 2) {
+                    usClearField(this);
+                }
+            });
+        }
+
+        const testEl = document.getElementById('testNoSelect');
+        if (testEl && typeof usClearField === 'function') {
+            testEl.addEventListener('change', function() {
+                if (this.value && this.value.trim()) usClearField(this);
+            });
+        }
+
+        // Form submission loading state (only when all guards pass)
+        const form = document.getElementById('studentLoginForm');
+        const submitBtn = document.getElementById('loginSubmitBtn');
+        if (form && submitBtn) {
+            form.addEventListener('submit', function(e) {
+                if (e.defaultPrevented) return;
+                const agreeCheck = document.getElementById('agreeTermsCheck');
+                if (agreeCheck && !agreeCheck.checked) return;
+                const testVal = (testEl ? testEl.value : '').trim();
+                if (!testVal) return;
+                // Activate loading state on submit button
+                if (typeof usBtnLoading === 'function') {
+                    usBtnLoading(submitBtn, true, '<i class="fas fa-circle-notch fa-spin"></i> Verifying...');
+                }
+            });
+
+            // Restore button if navigating back via browser bfcache
+            window.addEventListener('pageshow', function(ev) {
+                if (ev.persisted && typeof usBtnLoading === 'function') {
+                    usBtnLoading(submitBtn, false);
+                }
+            });
+        }
+    });
+    </script>
 </body>
 </html>

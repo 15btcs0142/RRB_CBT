@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Reset Wizard{% if is_admin %} — Admin{% else %} — Teacher{% endif %}</title>
+    {{ theme_style_tag|safe }}
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary: var(--theme-primary, #1a237e);
+            --primary-light: var(--theme-secondary, #3949ab);
+            --danger: #dc2626;
+            --success: #16a34a;
+            --warning: #f59e0b;
+            --slate-50: #f8fafc; --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0; --slate-500: #64748b;
+            --slate-700: #334155; --slate-800: #1e293b;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family:'Poppins',sans-serif;
+            background:#f1f5f9; color:var(--slate-800);
+            min-height:100vh; padding:20px;
+        }
+        /* ── Topbar ── */
+        .topbar {
+            background:linear-gradient(135deg,var(--theme-sidebar-bg,#1a237e) 0%,var(--primary,#3949ab) 100%);
+            color:#fff; padding:16px 28px; border-radius:16px;
+            box-shadow:0 10px 25px -5px rgba(0,0,0,0.25);
+            margin-bottom:24px; display:flex; justify-content:space-between;
+            align-items:center; flex-wrap:wrap; gap:12px;
+        }
+        .topbar-left { display:flex; align-items:center; gap:14px; }
+        .topbar-icon {
+            width:44px; height:44px; border-radius:12px;
+            background:rgba(255,255,255,0.15); display:flex;
+            align-items:center; justify-content:center;
+            font-size:1.25rem; color:#a5b4fc;
+        }
+        .topbar-title h1 { font-size:1.3rem; font-weight:700; }
+        .topbar-title p  { font-size:0.78rem; color:#c7d2fe; margin-top:2px; }
+        .btn-back {
+            background:rgba(255,255,255,0.15); color:#fff;
+            border:1px solid rgba(255,255,255,0.3);
+            padding:8px 16px; border-radius:8px; text-decoration:none;
+            font-size:0.82rem; font-weight:600; display:inline-flex;
+            align-items:center; gap:6px; transition:.2s;
+        }
+        .btn-back:hover { background:rgba(255,255,255,0.25); }
+        /* ── Stepper ── */
+        .stepper {
+            display:flex; gap:0; margin-bottom:24px;
+            background:#fff; border-radius:14px; overflow:hidden;
+            box-shadow:0 2px 8px rgba(0,0,0,0.08);
+        }
+        .step {
+            flex:1; padding:12px 8px; text-align:center;
+            font-size:0.72rem; font-weight:600; color:var(--slate-500);
+            border-right:1px solid var(--slate-200); cursor:pointer;
+            transition:.2s; position:relative;
+        }
+        .step:last-child { border-right:none; }
+        .step.active { background:var(--primary); color:#fff; }
+        .step.done   { background:#dcfce7; color:#15803d; }
+        .step .step-num {
+            display:block; font-size:1rem; font-weight:700; margin-bottom:2px;
+        }
+        /* ── Cards ── */
+        .card {
+            background:#fff; border-radius:14px; padding:24px;
+            box-shadow:0 2px 8px rgba(0,0,0,0.07); margin-bottom:20px;
+        }
+        .card-title {
+            font-size:1rem; font-weight:700; color:var(--primary);
+            margin-bottom:16px; display:flex; align-items:center; gap:8px;
+        }
+        /* ── Form controls ── */
+        label { font-size:0.82rem; font-weight:600; color:var(--slate-700); display:block; margin-bottom:4px; }
+        select, input[type="text"], input[type="datetime-local"], textarea {
+            width:100%; padding:9px 12px; border:1.5px solid var(--slate-200);
+            border-radius:8px; font-size:0.85rem; font-family:inherit;
+            outline:none; transition:.2s;
+        }
+        select:focus, input:focus, textarea:focus {
+            border-color:var(--primary); box-shadow:0 0 0 3px rgba(26,35,126,0.1);
+        }
+        .form-row { display:grid; gap:16px; }
+        .form-row.cols-2 { grid-template-columns:1fr 1fr; }
+        .form-row.cols-3 { grid-template-columns:1fr 1fr 1fr; }
+        .form-row.cols-4 { grid-template-columns:1fr 1fr 1fr 1fr; }
+        @media(max-width:640px) {
+            .form-row.cols-2,.form-row.cols-3,.form-row.cols-4 { grid-template-columns:1fr; }
+        }
+        /* ── Student list ── */
+        .student-table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+        .student-table th {
+            background:var(--slate-100); color:var(--slate-700);
+            padding:10px 12px; text-align:left; font-weight:600;
+        }
+        .student-table td { padding:9px 12px; border-bottom:1px solid var(--slate-100); }
+        .student-table tr:hover td { background:#f8faff; }
+        /* ── Chips ── */
+        .chip {
+            display:inline-flex; align-items:center; gap:5px;
+            padding:3px 10px; border-radius:20px; font-size:0.72rem; font-weight:600;
+        }
+        .chip.submitted    { background:#dcfce7; color:#15803d; }
+        .chip.in_progress  { background:#fef3c7; color:#d97706; }
+        .chip.not_started  { background:#f1f5f9; color:#64748b; }
+        .chip.submitted_no_result { background:#ede9fe; color:#6d28d9; }
+        /* ── Clash panel ── */
+        .clash-panel {
+            border-radius:10px; padding:14px 16px; font-size:0.82rem;
+            margin-top:12px;
+        }
+        .clash-panel.ok      { background:#dcfce7; border:1px solid #86efac; color:#15803d; }
+        .clash-panel.warning { background:#fef3c7; border:1px solid #fbbf24; color:#92400e; }
+        .clash-panel.error   { background:#fee2e2; border:1px solid #fca5a5; color:#991b1b; }
+        .clash-panel.loading { background:#f1f5f9; border:1px solid #e2e8f0; color:#64748b; }
+        /* ── Buttons ── */
+        .btn {
+            display:inline-flex; align-items:center; gap:7px;
+            padding:10px 20px; border-radius:9px; font-weight:600;
+            font-size:0.85rem; border:none; cursor:pointer; transition:.2s;
+            font-family:inherit;
+        }
+        .btn-primary { background:var(--primary); color:#fff; }
+        .btn-primary:hover { opacity:.9; }
+        .btn-primary:disabled { opacity:.5; cursor:not-allowed; }
+        .btn-danger { background:var(--danger); color:#fff; }
+        .btn-danger:hover { opacity:.9; }
+        .btn-danger:disabled { opacity:.5; cursor:not-allowed; }
+        .btn-secondary { background:var(--slate-100); color:var(--slate-700); border:1px solid var(--slate-200); }
+        .btn-secondary:hover { background:var(--slate-200); }
+        .btn-sm { padding:7px 14px; font-size:0.78rem; }
+        .btn-row { display:flex; gap:12px; justify-content:flex-end; margin-top:20px; flex-wrap:wrap; }
+        /* ── Sections ── */
+        .wizard-section { display:none; }
+        .wizard-section.active { display:block; }
+        /* ── Mode selector ── */
+        .mode-box {
+            border:2px solid var(--slate-200); border-radius:10px;
+            padding:14px 16px; cursor:pointer; transition:.2s;
+        }
+        .mode-box.selected { border-color:var(--primary); background:#f0f4ff; }
+        .mode-box.danger-box { border-color:#fca5a5; }
+        .mode-box.danger-box.selected { border-color:var(--danger); background:#fff1f2; }
+        .mode-box h4 { font-size:0.88rem; font-weight:700; margin-bottom:4px; }
+        .mode-box p  { font-size:0.78rem; color:var(--slate-500); }
+        /* ── Alert boxes ── */
+        .alert {
+            padding:12px 16px; border-radius:10px; font-size:0.82rem;
+            margin-bottom:16px; display:flex; gap:10px; align-items:flex-start;
+        }
+        .alert-warning { background:#fef3c7; border:1px solid #fbbf24; color:#92400e; }
+        .alert-danger  { background:#fee2e2; border:1px solid #fca5a5; color:#991b1b; }
+        .alert-info    { background:#eff6ff; border:1px solid #93c5fd; color:#1d4ed8; }
+        /* ── Summary box ── */
+        .summary-box {
+            background:linear-gradient(135deg,#f0f4ff,#eff6ff);
+            border:1.5px solid #c7d2fe; border-radius:12px;
+            padding:20px; font-size:0.85rem;
+        }
+        .summary-row { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid #e0e7ff; }
+        .summary-row:last-child { border-bottom:none; }
+        .summary-label { color:var(--slate-500); font-weight:600; }
+        .summary-value { font-weight:700; color:var(--slate-800); }
+        /* ── Success ── */
+        .success-card {
+            text-align:center; padding:40px 24px;
+        }
+        .success-icon {
+            width:72px; height:72px; background:#dcfce7;
+            border-radius:50%; display:flex; align-items:center; justify-content:center;
+            font-size:2rem; color:#15803d; margin:0 auto 16px;
+        }
+        /* ── Spinner ── */
+        .spinner {
+            display:inline-block; width:18px; height:18px;
+            border:3px solid rgba(255,255,255,0.3);
+            border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite;
+        }
+        @keyframes spin { to { transform:rotate(360deg); } }
+        .hidden { display:none !important; }
+    </style>
+</head>
+<body>
+
+<!-- ── Topbar ── -->
+<div class="topbar">
+    <div class="topbar-left">
+        <div class="topbar-icon"><i class="fas fa-redo-alt"></i></div>
+        <div class="topbar-title">
+            <h1>Test Reset Wizard</h1>
+            <p>Erase &amp; re-schedule a test for selected students</p>
+        </div>
+    </div>
+    <div>
+        {% if is_admin %}
+        <a href="/admin/dashboard" class="btn-back"><i class="fas fa-arrow-left"></i> Dashboard</a>
+        {% else %}
+        <a href="/teacher/dashboard" class="btn-back"><i class="fas fa-arrow-left"></i> Dashboard</a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- ── Stepper ── -->
+<div class="stepper" id="stepper">
+    <div class="step active" id="step-tab-1">
+        <span class="step-num">1</span>Choose Test
+    </div>
+    <div class="step" id="step-tab-2">
+        <span class="step-num">2</span>Students
+    </div>
+    <div class="step" id="step-tab-3">
+        <span class="step-num">3</span>Schedule
+    </div>
+    <div class="step" id="step-tab-4">
+        <span class="step-num">4</span>Mode
+    </div>
+    <div class="step" id="step-tab-5">
+        <span class="step-num">5</span>Confirm
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     STEP 1: Choose Test
+══════════════════════════════════════════════════════ -->
+<div class="wizard-section active" id="ws-1">
+<div class="card">
+    <div class="card-title"><i class="fas fa-search"></i> Select Test to Reset</div>
+    <div class="form-row cols-4">
+        <div>
+            <label>Class</label>
+            <select id="f-class" onchange="filterTests()">
+                <option value="">— All Classes —</option>
+                {% for st in scheduled_tests %}
+                <option value="{{ st.class }}">{{ st.class }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label>Section</label>
+            <select id="f-section" onchange="filterTests()">
+                <option value="">— All Sections —</option>
+            </select>
+        </div>
+        <div>
+            <label>Subject</label>
+            <select id="f-subject" onchange="filterTests()">
+                <option value="">— All Subjects —</option>
+            </select>
+        </div>
+        <div>
+            <label>Test No</label>
+            <select id="f-test-no">
+                <option value="">— Select —</option>
+            </select>
+        </div>
+    </div>
+    <div id="test-info-box" class="alert alert-info hidden" style="margin-top:14px;"></div>
+    <div class="btn-row">
+        <button class="btn btn-primary" onclick="goToStep2()">
+            <i class="fas fa-users"></i> Load Students
+        </button>
+    </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     STEP 2: Review Students
+══════════════════════════════════════════════════════ -->
+<div class="wizard-section" id="ws-2">
+<div class="card">
+    <div class="card-title"><i class="fas fa-users"></i> Review Students</div>
+    <div id="in-progress-warning" class="alert alert-warning hidden">
+        <i class="fas fa-exclamation-triangle"></i>
+        <div>
+            <strong>Warning: Students currently in progress</strong>
+            <div id="ip-names" style="margin-top:4px;font-size:0.8rem;"></div>
+            <div style="margin-top:10px; display:flex; align-items:center; gap:10px;">
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin:0;">
+                    <input type="checkbox" id="force-end-toggle" onchange="updateForceEnd()">
+                    <span style="font-size:0.82rem; font-weight:600;">Force-end these students and continue</span>
+                </label>
+            </div>
+            <div id="force-end-msg-row" class="hidden" style="margin-top:8px;">
+                <label style="margin-bottom:4px;">Message to show on student's screen</label>
+                <input type="text" id="force-end-message"
+                    value="Exam has been ended by your teacher. You will be allowed to retake it shortly."
+                    style="font-size:0.8rem;">
+            </div>
+        </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div id="student-count-label" style="font-size:0.82rem;color:var(--slate-500);font-weight:600;"></div>
+        <div style="display:flex;gap:8px;">
+            <button class="btn btn-secondary btn-sm" onclick="selectAll(true)">Select All</button>
+            <button class="btn btn-secondary btn-sm" onclick="selectAll(false)">Deselect All</button>
+        </div>
+    </div>
+    <div id="student-list-wrap" style="overflow-x:auto; max-height:420px; overflow-y:auto;">
+        <table class="student-table">
+            <thead>
+                <tr>
+                    <th style="width:40px;"><input type="checkbox" id="chk-all" onchange="selectAll(this.checked)"></th>
+                    <th>Admission No</th>
+                    <th>Name</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="student-tbody"></tbody>
+        </table>
+    </div>
+    <div class="btn-row">
+        <button class="btn btn-secondary" onclick="goStep(1)"><i class="fas fa-arrow-left"></i> Back</button>
+        <button class="btn btn-primary" id="btn-step3" onclick="goToStep3()">
+            <i class="fas fa-calendar-alt"></i> Set Schedule
+        </button>
+    </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     STEP 3: New Schedule Window
+══════════════════════════════════════════════════════ -->
+<div class="wizard-section" id="ws-3">
+<div class="card">
+    <div class="card-title"><i class="fas fa-calendar-alt"></i> New Test Window</div>
+    <div class="form-row cols-2">
+        <div>
+            <label>Window Start <span style="color:red;">*</span></label>
+            <input type="datetime-local" id="new-start" oninput="onWindowChange()">
+        </div>
+        <div>
+            <label>Window End <span style="color:red;">*</span></label>
+            <input type="datetime-local" id="new-end" oninput="onWindowChange()">
+        </div>
+    </div>
+    <div id="clash-panel" class="clash-panel loading" style="margin-top:14px;">
+        <i class="fas fa-info-circle"></i> Enter a window to check for schedule clashes.
+    </div>
+    {% if is_admin %}
+    <div id="override-row" class="hidden" style="margin-top:12px;padding:12px;background:#fef3c7;border-radius:8px;border:1px solid #fbbf24;">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;">
+            <input type="checkbox" id="override-clash">
+            <span style="font-size:0.82rem;font-weight:600;color:#92400e;">
+                <i class="fas fa-exclamation-triangle"></i> Admin Override — ignore clash and proceed
+            </span>
+        </label>
+    </div>
+    {% endif %}
+    <div class="btn-row">
+        <button class="btn btn-secondary" onclick="goStep(2)"><i class="fas fa-arrow-left"></i> Back</button>
+        <button class="btn btn-primary" id="btn-step4" onclick="goToStep4()">
+            <i class="fas fa-shield-alt"></i> Choose Mode
+        </button>
+    </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     STEP 4: Mode Selection
+══════════════════════════════════════════════════════ -->
+<div class="wizard-section" id="ws-4">
+<div class="card">
+    <div class="card-title"><i class="fas fa-shield-alt"></i> Reset Mode</div>
+    <div style="display:grid;gap:12px;">
+        <div class="mode-box selected" id="mode-archive" onclick="selectMode('archive')">
+            <h4><i class="fas fa-archive" style="color:#3b82f6;"></i> Archive (Recommended)</h4>
+            <p>Previous attempts are preserved in the archive. Never permanently deleted. The archived data can be viewed in Admin &gt; Reset Log.</p>
+        </div>
+        {% if is_admin %}
+        <div class="mode-box danger-box" id="mode-perm" onclick="selectMode('permanent_delete')">
+            <h4><i class="fas fa-trash-alt" style="color:var(--danger);"></i> Permanently Delete</h4>
+            <p>All previous attempt data is wiped. A timestamped database backup is created first. <strong>Cannot be undone.</strong> Admin-only.</p>
+        </div>
+        {% endif %}
+    </div>
+    <div id="perm-confirm-box" class="hidden" style="margin-top:16px;padding:16px;background:#fff1f2;border-radius:10px;border:1.5px solid var(--danger);">
+        <div class="alert alert-danger" style="margin-bottom:12px;">
+            <i class="fas fa-skull-crossbones"></i>
+            <strong>Irreversible action! A database backup will be created first.</strong>
+        </div>
+        <label>Type <code id="perm-hint" style="background:#fee2e2;padding:2px 6px;border-radius:4px;"></code> to confirm permanent delete</label>
+        <input type="text" id="perm-token" placeholder="e.g. Test05 DELETE" style="margin-top:8px;border-color:var(--danger);">
+    </div>
+    <div style="margin-top:16px;">
+        <label>Reason (optional)</label>
+        <input type="text" id="reset-reason" placeholder="e.g. Paper got leaked, students to retake">
+    </div>
+    <div class="btn-row">
+        <button class="btn btn-secondary" onclick="goStep(3)"><i class="fas fa-arrow-left"></i> Back</button>
+        <button class="btn btn-primary" onclick="goToStep5()">
+            <i class="fas fa-eye"></i> Review &amp; Confirm
+        </button>
+    </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     STEP 5: Final Confirmation
+══════════════════════════════════════════════════════ -->
+<div class="wizard-section" id="ws-5">
+<div class="card">
+    <div class="card-title"><i class="fas fa-check-double"></i> Review &amp; Confirm Reset</div>
+    <div class="summary-box" id="summary-box"></div>
+    <div style="margin-top:16px;">
+        <label>Type the Test Number <strong id="confirm-hint"></strong> to confirm</label>
+        <input type="text" id="confirm-token" placeholder="Type test number here…">
+    </div>
+    <div id="execute-error" class="alert alert-danger hidden" style="margin-top:12px;"></div>
+    <div class="btn-row">
+        <button class="btn btn-secondary" onclick="goStep(4)"><i class="fas fa-arrow-left"></i> Back</button>
+        <button class="btn btn-danger" id="btn-execute" onclick="executeReset()">
+            <i class="fas fa-redo-alt"></i> Execute Reset
+        </button>
+    </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     STEP 6: Success
+══════════════════════════════════════════════════════ -->
+<div class="wizard-section" id="ws-6">
+<div class="card success-card">
+    <div class="success-icon"><i class="fas fa-check"></i></div>
+    <h2 style="font-size:1.3rem;font-weight:700;margin-bottom:8px;color:#15803d;">Reset Completed</h2>
+    <div id="success-detail" style="font-size:0.85rem;color:var(--slate-500);margin-bottom:20px;"></div>
+    <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+        {% if is_admin %}
+        <a href="/admin/test_reset_log" class="btn btn-secondary"><i class="fas fa-history"></i> View Reset Log</a>
+        <a href="/admin/test_reset" class="btn btn-primary"><i class="fas fa-redo"></i> New Reset</a>
+        {% else %}
+        <a href="/teacher/test_reset" class="btn btn-primary"><i class="fas fa-redo"></i> New Reset</a>
+        {% endif %}
+    </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     EMBEDDED DATA + SCRIPTS
+══════════════════════════════════════════════════════ -->
+<script>
+// ── Data from server ──────────────────────────────────
+const IS_ADMIN  = {{ 'true' if is_admin else 'false' }};
+const SCHEDULED = {{ scheduled_tests | tojson }};
+
+// ── State ─────────────────────────────────────────────
+let selectedClass='', selectedSection='', selectedSubject='', selectedTestNo='', selectedBoard='';
+let studentList = [];
+let expectedStates = {};
+let testDurationMinutes = 0;
+let idempotencyToken = '';
+let clashCount  = 0;
+let chosenMode  = 'archive';
+let clashDebounce = null;
+
+function genToken() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'rst_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+}
+
+// ─────────────────────────────────────────────────────
+// Step navigation
+// ─────────────────────────────────────────────────────
+function goStep(n) {
+    document.querySelectorAll('.wizard-section').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.step').forEach((el,i) => {
+        el.classList.toggle('active', i+1 === n);
+        el.classList.toggle('done',   i+1 < n);
+    });
+    document.getElementById('ws-' + n).classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ─────────────────────────────────────────────────────
+// Step 1: filter dropdowns
+// ─────────────────────────────────────────────────────
+function unique(arr) { return [...new Set(arr)].filter(Boolean).sort(); }
+
+function filterTests() {
+    const cls = document.getElementById('f-class').value;
+    const sec = document.getElementById('f-section').value;
+    const sub = document.getElementById('f-subject').value;
+
+    // Sections for selected class
+    const secs = unique(SCHEDULED.filter(s => !cls || s.class === cls).map(s => s.section || ''));
+    const secSel = document.getElementById('f-section');
+    const curSec = secSel.value;
+    secSel.innerHTML = '<option value="">— All Sections —</option>' +
+        secs.map(s => `<option value="${s}"${s===curSec?' selected':''}>${s || '(no section)'}</option>`).join('');
+
+    // Subjects
+    const subs = unique(SCHEDULED.filter(s => (!cls || s.class===cls) && (!sec || (s.section||'')=== sec)).map(s => s.subject));
+    const subSel = document.getElementById('f-subject');
+    const curSub = subSel.value;
+    subSel.innerHTML = '<option value="">— All Subjects —</option>' +
+        subs.map(s => `<option value="${s}"${s===curSub?' selected':''}>${s}</option>`).join('');
+
+    // Test numbers — display Test No + Board + Class-Section + Subject (never bare test number)
+    const curSub2 = document.getElementById('f-subject').value;
+    const matching = SCHEDULED.filter(s =>
+        (!cls || s.class===cls) &&
+        (!sec || (s.section||'')=== sec) &&
+        (!curSub2 || s.subject===curSub2)
+    );
+    const tnoMap = new Map();
+    matching.forEach(s => {
+        if (!s.test_no) return;
+        const label = `${s.test_no} · ${s.board || 'CBSE'} · Class ${s.class}${s.section ? '-' + s.section : ''} · ${s.subject}`;
+        if (!tnoMap.has(s.test_no)) tnoMap.set(s.test_no, label);
+    });
+    const tnoSel = document.getElementById('f-test-no');
+    const curTno = tnoSel.value;
+    tnoSel.innerHTML = '<option value="">— Select —</option>' +
+        [...tnoMap.entries()].sort((a,b)=>a[0].localeCompare(b[0]))
+            .map(([t, lbl]) => `<option value="${t}"${t===curTno?' selected':''}>${lbl}</option>`).join('');
+}
+
+// Init dropdowns
+(function(){
+    const classes = unique(SCHEDULED.map(s => s.class));
+    const sel = document.getElementById('f-class');
+    sel.innerHTML = '<option value="">— All Classes —</option>' +
+        classes.map(c => `<option value="${c}">${c}</option>`).join('');
+    filterTests();
+})();
+
+// ─────────────────────────────────────────────────────
+// Step 1 → 2: load students
+// ─────────────────────────────────────────────────────
+async function goToStep2() {
+    selectedClass   = document.getElementById('f-class').value;
+    selectedSection = document.getElementById('f-section').value;
+    selectedSubject = document.getElementById('f-subject').value;
+    selectedTestNo  = document.getElementById('f-test-no').value;
+
+    if (!selectedClass || !selectedSection || !selectedSubject || !selectedTestNo) {
+        alert('Please select Class, Section, Subject and Test No.');
+        return;
+    }
+
+    // Find board
+    const match = SCHEDULED.find(s => s.class===selectedClass && (s.section||'')=== selectedSection && s.subject===selectedSubject && s.test_no===selectedTestNo);
+    selectedBoard = match ? (match.board || '') : '';
+
+    const infoBox = document.getElementById('test-info-box');
+    infoBox.className = 'alert alert-info';
+    infoBox.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Loading students for <strong>${selectedClass}${selectedSection} — ${selectedSubject} — Test ${selectedTestNo}</strong>…`;
+    infoBox.classList.remove('hidden');
+
+    try {
+        const resp = await fetch('/api/test_reset/students', {
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({
+                class_: selectedClass,
+                section: selectedSection,
+                subject: selectedSubject,
+                test_no: selectedTestNo
+            })
+        });
+        const data = await resp.json();
+        if (data.status !== 'success') {
+            infoBox.className = 'alert alert-danger';
+            infoBox.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${data.message}`;
+            return;
+        }
+        studentList = data.students;
+        testDurationMinutes = data.duration_minutes || 0;
+        expectedStates = {};
+        studentList.forEach(s => { expectedStates[s.student_id] = s.status; });
+        idempotencyToken = genToken();
+        renderStudentTable();
+        goStep(2);
+    } catch(e) {
+        infoBox.className = 'alert alert-danger';
+        infoBox.innerHTML = `<i class="fas fa-exclamation-circle"></i> Network error: ${e.message}`;
+    }
+}
+
+function renderStudentTable() {
+    const tbody = document.getElementById('student-tbody');
+    const ipWarn = document.getElementById('in-progress-warning');
+    const ipNames = document.getElementById('ip-names');
+
+    const ipStudents = studentList.filter(s => s.chip === 'in_progress');
+    if (ipStudents.length > 0) {
+        ipWarn.classList.remove('hidden');
+        ipNames.innerHTML = ipStudents.map(s => `<strong>${s.name}</strong>`).join(', ');
+    } else {
+        ipWarn.classList.add('hidden');
+    }
+
+    tbody.innerHTML = studentList.map(s => `
+        <tr>
+            <td><input type="checkbox" class="student-chk" value="${s.student_id}" checked></td>
+            <td style="font-size:0.78rem;color:var(--slate-500);">${s.admission_no}</td>
+            <td><strong>${s.name}</strong></td>
+            <td><span class="chip ${s.chip}">${chipLabel(s.chip)}</span></td>
+        </tr>
+    `).join('');
+    document.getElementById('chk-all').checked = studentList.length > 0;
+
+    updateStudentCount();
+}
+
+function chipLabel(chip) {
+    return {submitted:'Submitted', in_progress:'In Progress',
+            not_started:'Not Started', submitted_no_result:'Submitted (no score)'}[chip] || chip;
+}
+
+function selectAll(val) {
+    document.querySelectorAll('.student-chk').forEach(c => c.checked = val);
+    document.getElementById('chk-all').checked = val;
+    updateStudentCount();
+}
+
+function updateStudentCount() {
+    const sel = document.querySelectorAll('.student-chk:checked').length;
+    document.getElementById('student-count-label').textContent = `${sel} of ${studentList.length} selected`;
+}
+document.addEventListener('change', e => { if (e.target.classList.contains('student-chk')) updateStudentCount(); });
+
+function updateForceEnd() {
+    const on = document.getElementById('force-end-toggle').checked;
+    document.getElementById('force-end-msg-row').classList.toggle('hidden', !on);
+    document.getElementById('btn-step3').disabled = false;
+}
+
+// ─────────────────────────────────────────────────────
+// Step 2 → 3
+// ─────────────────────────────────────────────────────
+function goToStep3() {
+    const sel = getSelectedStudentIds();
+    if (sel.length === 0) { alert('Select at least one student.'); return; }
+
+    // Check in-progress students are handled
+    const ipSel = studentList.filter(s => sel.includes(s.student_id) && s.chip === 'in_progress');
+    if (ipSel.length > 0 && !document.getElementById('force-end-toggle').checked) {
+        alert('Some selected students are in progress. Please tick "Force-end and continue" to proceed.');
+        return;
+    }
+    goStep(3);
+}
+
+function getSelectedStudentIds() {
+    return [...document.querySelectorAll('.student-chk:checked')].map(c => c.value);
+}
+
+// ─────────────────────────────────────────────────────
+// Step 3: clash check
+// ─────────────────────────────────────────────────────
+function onWindowChange() {
+    clearTimeout(clashDebounce);
+    clashDebounce = setTimeout(runClashCheck, 600);
+}
+
+async function runClashCheck() {
+    const start = document.getElementById('new-start').value;
+    const end   = document.getElementById('new-end').value;
+    const panel = document.getElementById('clash-panel');
+    if (!start || !end) {
+        panel.className = 'clash-panel loading';
+        panel.innerHTML = '<i class="fas fa-info-circle"></i> Enter start and end times to check clashes.';
+        return;
+    }
+    const startDt = new Date(start), endDt = new Date(end);
+    if (startDt <= new Date()) {
+        panel.className = 'clash-panel error';
+        panel.innerHTML = '<i class="fas fa-times-circle"></i> Start time must be in the future.';
+        return;
+    }
+    if (endDt <= startDt) {
+        panel.className = 'clash-panel error';
+        panel.innerHTML = '<i class="fas fa-times-circle"></i> End time must be after start time.';
+        return;
+    }
+    const winMins = Math.floor((endDt - startDt) / 60000);
+    if (testDurationMinutes > 0 && winMins < testDurationMinutes) {
+        panel.className = 'clash-panel error';
+        panel.innerHTML = `<i class="fas fa-times-circle"></i> Window (${winMins} min) must be at least as long as test duration (${testDurationMinutes} min).`;
+        return;
+    }
+    panel.className = 'clash-panel loading';
+    panel.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking clashes…';
+    const params = new URLSearchParams({
+        start: start.replace('T',' ') + ':00',
+        end:   end.replace('T',' ') + ':00',
+        ignore_test_no: selectedTestNo,
+        ignore_class:   selectedClass,
+        ignore_section: selectedSection
+    });
+    try {
+        const r = await fetch(`/api/schedule_clash_check?${params}`);
+        const d = await r.json();
+        clashCount = d.count || 0;
+        const overrideRow = document.getElementById('override-row');
+        if (clashCount === 0) {
+            panel.className = 'clash-panel ok';
+            panel.innerHTML = '<i class="fas fa-check-circle"></i> <strong>No clashes</strong> — this window is clear.';
+            if (overrideRow) overrideRow.classList.add('hidden');
+        } else {
+            const list = d.clashes.map(c =>
+                `<li><strong>${c.test_no}</strong> — ${c.class}${c.section} ${c.subject} [${c.teacher}] ${c.window_start} → ${c.window_end}</li>`
+            ).join('');
+            panel.className = 'clash-panel warning';
+            panel.innerHTML = `<i class="fas fa-exclamation-triangle"></i>
+                <strong>${clashCount} clash(es) found:</strong><ul style="margin-top:6px;padding-left:18px;">${list}</ul>`;
+            if (IS_ADMIN) {
+                if (overrideRow) overrideRow.classList.remove('hidden');
+            } else {
+                panel.className = 'clash-panel error';
+                panel.innerHTML += '<br><strong>Teachers cannot override clashes. Choose a different window.</strong>';
+            }
+        }
+    } catch(e) {
+        panel.className = 'clash-panel error';
+        panel.innerHTML = `<i class="fas fa-times-circle"></i> Could not check clashes: ${e.message}`;
+    }
+}
+
+// ─────────────────────────────────────────────────────
+// Step 3 → 4
+// ─────────────────────────────────────────────────────
+function goToStep4() {
+    const start = document.getElementById('new-start').value;
+    const end   = document.getElementById('new-end').value;
+    if (!start || !end) { alert('Please set the new window start and end times.'); return; }
+    const startDt = new Date(start), endDt = new Date(end);
+    if (startDt <= new Date()) { alert('Window start time must be in the future.'); return; }
+    if (endDt <= startDt) { alert('End must be after start.'); return; }
+    const winMins = Math.floor((endDt - startDt) / 60000);
+    if (testDurationMinutes > 0 && winMins < testDurationMinutes) {
+        alert(`Window (${winMins} min) must be at least as long as the test duration (${testDurationMinutes} min).`);
+        return;
+    }
+    if (clashCount > 0 && IS_ADMIN && !document.getElementById('override-clash')?.checked) {
+        alert('There are schedule clashes. Tick "Admin Override" to continue, or choose a different window.');
+        return;
+    }
+    if (clashCount > 0 && !IS_ADMIN) {
+        alert('There are schedule clashes. Teachers cannot override. Choose a different window.');
+        return;
+    }
+    goStep(4);
+}
+
+// ─────────────────────────────────────────────────────
+// Step 4: Mode selection
+// ─────────────────────────────────────────────────────
+function selectMode(mode) {
+    chosenMode = mode;
+    document.getElementById('mode-archive').classList.toggle('selected', mode==='archive');
+    const permBox = document.getElementById('mode-perm');
+    if (permBox) permBox.classList.toggle('selected', mode==='permanent_delete');
+    const permConfirm = document.getElementById('perm-confirm-box');
+    if (permConfirm) {
+        permConfirm.classList.toggle('hidden', mode !== 'permanent_delete');
+        document.getElementById('perm-hint').textContent = `${selectedTestNo} DELETE`;
+    }
+}
+
+// ─────────────────────────────────────────────────────
+// Step 4 → 5
+// ─────────────────────────────────────────────────────
+function goToStep5() {
+    if (chosenMode === 'permanent_delete') {
+        const token = (document.getElementById('perm-token')?.value || '').trim().toUpperCase();
+        if (token !== `${selectedTestNo.toUpperCase()} DELETE`) {
+            alert(`Please type "${selectedTestNo} DELETE" exactly to unlock permanent delete.`);
+            return;
+        }
+    }
+    // Build summary
+    const selIds   = getSelectedStudentIds();
+    const ipSel    = studentList.filter(s => selIds.includes(s.student_id) && s.chip==='in_progress');
+    const start    = document.getElementById('new-start').value;
+    const end      = document.getElementById('new-end').value;
+    const override = document.getElementById('override-clash')?.checked || false;
+
+    const fmtDt = v => v ? new Date(v).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}) : '—';
+    document.getElementById('summary-box').innerHTML = `
+        <div class="summary-row"><span class="summary-label">Test</span><span class="summary-value">${selectedTestNo} — ${selectedSubject}</span></div>
+        <div class="summary-row"><span class="summary-label">Class / Section</span><span class="summary-value">${selectedClass} / ${selectedSection}</span></div>
+        <div class="summary-row"><span class="summary-label">Students to Reset</span><span class="summary-value">${selIds.length}</span></div>
+        ${ipSel.length>0 ? `<div class="summary-row"><span class="summary-label">Force-end (in progress)</span><span class="summary-value" style="color:var(--warning);">${ipSel.length} student(s)</span></div>` : ''}
+        <div class="summary-row"><span class="summary-label">New Window Start</span><span class="summary-value">${fmtDt(start)}</span></div>
+        <div class="summary-row"><span class="summary-label">New Window End</span><span class="summary-value">${fmtDt(end)}</span></div>
+        <div class="summary-row"><span class="summary-label">Mode</span><span class="summary-value" style="color:${chosenMode==='permanent_delete'?'var(--danger)':'#2563eb'};">${chosenMode==='permanent_delete'?'⚠ Permanently Delete':'Archive'}</span></div>
+        ${override ? `<div class="summary-row"><span class="summary-label">Clash Override</span><span class="summary-value" style="color:var(--danger);">Yes (Admin)</span></div>` : ''}
+    `;
+    document.getElementById('confirm-hint').textContent = `"${selectedTestNo}"`;
+    document.getElementById('confirm-token').value = '';
+    document.getElementById('execute-error').classList.add('hidden');
+    goStep(5);
+}
+
+// ─────────────────────────────────────────────────────
+// Execute
+// ─────────────────────────────────────────────────────
+async function executeReset() {
+    const confirmToken = document.getElementById('confirm-token').value.trim();
+    if (confirmToken.toUpperCase() !== selectedTestNo.toUpperCase()) {
+        showExecError(`Please type "${selectedTestNo}" to confirm.`);
+        return;
+    }
+    const btn = document.getElementById('btn-execute');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Executing…';
+
+    const selIds   = getSelectedStudentIds();
+    const start    = document.getElementById('new-start').value.replace('T',' ') + ':00';
+    const end      = document.getElementById('new-end').value.replace('T',' ') + ':00';
+    const forceEnd = document.getElementById('force-end-toggle')?.checked || false;
+    const forceMsg = document.getElementById('force-end-message')?.value || '';
+    const override = document.getElementById('override-clash')?.checked || false;
+    const reason   = document.getElementById('reset-reason')?.value || '';
+    const permToken = document.getElementById('perm-token')?.value || '';
+
+    const payload = {
+        class_:            selectedClass,
+        section:           selectedSection,
+        subject:           selectedSubject,
+        test_no:           selectedTestNo,
+        board:             selectedBoard,
+        student_ids:       selIds,
+        force_end:         forceEnd,
+        force_end_message: forceMsg,
+        new_window_start:  start,
+        new_window_end:    end,
+        mode:              chosenMode,
+        override_clash:    override,
+        reason:            reason,
+        confirm_token:     confirmToken,
+        perm_confirm_token: permToken,
+        idempotency_token: idempotencyToken,
+        expected_states:   expectedStates,
+    };
+
+    const url = IS_ADMIN ? '/admin/test_reset/execute' : '/teacher/test_reset/execute';
+
+    try {
+        const resp = await fetch(url, {
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+        if (data.status === 'success') {
+            const s = data.summary || {};
+            document.getElementById('success-detail').innerHTML = `
+                <strong>${s.selected_count || selIds.length}</strong> student(s) reset
+                (${s.archived_count || 0} archived).
+                ${s.force_ended ? `<strong>${s.force_ended}</strong> force-ended.` : ''}
+                ${s.closed_requests ? `<strong>${s.closed_requests}</strong> pending reattempt request(s) closed.` : ''}
+                New window: <strong>${start} → ${end}</strong>.
+                ${s.db_backup_path ? `<br><small>DB backup saved to: ${s.db_backup_path}</small>` : ''}
+            `;
+            goStep(6);
+        } else {
+            showExecError(data.message || 'Unknown error.');
+        }
+    } catch(e) {
+        showExecError(`Network error: ${e.message}`);
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-redo-alt"></i> Execute Reset';
+    }
+}
+
+function showExecError(msg) {
+    const el = document.getElementById('execute-error');
+    el.classList.remove('hidden');
+    el.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${msg}`;
+}
+
+// Pre-fill from URL params (for Test Register row-action deep link)
+(function(){
+    const p = new URLSearchParams(window.location.search);
+    if (p.get('class'))   { document.getElementById('f-class').value   = p.get('class');   filterTests(); }
+    if (p.get('section')) { document.getElementById('f-section').value = p.get('section'); filterTests(); }
+    if (p.get('subject')) { document.getElementById('f-subject').value = p.get('subject'); filterTests(); }
+    if (p.get('test_no')) { document.getElementById('f-test-no').value = p.get('test_no'); }
+})();
+</script>
+</body>
+</html>

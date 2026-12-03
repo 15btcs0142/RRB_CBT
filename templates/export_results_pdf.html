@@ -1,94 +1,88 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html>
 <head>
     <meta charset="UTF-8">
     <title>{{ school_name }} - Results Export</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
+        @page{size:A4 portrait;margin:10mm 11mm 12mm 11mm;}
         *{margin:0;padding:0;box-sizing:border-box;}
-        body{font-family:Arial,sans-serif;margin:20mm;font-size:10pt;line-height:1.4;color:#000;background:#fff;}
+        body{font-family:'Plus Jakarta Sans','Segoe UI',Arial,sans-serif;font-size:9pt;line-height:1.4;color:#1e293b;background:#f1f5f9;padding-bottom:40px;}
 
-        /* ─── STICKY PRINT TOOLBAR ───────────────────────────────────── */
+        /* ─── STICKY PRINT TOOLBAR (IMAGE 2 FORMAT) ───────────────────── */
         .print-toolbar {
             position: sticky;
             top: 0;
-            left: 0;
-            right: 0;
-            background: #1b5e20;
+            background: rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(12px);
             color: #ffffff;
-            padding: 12px 24px;
+            padding: 10px 24px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
+            border-bottom: 1px solid rgba(255,255,255,0.12);
             z-index: 9999;
-            margin: -20mm -20mm 20px -20mm;
+            flex-wrap: wrap;
+            gap: 10px;
         }
         .print-toolbar .tb-title {
-            font-size: 1rem;
-            font-weight: bold;
+            font-size: 0.95rem;
+            font-weight: 800;
             display: flex;
             align-items: center;
             gap: 10px;
         }
-        .print-toolbar .tb-actions {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
+        .pill-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); padding: 3px 10px; border-radius: 20px; font-size: 0.74rem; color: #a5b4fc; font-weight: 600; }
+        .print-toolbar .tb-actions { display: flex; align-items: center; gap: 8px; }
         .btn-print {
-            background: #4caf50;
-            color: #ffffff;
+            background: #ffffff;
+            color: #0f172a;
             border: none;
-            padding: 8px 18px;
+            padding: 6px 15px;
             border-radius: 20px;
-            font-size: 0.88rem;
-            font-weight: bold;
+            font-size: 0.8rem;
+            font-weight: 700;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            transition: background 0.2s ease, transform 0.2s ease;
-        }
-        .btn-print:hover {
-            background: #43a047;
-            transform: translateY(-1px);
+            gap: 6px;
         }
         .btn-download {
-            background: rgba(255, 255, 255, 0.2);
+            background: #0d9488;
             color: #ffffff;
             text-decoration: none;
-            padding: 8px 18px;
+            padding: 6px 15px;
             border-radius: 20px;
-            font-size: 0.88rem;
-            font-weight: bold;
+            font-size: 0.8rem;
+            font-weight: 700;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.4);
-            transition: background 0.2s ease;
+            gap: 6px;
         }
-        .btn-download:hover {
-            background: rgba(255, 255, 255, 0.35);
-        }
-
-        .header{text-align:center;margin-bottom:15px;border-bottom:2px solid #1b5e20;padding-bottom:10px;}
-        .logo{max-height:60px;margin-bottom:5px;}
-        .school{font-size:20pt;font-weight:bold;color:#1b5e20;}
-        .sub{font-size:11pt;color:#333;margin-top:3px;}
-        .meta{background:#f0faf0;padding:8px 12px;border-radius:6px;margin:10px 0;font-size:9pt;}
-        .meta span{margin-right:20px;}
-        table{width:100%;border-collapse:collapse;margin-top:12px;font-size:8.5pt;}
-        th{background:#2e7d32;color:#fff;padding:6px 8px;text-align:left;}
-        td{padding:5px 8px;border-bottom:1px solid #e0e0e0;}
-        tr:nth-child(even){background:#f9f9f9;}
-        .footer{margin-top:20px;border-top:1px solid #ddd;padding-top:12px;text-align:center;font-size:8pt;color:#777;}
-        .signature{margin-top:25px;display:flex;justify-content:space-between;}
-        .sig-line{width:200px;border-bottom:1.5px solid #000;margin-top:30px;text-align:center;font-size:9pt;padding-bottom:3px;}
+        .paper-wrapper { max-width: 900px; margin: 20px auto 0; padding: 0 14px; }
+        .paper-sheet { background: #ffffff; border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; padding: 28px 34px; }
+        .header{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:12px;border-bottom:2px solid #1e293b;padding-bottom:10px;text-align:center;}
+        .logo{max-height:52px;max-width:130px;object-fit:contain;}
+        .school{font-size:1.4rem;font-weight:800;color:#0f172a;}
+        .sub{font-size:0.86rem;font-weight:700;color:#334155;margin-top:2px;text-transform:uppercase;letter-spacing:0.04em;}
+        .meta{width:100%;border-collapse:collapse;background:#f8fafc;border:1.5px solid #cbd5e1;margin:0 0 12px 0;font-size:0.82rem;}
+        .meta td{padding:5px 10px;border:1px solid #cbd5e1;}
+        .section-header{background:#1e293b;color:#ffffff;padding:5px 12px;border-radius:5px;font-weight:800;font-size:0.86rem;display:flex;justify-content:space-between;margin:12px 0 8px 0;}
+        table.data-tbl{width:100%;border-collapse:collapse;font-size:8.4pt;}
+        table.data-tbl th{background:#1e293b;color:#fff;padding:6px 8px;text-align:left;border:0.6pt solid #1e293b;font-weight:700;}
+        table.data-tbl td{padding:5.5px 8px;border:0.6pt solid #cbd5e1;}
+        table.data-tbl tr:nth-child(even) td{background:#f8fafc;}
+        .footer{margin-top:18px;border-top:1px solid #cbd5e1;padding-top:10px;text-align:center;font-size:8pt;color:#64748b;}
+        .signature{margin-top:22px;display:flex;justify-content:space-between;align-items:flex-end;}
+        .sig-line{width:200px;border-bottom:1.5px solid #1e293b;margin-top:28px;text-align:center;font-size:8.5pt;padding-bottom:3px;}
 
         @media print{
             .print-toolbar { display: none !important; }
-            body{margin:10mm; background:#fff !important;}
+            body{margin:0;padding:0;background:#fff !important;}
+            .paper-wrapper{max-width:100% !important;margin:0 !important;padding:0 !important;}
+            .paper-sheet{box-shadow:none !important;border:none !important;padding:0 !important;}
+            table.data-tbl th, .section-header, .meta { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         }
     </style>
     {{ theme_style_tag|safe }}
@@ -97,28 +91,39 @@
 
 <div class="print-toolbar">
     <div class="tb-title">
-        <i class="fas fa-print"></i> Printable Report Preview
+        <i class="fas fa-print"></i> Printable Results Report
+        <span class="pill-badge">{{ class_display }}</span>
+        <span class="pill-badge">{{ subject_display }}</span>
+        <span class="pill-badge">{{ total_students }} Students</span>
     </div>
     <div class="tb-actions">
         <button onclick="window.print()" class="btn-print"><i class="fas fa-print"></i> Print / Save as PDF</button>
-        <a href="{{ request.full_path }}&download=pdf" class="btn-download"><i class="fas fa-file-pdf"></i> Direct PDF Download</a>
+        <a href="{{ request.full_path }}&download=pdf" class="btn-download"><i class="fas fa-file-pdf"></i> PDF Download</a>
     </div>
 </div>
 
+<div class="paper-wrapper"><div class="paper-sheet">
 <div class="header">
-    {% if logo_base64 %}<img src="{{ logo_base64 }}" class="logo">{% endif %}
-    <div class="school">{{ school_name }}</div>
-    <div class="sub">Results Export Report</div>
+    {% if logo_base64 %}<img src="{{ logo_base64 }}" class="logo" alt="Logo">{% endif %}
+    <div>
+        <div class="school">{{ school_name }}</div>
+        <div class="sub">Results Export Report</div>
+    </div>
 </div>
-<div class="meta">
-    <span><strong>Class:</strong> {{ class_display }}</span>
-    <span><strong>Section:</strong> {{ section_display }}</span>
-    <span><strong>Subject:</strong> {{ subject_display }}</span>
-    <span><strong>Test:</strong> {{ test_display }}</span>
-    <span><strong>Date:</strong> {{ date_display }}</span>
-    <span><strong>Total Students:</strong> {{ total_students }}</span>
-</div>
-<table>
+<table class="meta">
+    <tr>
+        <td><strong>Class &amp; Section:</strong> {{ class_display }} ({{ section_display }})</td>
+        <td><strong>Subject:</strong> {{ subject_display }}</td>
+        <td><strong>Test No:</strong> {{ test_display }}</td>
+    </tr>
+    <tr>
+        <td><strong>Date:</strong> {{ date_display }}</td>
+        <td><strong>Total Students:</strong> {{ total_students }}</td>
+        <td><strong>Exported:</strong> {{ export_time }}</td>
+    </tr>
+</table>
+<div class="section-header"><span>RESULTS SUMMARY</span><span>{{ total_students }} Records</span></div>
+<table class="data-tbl">
     <thead>
         <tr>
             <th>#</th>
@@ -157,9 +162,10 @@
     <div class="sig-line">Signature of Subject Teacher</div>
     <div style="font-size:9pt;color:#888;">RRB CBT System</div>
 </div>
-<div class="footer" style="margin-top:30px; text-align:center; font-size:9pt; color:#666; border-top:1px solid #ccc; padding-top:10px; page-break-inside:avoid;">
+<div class="footer" style="margin-top:20px; text-align:center; font-size:8pt; color:#64748b; border-top:1px solid #cbd5e1; padding-top:10px; page-break-inside:avoid;">
     Generated by RRB CBT | {{ developer_credit }}
 </div>
+</div></div>
 
 <script>
     window.addEventListener('load', function() {

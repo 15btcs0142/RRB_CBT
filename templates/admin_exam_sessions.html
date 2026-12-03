@@ -1,3 +1,4 @@
+{% from "_datatable.html" import datatable_assets, page_header %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,11 +7,13 @@
     <title>Exam Control & Lab Sessions - Admin Console</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    {{ datatable_assets() }}
+    {{ theme_vars_tag|safe }}
     <style>
         :root {
-            --primary: #4338ca;
-            --primary-light: #6366f1;
-            --primary-dark: #312e81;
+            --primary: var(--theme-primary, #000000);
+            --primary-light: var(--theme-secondary, #1f2937);
+            --primary-dark: var(--theme-sidebar-bg, #000000);
             --success: #10b981;
             --warning: #f59e0b;
             --danger: #ef4444;
@@ -33,14 +36,14 @@
 
         /* ── Top Bar ── */
         .topbar {
-            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
+            background: linear-gradient(135deg, var(--theme-sidebar-bg, #000000) 0%, var(--primary, #111827) 50%, var(--primary-dark, #000000) 100%);
             color: #fff;
             padding: 16px 28px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             border-radius: 16px;
-            box-shadow: 0 10px 25px -5px rgba(49, 46, 129, 0.3);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.25);
             margin-bottom: 24px;
             flex-wrap: wrap;
             gap: 16px;
@@ -155,7 +158,7 @@
             font-size: 1.3rem;
         }
         .kpi-icon.running { background: #dcfce7; color: #15803d; }
-        .kpi-icon.labs { background: #e0e7ff; color: #4338ca; }
+        .kpi-icon.labs { background: #f1f5f9; color: var(--primary, #000000); }
         .kpi-icon.students { background: #fef3c7; color: #b45309; }
         .kpi-icon.paused { background: #ffedd5; color: #c2410c; }
         .kpi-content h3 {
@@ -595,10 +598,11 @@
         .btn-modal-cancel { background: var(--slate-100); color: var(--slate-700); }
         .btn-modal-confirm { background: var(--danger); color: #fff; }
     </style>
+    {{ theme_style_tag|safe }}
 </head>
-<body>
+<body class="shine-unified">
 
-    <!-- Top Bar -->
+    <!-- Top Bar (standalone only) -->
     <div class="topbar">
         <div class="topbar-left">
             <div class="topbar-icon">
@@ -618,6 +622,17 @@
                 <i class="fas fa-power-off"></i> Emergency Global Stop
             </a>
         </div>
+    </div>
+
+    <div style="max-width:1380px;margin:0 auto;padding:12px 18px 0;">
+        {% call page_header(
+            title='Live Lab Sessions & Exam Control',
+            subtitle='Per-teacher isolated lab control center with real-time monitoring',
+            refresh_id='esRefreshBtn'
+        ) %}
+            <span class="shine-dt-pill shine-dt-pill-green">● Live Sync Active</span>
+            <a href="/admin/stop_exam" class="shine-dt-cta-btn" style="background:#dc2626;" onclick="return confirm('WARNING: This is the MASTER KILL SWITCH. It will immediately terminate ALL running exams across ALL labs and submit all students. Are you absolutely sure?')">Emergency Global Stop</a>
+        {% endcall %}
     </div>
 
     <!-- KPI Summary Row -->
@@ -998,6 +1013,13 @@
             if (!str) return '';
             return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
         }
+
+        if (window.self !== window.top) document.body.classList.add('is-iframe');
+        const _esRef = document.getElementById('esRefreshBtn');
+        if (_esRef) _esRef.addEventListener('click', () => {
+            _esRef.classList.add('is-spinning');
+            Promise.resolve(fetchSessions()).finally(() => setTimeout(() => _esRef.classList.remove('is-spinning'), 300));
+        });
     </script>
 </body>
 </html>

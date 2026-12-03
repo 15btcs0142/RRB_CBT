@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Board Blueprints &amp; Curriculum Manager — Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ui_states.css') }}">
+  <style>
+    :root {
+      --primary: var(--theme-primary, #1e293b);
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --radius: 12px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+    .topbar {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    body.is-iframe .topbar { display: none !important; }
+    .container {
+      max-width: 1320px;
+      margin: 18px auto 0;
+      padding: 0 20px;
+    }
+    .page-header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .page-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .page-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      background: var(--card);
+      padding: 8px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 9px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: #f1f5f9; color: #0f172a; }
+    .tab-btn.active { background: #0f172a; color: #ffffff; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .fg label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin-bottom: 5px;
+    }
+    .fg input, .fg select, .fg textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: #fff;
+    }
+    .fg input:focus, .fg select:focus, .fg textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-dark { background: #0f172a; color: #fff; }
+    .btn-dark:hover { background: #1e293b; }
+    .btn-success { background: #10b981; color: #fff; }
+    .btn-success:hover { background: #059669; }
+    .btn-danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-outline { background: #fff; color: #334155; border-color: #cbd5e1; }
+    .btn-outline:hover { background: #f8fafc; border-color: #94a3b8; }
+    .btn-sm { padding: 5px 10px; font-size: 0.77rem; border-radius: 7px; }
+
+    .bp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(390px, 1fr));
+      gap: 16px;
+    }
+    .bp-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s ease;
+    }
+    .bp-card:hover { border-color: #93c5fd; }
+    .bp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .bp-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.35;
+    }
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .pill-board { background: #dbeafe; color: #1e40af; }
+    .pill-cls { background: #f1f5f9; color: #334155; }
+    .pill-marks { background: #dcfce7; color: #166534; }
+    .pill-custom { background: #fef3c7; color: #92400e; }
+    .pill-hidden { background: #fee2e2; color: #991b1b; }
+    .pill-diag { background: #f3e8ff; color: #6b21a8; }
+
+    .sec-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 8px;
+      border-radius: 8px;
+    }
+    .sec-chip {
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+    }
+    .bp-stats {
+      font-size: 0.78rem;
+      color: #475569;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .bp-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+      margin-top: auto;
+    }
+
+    table.clean-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    table.clean-tbl th {
+      text-align: left;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border-bottom: 2px solid var(--border);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: #475569;
+      letter-spacing: 0.3px;
+    }
+    table.clean-tbl td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+    }
+    .topic-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+    .topic-chip {
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .subj-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .subj-pill {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #334155;
+    }
+    .subj-pill:hover, .subj-pill.active {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #fff;
+    }
+
+    .q-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .q-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .q-opts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 6px 12px;
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: #334155;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 960px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+      padding: 22px 24px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .modal-head h3 { font-size: 1.08rem; font-weight: 800; }
+    .modal-close {
+      background: #f1f5f9;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      color: #475569;
+    }
+    .modal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .sec-builder-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px;
+      font-size: 0.82rem;
+    }
+    .sec-builder-tbl th, .sec-builder-tbl td {
+      border: 1px solid #e2e8f0;
+      padding: 6px;
+    }
+    .sec-builder-tbl th { background: #f8fafc; font-weight: 700; }
+    .sec-builder-tbl input, .sec-builder-tbl select {
+      width: 100%;
+      padding: 5px 7px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-family: inherit;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--muted);
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 12px;
+      background: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div style="font-weight:800;font-size:1rem;"><i class="fas fa-layer-group"></i> Board Blueprints &amp; Curriculum Manager</div>
+    <a href="/admin" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> Back to Admin Dashboard</a>
+  </div>
+
+  <div class="container">
+    <div class="page-header">
+      <div>
+        <div class="page-title"><i class="fas fa-graduation-cap" style="color:#2563eb;"></i> Board Curriculum &amp; Exam Blueprint System</div>
+        <div class="page-sub">Manage CBSE, ICSE/ISC, and State Board blueprints, customize chapters &amp; topics, export custom PDF/Word (.docx/.doc) sets, and add or remove questions.</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline" onclick="confirmResetDefaults()"><i class="fas fa-undo"></i> Restore Official Blueprints</button>
+        <button type="button" class="btn btn-primary" onclick="openBlueprintModal(null)"><i class="fas fa-plus"></i> New Board Blueprint</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="blueprints" onclick="switchTab('blueprints')"><i class="fas fa-sitemap"></i> Board Blueprints</button>
+      <button type="button" class="tab-btn" data-tab="syllabus" onclick="switchTab('syllabus')"><i class="fas fa-book-open"></i> Board Syllabus / Chapters</button>
+      <button type="button" class="tab-btn" data-tab="questions" onclick="switchTab('questions')"><i class="fas fa-question-circle"></i> Questions &amp; Paper Sets</button>
+    </div>
+
+    <!-- TAB 1: BOARD BLUEPRINTS -->
+    <section id="tab-blueprints" class="tab-panel active">
+      <div class="card">
+        <div class="filter-grid">
+          <div class="fg">
+            <label>Board</label>
+            <select id="bpFilterBoard" onchange="loadBlueprints()">
+              <option value="">All Boards</option>
+              <option value="CBSE">CBSE</option>
+              <option value="ICSE">ICSE (Class 1-10)</option>
+              <option value="ISC">ISC (Class 11-12)</option>
+              <option value="ICSE / ISC">ICSE / ISC (Both)</option>
+              <option value="State / Other Board">State / Other Board</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Class</label>
+            <select id="bpFilterClass" onchange="loadBlueprints()">
+              <option value="">All Classes</option>
+              {% for cls in classes %}
+              <option value="{{ cls }}">Class {{ cls }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="fg">
+            <label>Subject</label>
+            <input type="text" id="bpFilterSubject" placeholder="Filter by subject..." oninput="debouncedLoadBlueprints()">
+          </div>
+          <div class="fg">
+            <label>Search Title / Exam</label>
+            <input type="text" id="bpFilterSearch" placeholder="e.g. Science, Half Yearly..." oninput="debouncedLoadBlueprints()">
+          </div>
+          <div>
+            <button type="button" class="btn btn-dark" onclick="loadBlueprints()"><i class="fas fa-search"></i> Filter</button>
+          </div>
+        </div>
+      </div>
+      <div id="blueprintsContainer" class="bp-grid"></div>
+    </section>
+
+    <!-- TAB 2: BOARD SYLLABUS / CHAPTERS -->
+    <section id="tab-syllabus" class="tab-panel">
+      <div class="card">
+        <div class="filter-grid">
+          <div class="fg">
+            <label>Board</label>
+            <select id="sylBoard" onchange="onSyllabusBoardOrClassChange()">
+              <option value="CBSE">CBSE</option>
+              <option value="ICSE / ISC">ICSE / ISC</option>
+              <option value="State / Other Board">State / Other Board</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Class</label>
+            <select id="sylClass" onchange="onSyllabusBoardOrClassChange()">
+              {% for cls in classes %}
+              <option value="{{ cls }}" {% if cls == '10' %}selected{% endif %}>Class {{ cls }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="fg">
+            <label>Subject</label>
+            <input type="text" id="sylSubject" value="Science" list="sylSubjectList" onchange="loadChapters()" placeholder="Enter or pick subject">
+            <datalist id="sylSubjectList"></datalist>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-dark" onclick="loadChapters()"><i class="fas fa-sync-alt"></i> Load Syllabus</button>
+            <button type="button" class="btn btn-primary" onclick="openChapterModal(null)"><i class="fas fa-plus"></i> Add Chapter</button>
+          </div>
+        </div>
+        <div id="sylSubjectPills" class="subj-pills"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+          <strong id="sylSummaryHeading">Syllabus Chapters</strong>
+          <span style="font-size:0.78rem;color:var(--muted);">Built-in chapters can be edited or hidden cleanly; edits reflect immediately in Paper Generator &amp; Question Bank.</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="clean-tbl">
+            <thead>
+              <tr>
+                <th style="width:45px;">#</th>
+                <th style="width:26%;">Chapter</th>
+                <th>Topics</th>
+                <th style="width:110px;">Status</th>
+                <th style="width:170px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="chaptersTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: QUESTIONS & PAPER SETS -->
+    <section id="tab-questions" class="tab-panel">
+      <div class="card">
+        <div class="filter-grid">
+          <div class="fg">
+            <label>Board</label>
+            <select id="qFilterBoard" onchange="onQuestionFilterChange()">
+              <option value="CBSE">CBSE</option>
+              <option value="ICSE / ISC">ICSE / ISC</option>
+              <option value="State / Other Board">State / Other Board</option>
+              <option value="">All Boards</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Class</label>
+            <select id="qFilterClass" onchange="onQuestionFilterChange()">
+              <option value="">All Classes</option>
+              {% for cls in classes %}
+              <option value="{{ cls }}" {% if cls == '10' %}selected{% endif %}>Class {{ cls }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="fg">
+            <label>Subject</label>
+            <input type="text" id="qFilterSubject" value="Science" placeholder="e.g. Science, Mathematics" onchange="onQuestionFilterChange()">
+          </div>
+          <div class="fg">
+            <label>Chapter</label>
+            <input type="text" id="qFilterChapter" placeholder="Optional chapter..." list="qChapterFilterList" onchange="loadQuestions()">
+            <datalist id="qChapterFilterList"></datalist>
+          </div>
+          <div class="fg">
+            <label>Question Type</label>
+            <select id="qFilterType" onchange="loadQuestions()">
+              <option value="">All Types</option>
+              <option value="MCQ">MCQ</option>
+              <option value="AR">Assertion - Reason</option>
+              <option value="FIB">Fill in the Blank</option>
+              <option value="TF">True / False</option>
+              <option value="VSA">Very Short Answer (VSA)</option>
+              <option value="SA">Short Answer (SA)</option>
+              <option value="LA">Long Answer (LA)</option>
+              <option value="CASE_STUDY">Case Study</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label>Search Text</label>
+            <input type="text" id="qFilterText" placeholder="Keyword...">
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-dark" onclick="loadQuestions()"><i class="fas fa-search"></i> Search</button>
+            <button type="button" class="btn btn-primary" onclick="openAddQuestionModal()"><i class="fas fa-plus"></i> Add Question</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="questionsSummaryBar" style="margin-bottom:10px;font-size:0.84rem;color:#475569;font-weight:600;"></div>
+      <div id="questionsContainer"></div>
+    </section>
+  </div>
+
+  <!-- MODAL: CREATE / EDIT BLUEPRINT -->
+  <div id="blueprintModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="bpModalTitle">Create Board Blueprint</h3>
+        <button type="button" class="modal-close" onclick="closeModal('blueprintModal')">&times;</button>
+      </div>
+      <input type="hidden" id="bpEditId">
+      <div class="modal-grid">
+        <div class="fg">
+          <label>Board</label>
+          <select id="bpBoard">
+            <option value="CBSE">CBSE</option>
+            <option value="ICSE">ICSE (Class 1-10)</option>
+            <option value="ISC">ISC (Class 11-12)</option>
+            <option value="State / Other Board">State / Other Board</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Class Level</label>
+          <select id="bpClass">
+            {% for cls in classes %}
+            <option value="{{ cls }}" {% if cls == '10' %}selected{% endif %}>Class {{ cls }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="fg">
+          <label>Subject</label>
+          <input type="text" id="bpSubject" placeholder="e.g. Science, Physics, Mathematics">
+        </div>
+        <div class="fg">
+          <label>Exam Type</label>
+          <select id="bpExamType">
+            <option value="Board Exam">Board Exam</option>
+            <option value="Half Yearly">Half Yearly</option>
+            <option value="Pre-Board">Pre-Board</option>
+            <option value="Yearly">Yearly</option>
+            <option value="Unit Test">Unit Test</option>
+            <option value="Term 1">Term 1</option>
+            <option value="Term 2">Term 2</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-grid">
+        <div class="fg" style="grid-column: span 2;">
+          <label>Blueprint Title</label>
+          <input type="text" id="bpTitle" placeholder="e.g. Official CBSE Class 10 Science Blueprint">
+        </div>
+        <div class="fg">
+          <label>Duration</label>
+          <input type="text" id="bpDuration" value="3 Hours" placeholder="e.g. 3 Hours">
+        </div>
+        <div class="fg">
+          <label>Max Marks</label>
+          <input type="number" id="bpMaxMarks" value="80" min="1" max="500">
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 4px;">
+        <strong style="font-size:0.86rem;">Section-wise Question Distribution</strong>
+        <button type="button" class="btn btn-outline btn-sm" onclick="addBpSectionRow()"><i class="fas fa-plus"></i> Add Section Row</button>
+      </div>
+      <table class="sec-builder-tbl">
+        <thead>
+          <tr>
+            <th>Section Label</th>
+            <th style="min-width:165px;">Question Type</th>
+            <th>Description / Title</th>
+            <th style="width:68px;">Count</th>
+            <th style="width:72px;" title="How many questions out of Count must be attempted for scoring">Attempt</th>
+            <th style="width:74px;">Marks/Q</th>
+            <th>Instruction (opt.)</th>
+            <th style="width:38px;"></th>
+          </tr>
+        </thead>
+        <tbody id="bpSectionsTbody"></tbody>
+      </table>
+      <div id="bpTotalsBar" style="font-size:0.84rem;font-weight:700;color:#1e40af;margin-bottom:14px;"></div>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('blueprintModal')">Cancel</button>
+        <button type="button" class="btn btn-primary" id="saveBpBtn" onclick="saveBlueprint()"><i class="fas fa-save"></i> Save Blueprint</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CUSTOM VIEW / PDF / WORD EXPORT OPTIONS -->
+  <div id="exportModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:560px;">
+      <div class="modal-head">
+        <h3>View / Generate PDF &amp; Word Document</h3>
+        <button type="button" class="modal-close" onclick="closeModal('exportModal')">&times;</button>
+      </div>
+      <input type="hidden" id="expBpId">
+      <div id="expBpInfo" style="font-weight:700;color:#1e293b;margin-bottom:12px;"></div>
+      <div class="modal-grid">
+        <div class="fg">
+          <label>Custom Document Title</label>
+          <input type="text" id="expTitle" placeholder="Leave blank to use blueprint title">
+        </div>
+        <div class="fg">
+          <label>School Header Name</label>
+          <input type="text" id="expSchool" placeholder="Default configured school">
+        </div>
+      </div>
+      <div class="fg" style="margin-bottom:12px;">
+        <label>Filter Questions by Chapter (optional)</label>
+        <input type="text" id="expChapter" placeholder="All syllabus chapters">
+      </div>
+      <div class="fg" style="margin-bottom:12px;">
+        <label>General Instructions (optional)</label>
+        <textarea id="expInstructions" rows="2" placeholder="e.g. All questions are compulsory. Draw neat diagrams wherever required."></textarea>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:10px;margin-bottom:16px;font-size:0.86rem;">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+          <input type="checkbox" id="expIncChapters" checked> Include Board Curriculum Syllabus (Chapters &amp; Topics)
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+          <input type="checkbox" id="expIncQuestions"> Include Matching Questions Paper Set (with 2D Diagrams)
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+          <input type="checkbox" id="expMatchBlueprint" checked> Match Blueprint Question Counts per Section
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+          <input type="checkbox" id="expIncAnswers" checked> Include Answer Key &amp; Marking Guide (when Questions included)
+        </label>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn btn-dark" onclick="triggerBlueprintExport('view')"><i class="fas fa-eye"></i> Preview Sheet</button>
+        <button type="button" class="btn btn-danger" onclick="triggerBlueprintExport('pdf')"><i class="fas fa-file-pdf"></i> Download PDF</button>
+        <button type="button" class="btn btn-primary" onclick="triggerBlueprintExport('docx')"><i class="fas fa-file-word"></i> Download .docx</button>
+        <button type="button" class="btn btn-outline" onclick="triggerBlueprintExport('doc')"><i class="fas fa-file-alt"></i> Download .doc</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT CHAPTER -->
+  <div id="chapterModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:600px;">
+      <div class="modal-head">
+        <h3 id="chModalTitle">Add Board Curriculum Chapter</h3>
+        <button type="button" class="modal-close" onclick="closeModal('chapterModal')">&times;</button>
+      </div>
+      <input type="hidden" id="chEditId">
+      <input type="hidden" id="chOrigName">
+      <div class="fg" style="margin-bottom:12px;">
+        <label>Chapter Name</label>
+        <input type="text" id="chNameInput" placeholder="e.g. Light - Reflection and Refraction">
+      </div>
+      <div class="fg" style="margin-bottom:12px;">
+        <label>Topics / Subtopics (one per line or comma-separated)</label>
+        <textarea id="chTopicsInput" rows="5" placeholder="Reflection of light&#10;Spherical mirrors&#10;Mirror formula and magnification"></textarea>
+      </div>
+      <div class="fg" style="margin-bottom:16px;">
+        <label>Display Order</label>
+        <input type="number" id="chSortOrder" value="0" min="0" max="999">
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('chapterModal')">Cancel</button>
+        <button type="button" class="btn btn-primary" id="saveChBtn" onclick="saveChapter()"><i class="fas fa-save"></i> Save Chapter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD QUESTION -->
+  <div id="questionModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Add Question to Board Repository</h3>
+        <button type="button" class="modal-close" onclick="closeModal('questionModal')">&times;</button>
+      </div>
+      <div class="modal-grid">
+        <div class="fg">
+          <label>Board</label>
+          <select id="aqBoard">
+            <option value="CBSE">CBSE</option>
+            <option value="ICSE / ISC">ICSE / ISC</option>
+            <option value="State / Other Board">State / Other Board</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Class</label>
+          <select id="aqClass">
+            {% for cls in classes %}
+            <option value="{{ cls }}" {% if cls == '10' %}selected{% endif %}>Class {{ cls }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="fg">
+          <label>Subject</label>
+          <input type="text" id="aqSubject" value="Science" placeholder="Subject name">
+        </div>
+        <div class="fg">
+          <label>Question Type</label>
+          <select id="aqType" onchange="toggleAqOptions()">
+            <option value="MCQ">MCQ</option>
+            <option value="AR">Assertion - Reason</option>
+            <option value="FIB">Fill in the Blank</option>
+            <option value="TF">True / False</option>
+            <option value="VSA">Very Short Answer (VSA)</option>
+            <option value="SA">Short Answer (SA)</option>
+            <option value="LA">Long Answer (LA)</option>
+            <option value="CASE_STUDY">Case Study</option>
+            <option value="__other__">Other (Enter Manually)...</option>
+          </select>
+          <input type="text" id="aqCustomType" placeholder="Enter question type manually..." style="display:none;margin-top:6px;">
+        </div>
+      </div>
+      <div class="fg" style="margin-bottom:12px;">
+        <label>Chapter</label>
+        <input type="text" id="aqChapter" placeholder="e.g. Chemical Reactions and Equations" list="qChapterFilterList">
+      </div>
+      <div class="fg" style="margin-bottom:12px;">
+        <label>Question Text (supports LaTeX like $H_2SO_4$ or $\frac{1}{f}$)</label>
+        <textarea id="aqText" rows="3" placeholder="Enter question text..."></textarea>
+      </div>
+
+      <div id="aqOptionsBox" class="modal-grid">
+        <div class="fg"><label>Option A</label><input type="text" id="aqOptA"></div>
+        <div class="fg"><label>Option B</label><input type="text" id="aqOptB"></div>
+        <div class="fg"><label>Option C</label><input type="text" id="aqOptC"></div>
+        <div class="fg"><label>Option D</label><input type="text" id="aqOptD"></div>
+      </div>
+
+      <div class="modal-grid">
+        <div class="fg">
+          <label>Correct Answer / Solution</label>
+          <input type="text" id="aqAnswer" placeholder="e.g. Option A text or A / B / Solution summary">
+        </div>
+        <div class="fg">
+          <label>Explanation (optional)</label>
+          <input type="text" id="aqExplanation" placeholder="Short marking key / hint">
+        </div>
+      </div>
+
+      <div class="fg" style="margin-bottom:14px;">
+        <label style="display:flex;justify-content:space-between;align-items:center;">
+          <span>Offline 2D Diagram JSON (optional)</span>
+          <select id="aqDiagramPreset" style="width:auto;padding:3px 8px;font-size:0.78rem;" onchange="applyDiagramPreset(this.value)">
+            <option value="">+ Insert 2D Diagram Example...</option>
+            {% for dt in diagram_types %}
+            <option value="{{ loop.index0 }}">[{{ dt.subject }}] {{ dt.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <textarea id="aqDiagramJson" rows="3" placeholder='e.g. {"type": "triangle", "sides": [3, 4, 5]} or leave empty'></textarea>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('questionModal')">Cancel</button>
+        <button type="button" class="btn btn-primary" id="saveAqBtn" onclick="saveNewQuestion()"><i class="fas fa-plus-circle"></i> Save Question</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/ui_states.js') }}"></script>
+  <script>
+    if (window.self !== window.top) {
+      document.body.classList.add('is-iframe');
+    }
+
+    const DIAGRAM_PRESETS = {{ diagram_types | tojson }};
+    let loadedBlueprints = [];
+    let loadedChapters = [];
+    let bpSearchTimer = null;
+
+    function escHtml(v) {
+      return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+      if (tab === 'syllabus') {
+        onSyllabusBoardOrClassChange();
+      } else if (tab === 'questions') {
+        loadQuestionChapterSuggestions();
+        loadQuestions();
+      }
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function debouncedLoadBlueprints() {
+      clearTimeout(bpSearchTimer);
+      bpSearchTimer = setTimeout(loadBlueprints, 260);
+    }
+
+    async function apiFetch(url, opts = {}) {
+      const res = await fetch(url, opts);
+      if (res.status === 401) {
+        if (typeof usShowSessionExpired === 'function') usShowSessionExpired();
+        throw new Error('Unauthorized / Session expired');
+      }
+      const data = await res.json();
+      if (!res.ok || data.status === 'error') {
+        throw new Error(data.message || ('Request failed (' + res.status + ')'));
+      }
+      return data;
+    }
+
+    // ─── BLUEPRINTS TAB ──────────────────────────────────────────────────────────
+    async function loadBlueprints() {
+      const board = document.getElementById('bpFilterBoard').value;
+      const cls = document.getElementById('bpFilterClass').value;
+      const subj = document.getElementById('bpFilterSubject').value.trim();
+      const q = document.getElementById('bpFilterSearch').value.trim();
+      const params = new URLSearchParams();
+      if (board) params.set('board', board);
+      if (cls) params.set('class_level', cls);
+      if (subj) params.set('subject', subj);
+      if (q) params.set('q', q);
+
+      const container = document.getElementById('blueprintsContainer');
+      container.innerHTML = '<div class="empty-state">Loading board blueprints...</div>';
+      try {
+        const data = await apiFetch('/api/admin/blueprints?' + params.toString());
+        loadedBlueprints = data.blueprints || [];
+        renderBlueprints();
+      } catch (err) {
+        container.innerHTML = `<div class="empty-state">${escHtml(err.message)}</div>`;
+      }
+    }
+
+    function renderBlueprints() {
+      const container = document.getElementById('blueprintsContainer');
+      if (!loadedBlueprints.length) {
+        container.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">No blueprints matched the current filter. Click <strong>New Board Blueprint</strong> to create one.</div>';
+        return;
+      }
+      container.innerHTML = loadedBlueprints.map(bp => {
+        const chips = (bp.sections || []).map(s => {
+          const tName = s.custom_type || s.type_label || String(s.type || '').toUpperCase();
+          const attNote = (s.attempt && Number(s.attempt) < Number(s.count)) ? ` (Attempt ${s.attempt})` : '';
+          return `<span class="sec-chip">${escHtml(s.label)}: ${escHtml(tName)} ${s.count}&times;${s.marks}${attNote}</span>`;
+        }).join('');
+        const originBadge = bp.is_default
+          ? '<span class="pill pill-marks"><i class="fas fa-shield-alt"></i> Official</span>'
+          : '<span class="pill pill-custom"><i class="fas fa-pen"></i> Custom</span>';
+        const attQ = bp.attempt_questions || bp.total_questions;
+        const qSummary = attQ < bp.total_questions
+          ? `<strong>${bp.total_questions}</strong> Qs (Attempt <strong>${attQ}</strong> &bull; ${bp.total_marks}m)`
+          : `<strong>${bp.total_questions}</strong> Qs (${bp.total_marks}m sum)`;
+        return `
+          <div class="bp-card">
+            <div class="bp-top">
+              <div>
+                <div class="bp-title">${escHtml(bp.title)}</div>
+                <div class="badges-row">
+                  <span class="pill pill-board">${escHtml(bp.board)}</span>
+                  <span class="pill pill-cls">Class ${escHtml(bp.class_level)} &bull; ${escHtml(bp.subject)}</span>
+                  <span class="pill pill-cls">${escHtml(bp.exam_type || 'Board Exam')}</span>
+                  ${originBadge}
+                </div>
+              </div>
+              <div style="text-align:right;white-space:nowrap;">
+                <div style="font-size:1.1rem;font-weight:800;color:#1e40af;">${bp.max_marks} Marks</div>
+                <div style="font-size:0.74rem;color:#64748b;">${escHtml(bp.duration || '3 Hours')}</div>
+              </div>
+            </div>
+            <div class="sec-chips">${chips || '<span style="font-size:0.78rem;color:#64748b;">No sections</span>'}</div>
+            <div class="bp-stats">
+              <span><i class="fas fa-list-ol"></i> ${qSummary}</span>
+              <span><i class="fas fa-book"></i> <strong>${bp.chapter_count}</strong> Chapters</span>
+              <span><i class="fas fa-database"></i> <strong>${bp.question_count}</strong> Saved Qs</span>
+            </div>
+            <div class="bp-actions">
+              <button type="button" class="btn btn-outline btn-sm" onclick="openBlueprintModal(${bp.id})"><i class="fas fa-edit"></i> Edit</button>
+              <a class="btn btn-outline btn-sm" target="_blank" href="/admin/curriculum_blueprint/${bp.id}/view?include_chapters=1"><i class="fas fa-eye"></i> View</a>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openExportModal(${bp.id})"><i class="fas fa-file-export"></i> PDF / Word</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="jumpToSyllabus('${escHtml(bp.board)}','${escHtml(bp.class_level)}','${escHtml(bp.subject)}')"><i class="fas fa-book-open"></i> Syllabus</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="jumpToQuestions('${escHtml(bp.board)}','${escHtml(bp.class_level)}','${escHtml(bp.subject)}')"><i class="fas fa-question"></i> Qs</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteBlueprint(${bp.id})"><i class="fas fa-trash"></i></button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openBlueprintModal(bpId) {
+      const bp = bpId ? loadedBlueprints.find(x => x.id === bpId) : null;
+      document.getElementById('bpEditId').value = bp ? bp.id : '';
+      document.getElementById('bpModalTitle').textContent = bp ? 'Edit Board Blueprint' : 'Create New Board Blueprint';
+      document.getElementById('bpBoard').value = bp ? bp.board : (document.getElementById('bpFilterBoard').value || 'CBSE');
+      document.getElementById('bpClass').value = bp ? String(bp.class_level) : (document.getElementById('bpFilterClass').value || '10');
+      document.getElementById('bpSubject').value = bp ? bp.subject : '';
+      document.getElementById('bpExamType').value = bp ? (bp.exam_type || 'Board Exam') : 'Board Exam';
+      document.getElementById('bpTitle').value = bp ? bp.title : '';
+      document.getElementById('bpDuration').value = bp ? (bp.duration || '3 Hours') : '3 Hours';
+      document.getElementById('bpMaxMarks').value = bp ? bp.max_marks : 80;
+
+      const tbody = document.getElementById('bpSectionsTbody');
+      tbody.innerHTML = '';
+      const secs = (bp && bp.sections && bp.sections.length) ? bp.sections : [
+        { label: 'Section A', type: 'mcq', title: 'Multiple Choice Questions', count: 16, marks: 1, instruction: '' },
+        { label: 'Section B', type: 'vs', title: 'Very Short Answer', count: 5, marks: 2, instruction: '' },
+        { label: 'Section C', type: 'sh', title: 'Short Answer', count: 6, marks: 3, instruction: '' },
+        { label: 'Section D', type: 'lg', title: 'Long Answer', count: 4, marks: 5, instruction: '' }
+      ];
+      secs.forEach(s => addBpSectionRow(s));
+      recalcBpTotals();
+      openModal('blueprintModal');
+    }
+
+    const STD_SECTION_TYPES = ['mcq', 'ar', 'fib', 'tf', 'vs', 'sh', 'lg', 'cs'];
+    const WORD_NUMS = {
+      one: 1, two: 2, three: 3, four: 4, five: 5,
+      six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+      eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15,
+      sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20
+    };
+
+    function inferAttemptFromText(text, count) {
+      if (!text || !count || count <= 0) return null;
+      const lower = String(text).toLowerCase();
+      let m = lower.match(/\b(?:attempt\s+any|do\s+any|answer\s+any|any|attempt)\s+(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\b/);
+      if (!m) m = lower.match(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+out\s+of\s+\d+\b/);
+      if (!m) return null;
+      const tok = m[1];
+      const val = /^\d+$/.test(tok) ? parseInt(tok, 10) : (WORD_NUMS[tok] || 0);
+      return (val > 0 && val <= count) ? val : null;
+    }
+
+    function onSecTypeSelectChange(sel) {
+      const customInp = sel.closest('td').querySelector('.sec-type-custom');
+      if (!customInp) return;
+      if (sel.value === 'custom') {
+        customInp.style.display = 'block';
+        customInp.focus();
+      } else {
+        customInp.style.display = 'none';
+      }
+      recalcBpTotals();
+    }
+
+    function onSecCountOrInstrChange(el) {
+      const tr = el.closest('tr');
+      const countInp = tr.querySelector('.sec-count');
+      const attInp = tr.querySelector('.sec-attempt');
+      const instrInp = tr.querySelector('.sec-instr');
+      const labelInp = tr.querySelector('.sec-label');
+      const cnt = Math.max(1, parseInt(countInp.value || '1', 10));
+      const inferred = inferAttemptFromText((instrInp.value || '') + ' ' + (labelInp.value || ''), cnt);
+      if (el === instrInp || el === labelInp) {
+        if (inferred !== null) {
+          attInp.value = inferred;
+          attInp.dataset.manualAttempt = '';
+        }
+      } else if (el === countInp) {
+        if (inferred !== null && attInp.dataset.manualAttempt !== '1') {
+          attInp.value = inferred;
+        } else if (attInp.dataset.manualAttempt !== '1' || parseInt(attInp.value || '0', 10) > cnt) {
+          attInp.value = cnt;
+        }
+      }
+      attInp.max = cnt;
+      recalcBpTotals();
+    }
+
+    function addBpSectionRow(sec = null) {
+      const tbody = document.getElementById('bpSectionsTbody');
+      const tr = document.createElement('tr');
+      const s = sec || { label: 'Section A', type: 'mcq', title: 'Questions', count: 1, attempt: 1, marks: 1, instruction: '' };
+      const cnt = Math.max(1, Number(s.count || 1));
+      const inferred = inferAttemptFromText((s.instruction || '') + ' ' + (s.label || ''), cnt);
+      const rawAtt = Number(s.attempt || 0);
+      const initAtt = (rawAtt > 0 && rawAtt < cnt) ? rawAtt : (inferred || (rawAtt > 0 ? Math.min(rawAtt, cnt) : cnt));
+
+      const rawType = String(s.type || 'mcq').toLowerCase();
+      const isStd = STD_SECTION_TYPES.includes(rawType);
+      const selVal = isStd ? rawType : 'custom';
+      const customText = isStd ? '' : (s.custom_type || s.type_label || s.type || '');
+
+      tr.innerHTML = `
+        <td><input type="text" class="sec-label" value="${escHtml(s.label || 'Section A')}" oninput="onSecCountOrInstrChange(this)"></td>
+        <td>
+          <select class="sec-type" onchange="onSecTypeSelectChange(this)">
+            <option value="mcq" ${selVal==='mcq'?'selected':''}>MCQ</option>
+            <option value="ar" ${selVal==='ar'?'selected':''}>Assertion-Reason</option>
+            <option value="fib" ${selVal==='fib'?'selected':''}>Fill in Blank</option>
+            <option value="tf" ${selVal==='tf'?'selected':''}>True / False</option>
+            <option value="vs" ${selVal==='vs'?'selected':''}>Very Short (VSA)</option>
+            <option value="sh" ${selVal==='sh'?'selected':''}>Short Answer (SA)</option>
+            <option value="lg" ${selVal==='lg'?'selected':''}>Long Answer (LA)</option>
+            <option value="cs" ${selVal==='cs'?'selected':''}>Case Study</option>
+            <option value="custom" ${selVal==='custom'?'selected':''}>Other (Enter Manually)...</option>
+          </select>
+          <input type="text" class="sec-type-custom" value="${escHtml(customText)}" placeholder="Enter question type..." style="display:${selVal==='custom'?'block':'none'};margin-top:4px;">
+        </td>
+        <td><input type="text" class="sec-title" value="${escHtml(s.title || '')}"></td>
+        <td><input type="number" class="sec-count" min="1" max="200" value="${cnt}" oninput="onSecCountOrInstrChange(this)"></td>
+        <td><input type="number" class="sec-attempt" min="1" max="${cnt}" value="${initAtt}" data-manual-attempt="${initAtt < cnt ? '1' : ''}" oninput="this.dataset.manualAttempt='1';recalcBpTotals()"></td>
+        <td><input type="number" class="sec-marks" min="1" max="50" value="${Number(s.marks || 1)}" oninput="recalcBpTotals()"></td>
+        <td><input type="text" class="sec-instr" value="${escHtml(s.instruction || '')}" placeholder="e.g. Attempt Any Four" oninput="onSecCountOrInstrChange(this)"></td>
+        <td style="text-align:center;"><button type="button" class="btn btn-danger btn-sm" onclick="this.closest('tr').remove();recalcBpTotals();">&times;</button></td>
+      `;
+      tbody.appendChild(tr);
+      recalcBpTotals();
+    }
+
+    function recalcBpTotals() {
+      let printedQ = 0, attemptQ = 0, effMarks = 0, printedMarks = 0;
+      document.querySelectorAll('#bpSectionsTbody tr').forEach(tr => {
+        const c = parseInt(tr.querySelector('.sec-count').value || '0', 10);
+        const attEl = tr.querySelector('.sec-attempt');
+        let att = parseInt(attEl ? (attEl.value || '0') : c, 10);
+        if (!att || att <= 0 || att > c) att = c;
+        const m = parseInt(tr.querySelector('.sec-marks').value || '0', 10);
+        if (c > 0 && m > 0) {
+          printedQ += c;
+          attemptQ += att;
+          effMarks += att * m;
+          printedMarks += c * m;
+        }
+      });
+      const choiceNote = printedMarks > effMarks ? ` (Printed pool total: ${printedMarks} Marks with choice)` : '';
+      const attLabel = attemptQ < printedQ ? `${printedQ} Printed Qs (Attempt ${attemptQ} Qs)` : `${printedQ} Questions`;
+      document.getElementById('bpTotalsBar').textContent = `Computed Section Total: ${attLabel} | Overall Marks: ${effMarks} Marks${choiceNote}`;
+    }
+
+    async function saveBlueprint() {
+      const sections = [];
+      let validationErr = '';
+      document.querySelectorAll('#bpSectionsTbody tr').forEach(tr => {
+        const count = parseInt(tr.querySelector('.sec-count').value || '0', 10);
+        const attRaw = parseInt(tr.querySelector('.sec-attempt').value || count, 10);
+        const attempt = (attRaw > 0 && attRaw <= count) ? attRaw : count;
+        const marks = parseInt(tr.querySelector('.sec-marks').value || '0', 10);
+        const selType = tr.querySelector('.sec-type').value;
+        const customInp = tr.querySelector('.sec-type-custom');
+        const customVal = customInp ? customInp.value.trim() : '';
+        if (selType === 'custom' && !customVal) {
+          validationErr = 'Please enter a manual Question Type where "Other (Enter Manually)..." is selected.';
+          return;
+        }
+        if (count > 0) {
+          const item = {
+            label: tr.querySelector('.sec-label').value.trim() || 'Section A',
+            type: selType,
+            title: tr.querySelector('.sec-title').value.trim() || (selType === 'custom' ? customVal : 'Section Questions'),
+            count,
+            attempt,
+            marks: marks > 0 ? marks : 1,
+            instruction: tr.querySelector('.sec-instr').value.trim()
+          };
+          if (selType === 'custom') {
+            item.custom_type = customVal;
+            item.type_label = customVal;
+          }
+          sections.push(item);
+        }
+      });
+      if (validationErr) {
+        if (typeof usToast === 'function') usToast(validationErr, 'error');
+        else alert(validationErr);
+        return;
+      }
+      const payload = {
+        id: document.getElementById('bpEditId').value ? Number(document.getElementById('bpEditId').value) : null,
+        board: document.getElementById('bpBoard').value,
+        class_level: document.getElementById('bpClass').value,
+        subject: document.getElementById('bpSubject').value.trim(),
+        exam_type: document.getElementById('bpExamType').value,
+        title: document.getElementById('bpTitle').value.trim(),
+        duration: document.getElementById('bpDuration').value.trim() || '3 Hours',
+        max_marks: parseInt(document.getElementById('bpMaxMarks').value || '0', 10),
+        sections
+      };
+      const btn = document.getElementById('saveBpBtn');
+      if (typeof usBtnLoading === 'function') usBtnLoading(btn, true, 'Saving...');
+      try {
+        const data = await apiFetch('/api/admin/blueprints', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        closeModal('blueprintModal');
+        if (typeof usToast === 'function') usToast(data.message || 'Blueprint saved!', 'success');
+        await loadBlueprints();
+      } catch (err) {
+        if (typeof usToast === 'function') usToast(err.message, 'error');
+        else alert(err.message);
+      } finally {
+        if (typeof usBtnLoading === 'function') usBtnLoading(btn, false);
+      }
+    }
+
+    async function deleteBlueprint(bpId) {
+      const ok = typeof usConfirm === 'function'
+        ? await usConfirm('Delete Blueprint', 'Are you sure you want to delete this board blueprint? Official defaults can be restored anytime.')
+        : confirm('Delete this blueprint?');
+      if (!ok) return;
+      try {
+        await apiFetch(`/api/admin/blueprints/${bpId}`, { method: 'DELETE' });
+        if (typeof usToast === 'function') usToast('Blueprint deleted', 'success');
+        await loadBlueprints();
+      } catch (err) {
+        if (typeof usToast === 'function') usToast(err.message, 'error');
+      }
+    }
+
+    async function confirmResetDefaults() {
+      const ok = typeof usConfirm === 'function'
+        ? await usConfirm('Restore Official Blueprints', 'Restore default CBSE and ICSE/ISC official blueprint patterns into the database? Custom non-default blueprints are kept.')
+        : confirm('Restore official default blueprints?');
+      if (!ok) return;
+      try {
+        const data = await apiFetch('/api/admin/blueprints/reset_defaults', { method: 'POST' });
+        if (typeof usToast === 'function') usToast(data.message || 'Official defaults restored', 'success');
+        await loadBlueprints();
+      } catch (err) {
+        if (typeof usToast === 'function') usToast(err.message, 'error');
+      }
+    }
+
+    // ─── EXPORT MODAL ────────────────────────────────────────────────────────────
+    function openExportModal(bpId) {
+      const bp = loadedBlueprints.find(x => x.id === bpId);
+      if (!bp) return;
+      document.getElementById('expBpId').value = bp.id;
+      document.getElementById('expBpInfo').textContent = `${bp.title} (${bp.board} Class ${bp.class_level} — ${bp.subject})`;
+      document.getElementById('expTitle').value = bp.title;
+      document.getElementById('expChapter').value = '';
+      openModal('exportModal');
+    }
+
+    function triggerBlueprintExport(format) {
+      const bpId = document.getElementById('expBpId').value;
+      const params = new URLSearchParams();
+      params.set('include_chapters', document.getElementById('expIncChapters').checked ? '1' : '0');
+      params.set('include_questions', document.getElementById('expIncQuestions').checked ? '1' : '0');
+      params.set('include_answers', document.getElementById('expIncAnswers').checked ? '1' : '0');
+      params.set('match_blueprint', document.getElementById('expMatchBlueprint').checked ? '1' : '0');
+      const t = document.getElementById('expTitle').value.trim();
+      const s = document.getElementById('expSchool').value.trim();
+      const ch = document.getElementById('expChapter').value.trim();
+      const ins = document.getElementById('expInstructions').value.trim();
+      if (t) params.set('title', t);
+      if (s) params.set('school_name', s);
+      if (ch) params.set('chapter', ch);
+      if (ins) params.set('instructions', ins);
+
+      const url = format === 'view'
+        ? `/admin/curriculum_blueprint/${bpId}/view?${params.toString()}`
+        : `/admin/curriculum_blueprint/${bpId}/export/${format}?${params.toString()}`;
+      window.open(url, '_blank');
+    }
+
+    // ─── SYLLABUS / CHAPTERS TAB ─────────────────────────────────────────────────
+    function jumpToSyllabus(board, cls, subj) {
+      const bNorm = (board === 'ICSE' || board === 'ISC') ? 'ICSE / ISC' : board;
+      document.getElementById('sylBoard').value = ['CBSE', 'ICSE / ISC', 'State / Other Board'].includes(bNorm) ? bNorm : 'CBSE';
+      document.getElementById('sylClass').value = String(cls || '10').replace(/\D+/g, '') || '10';
+      document.getElementById('sylSubject').value = subj;
+      switchTab('syllabus');
+    }
+
+    async function onSyllabusBoardOrClassChange() {
+      const board = document.getElementById('sylBoard').value;
+      const cls = document.getElementById('sylClass').value;
+      try {
+        const res = await fetch(`/api/curriculum/subjects?board=${encodeURIComponent(board)}&class=${encodeURIComponent(cls)}`);
+        const data = await res.json();
+        const subjects = (data && Array.isArray(data.subjects)) ? data.subjects : [];
+        const dl = document.getElementById('sylSubjectList');
+        dl.innerHTML = subjects.map(s => `<option value="${escHtml(s)}"></option>`).join('');
+        const current = document.getElementById('sylSubject').value.trim();
+        if (!current && subjects.length) {
+          document.getElementById('sylSubject').value = subjects[0];
+        }
+        const activeSubj = document.getElementById('sylSubject').value.trim().toLowerCase();
+        document.getElementById('sylSubjectPills').innerHTML = subjects.map(s =>
+          `<button type="button" class="subj-pill ${s.toLowerCase()===activeSubj?'active':''}" onclick="selectSylSubject('${escHtml(s)}')">${escHtml(s)}</button>`
+        ).join('');
+      } catch (e) {}
+      await loadChapters();
+    }
+
+    function selectSylSubject(subj) {
+      document.getElementById('sylSubject').value = subj;
+      document.querySelectorAll('#sylSubjectPills .subj-pill').forEach(p => {
+        p.classList.toggle('active', p.textContent.trim().toLowerCase() === subj.toLowerCase());
+      });
+      loadChapters();
+    }
+
+    async function loadChapters() {
+      const board = document.getElementById('sylBoard').value;
+      const cls = document.getElementById('sylClass').value;
+      const subj = document.getElementById('sylSubject').value.trim() || 'Science';
+      document.getElementById('sylSummaryHeading').textContent = `${board} — Class ${cls} ${subj} Syllabus`;
+      const tbody = document.getElementById('chaptersTbody');
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:#64748b;">Loading syllabus chapters...</td></tr>';
+      try {
+        const data = await apiFetch(`/api/admin/curriculum_chapters?board=${encodeURIComponent(board)}&class=${encodeURIComponent(cls)}&subject=${encodeURIComponent(subj)}`);
+        loadedChapters = data.chapters || [];
+        renderChapters();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#b91c1c;">${escHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    function renderChapters() {
+      const tbody = document.getElementById('chaptersTbody');
+      if (!loadedChapters.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:#64748b;">No chapters found for this board/class/subject. Add one with <strong>Add Chapter</strong>.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = loadedChapters.map((ch, idx) => {
+        const topicsHtml = (ch.topics || []).length
+          ? '<div class="topic-chips">' + ch.topics.map(t => `<span class="topic-chip">${escHtml(t)}</span>`).join('') + '</div>'
+          : '<span style="color:#94a3b8;font-size:0.8rem;">(No topics listed)</span>';
+        let badge = '<span class="pill pill-board">Built-in</span>';
+        if (ch.source === 'custom') badge = '<span class="pill pill-marks">Custom</span>';
+        else if (ch.source === 'edited') badge = '<span class="pill pill-custom">Customized</span>';
+        else if (ch.source === 'hidden') badge = '<span class="pill pill-hidden">Hidden</span>';
+
+        const actions = ch.source === 'hidden'
+          ? `<button type="button" class="btn btn-success btn-sm" onclick="toggleChapterDelete(${idx}, 'restore')"><i class="fas fa-undo"></i> Restore</button>`
+          : `<button type="button" class="btn btn-outline btn-sm" onclick="openChapterModal(${idx})"><i class="fas fa-edit"></i> Edit</button>
+             <button type="button" class="btn btn-danger btn-sm" onclick="toggleChapterDelete(${idx}, 'delete')"><i class="fas fa-trash"></i></button>`;
+        return `
+          <tr style="${ch.source==='hidden'?'opacity:0.6;':''}">
+            <td><strong>${idx + 1}</strong></td>
+            <td><strong>${escHtml(ch.chapter)}</strong></td>
+            <td>${topicsHtml}</td>
+            <td>${badge}</td>
+            <td><div style="display:flex;gap:6px;">${actions}</div></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openChapterModal(idx) {
+      const ch = (idx !== null && idx !== undefined) ? loadedChapters[idx] : null;
+      document.getElementById('chEditId').value = (ch && ch.id) ? ch.id : '';
+      document.getElementById('chOrigName').value = ch ? ch.chapter : '';
+      document.getElementById('chModalTitle').textContent = ch ? 'Edit Curriculum Chapter' : 'Add Board Curriculum Chapter';
+      document.getElementById('chNameInput').value = ch ? ch.chapter : '';
+      document.getElementById('chTopicsInput').value = (ch && ch.topics) ? ch.topics.join('\n') : '';
+      document.getElementById('chSortOrder').value = ch ? (ch.sort_order || 0) : loadedChapters.length + 1;
+      openModal('chapterModal');
+    }
+
+    async function saveChapter() {
+      const rawTopics = document.getElementById('chTopicsInput').value;
+      const topics = rawTopics.split(/[\n,]+/).map(t => t.trim()).filter(Boolean);
+      const payload = {
+        id: document.getElementById('chEditId').value ? Number(document.getElementById('chEditId').value) : null,
+        board: document.getElementById('sylBoard').value,
+        class_level: document.getElementById('sylClass').value,
+        subject: document.getElementById('sylSubject').value.trim(),
+        orig_chapter: document.getElementById('chOrigName').value,
+        chapter: document.getElementById('chNameInput').value.trim(),
+        topics,
+        sort_order: parseInt(document.getElementById('chSortOrder').value || '0', 10)
+      };
+      const btn = document.getElementById('saveChBtn');
+      if (typeof usBtnLoading === 'function') usBtnLoading(btn, true, 'Saving...');
+      try {
+        const data = await apiFetch('/api/admin/curriculum_chapters', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        closeModal('chapterModal');
+        loadedChapters = data.chapters || [];
+        renderChapters();
+        if (typeof usToast === 'function') usToast('Curriculum chapter updated!', 'success');
+      } catch (err) {
+        if (typeof usToast === 'function') usToast(err.message, 'error');
+        else alert(err.message);
+      } finally {
+        if (typeof usBtnLoading === 'function') usBtnLoading(btn, false);
+      }
+    }
+
+    async function toggleChapterDelete(idx, action) {
+      const ch = loadedChapters[idx];
+      if (!ch) return;
+      if (action === 'delete') {
+        const msg = ch.source === 'custom'
+          ? `Permanently delete custom chapter "${ch.chapter}"?`
+          : `Hide built-in chapter "${ch.chapter}" from this board's syllabus? (You can restore it anytime.)`;
+        const ok = typeof usConfirm === 'function' ? await usConfirm('Remove Chapter', msg) : confirm(msg);
+        if (!ok) return;
+      }
+      try {
+        const data = await apiFetch('/api/admin/curriculum_chapters/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: ch.id || null,
+            board: document.getElementById('sylBoard').value,
+            class_level: document.getElementById('sylClass').value,
+            subject: document.getElementById('sylSubject').value.trim(),
+            chapter: ch.chapter,
+            action
+          })
+        });
+        loadedChapters = data.chapters || [];
+        renderChapters();
+        if (typeof usToast === 'function') usToast(action === 'restore' ? 'Chapter restored' : 'Chapter removed', 'success');
+      } catch (err) {
+        if (typeof usToast === 'function') usToast(err.message, 'error');
+      }
+    }
+
+    // ─── QUESTIONS TAB ───────────────────────────────────────────────────────────
+    function jumpToQuestions(board, cls, subj) {
+      const bNorm = (board === 'ICSE' || board === 'ISC') ? 'ICSE / ISC' : board;
+      document.getElementById('qFilterBoard').value = ['CBSE', 'ICSE / ISC', 'State / Other Board'].includes(bNorm) ? bNorm : '';
+      document.getElementById('qFilterClass').value = String(cls || '10').replace(/\D+/g, '') || '';
+      document.getElementById('qFilterSubject').value = subj || '';
+      document.getElementById('qFilterChapter').value = '';
+      switchTab('questions');
+    }
+
+    async function loadQuestionChapterSuggestions() {
+      const board = document.getElementById('qFilterBoard').value || 'CBSE';
+      const cls = document.getElementById('qFilterClass').value || '10';
+      const subj = document.getElementById('qFilterSubject').value.trim();
+      if (!subj) return;
+      try {
+        const res = await fetch(`/api/curriculum/topics?board=${encodeURIComponent(board)}&class=${encodeURIComponent(cls)}&subject=${encodeURIComponent(subj)}`);
+        const data = await res.json();
+        const chs = (data && Array.isArray(data.chapters)) ? data.chapters : [];
+        document.getElementById('qChapterFilterList').innerHTML = chs.map(c => `<option value="${escHtml(c.chapter)}"></option>`).join('');
+      } catch (e) {}
+    }
+
+    function onQuestionFilterChange() {
+      loadQuestionChapterSuggestions();
+      loadQuestions();
+    }
+
+    async function loadQuestions() {
+      const params = new URLSearchParams();
+      const b = document.getElementById('qFilterBoard').value;
+      const c = document.getElementById('qFilterClass').value;
+      const s = document.getElementById('qFilterSubject').value.trim();
+      const ch = document.getElementById('qFilterChapter').value.trim();
+      const qt = document.getElementById('qFilterType').value;
+      const q = document.getElementById('qFilterText').value.trim();
+      if (b) params.set('board', b);
+      if (c) params.set('class_level', c);
+      if (s) params.set('subject', s);
+      if (ch) params.set('chapter', ch);
+      if (qt) params.set('question_type', qt);
+      if (q) params.set('q', q);
+
+      const box = document.getElementById('questionsContainer');
+      box.innerHTML = '<div class="empty-state">Loading questions...</div>';
+      try {
+        const data = await apiFetch('/api/admin/curriculum_questions?' + params.toString());
+        const list = data.questions || [];
+        document.getElementById('questionsSummaryBar').textContent = `Showing ${list.length} question(s) across CBT Question Bank & Descriptive Question Bank.`;
+        if (!list.length) {
+          box.innerHTML = '<div class="empty-state">No questions found for these filters. Click <strong>Add Question</strong> to add one directly.</div>';
+          return;
+        }
+        box.innerHTML = list.map((item, idx) => {
+          const optsHtml = (item.options || []).length
+            ? '<div class="q-opts">' + item.options.map((o, i) => `<div><strong>(${['A','B','C','D','E'][i] || i+1})</strong> ${escHtml(o)}</div>`).join('') + '</div>'
+            : '';
+          const diagBadge = item.diagram && item.diagram.type
+            ? `<span class="pill pill-diag"><i class="fas fa-draw-polygon"></i> Diagram: ${escHtml(item.diagram.type)}</span>`
+            : '';
+          return `
+            <div class="q-item">
+              <div class="q-item-head">
+                <div>
+                  <div class="badges-row" style="margin-bottom:6px;">
+                    <span class="pill pill-board">${escHtml(item.board || 'CBSE')}</span>
+                    <span class="pill pill-cls">Class ${escHtml(item.class_level)} &bull; ${escHtml(item.subject)}</span>
+                    <span class="pill pill-marks">${escHtml(item.question_type || 'MCQ')}</span>
+                    <span class="pill pill-custom">${item.source === 'bank' ? 'Descriptive Bank' : 'CBT Question Table'}</span>
+                    ${diagBadge}
+                  </div>
+                  <div style="font-weight:700;font-size:0.93rem;">Q${idx + 1}. ${escHtml(item.question)}</div>
+                  ${item.chapter ? `<div style="font-size:0.77rem;color:#64748b;margin-top:2px;">Chapter: ${escHtml(item.chapter)}</div>` : ''}
+                </div>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteQuestion(${item.id}, '${item.source}')"><i class="fas fa-trash"></i> Delete</button>
+              </div>
+              ${optsHtml}
+              ${item.answer ? `<div style="margin-top:8px;font-size:0.82rem;color:#166534;"><strong>Answer:</strong> ${escHtml(item.answer)}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        box.innerHTML = `<div class="empty-state">${escHtml(err.message)}</div>`;
+      }
+    }
+
+    function openAddQuestionModal() {
+      document.getElementById('aqBoard').value = document.getElementById('qFilterBoard').value || 'CBSE';
+      document.getElementById('aqClass').value = document.getElementById('qFilterClass').value || '10';
+      document.getElementById('aqSubject').value = document.getElementById('qFilterSubject').value.trim() || 'Science';
+      document.getElementById('aqChapter').value = document.getElementById('qFilterChapter').value.trim();
+      document.getElementById('aqType').value = 'MCQ';
+      document.getElementById('aqCustomType').value = '';
+      document.getElementById('aqText').value = '';
+      document.getElementById('aqOptA').value = '';
+      document.getElementById('aqOptB').value = '';
+      document.getElementById('aqOptC').value = '';
+      document.getElementById('aqOptD').value = '';
+      document.getElementById('aqAnswer').value = '';
+      document.getElementById('aqExplanation').value = '';
+      document.getElementById('aqDiagramPreset').value = '';
+      document.getElementById('aqDiagramJson').value = '';
+      toggleAqOptions();
+      openModal('questionModal');
+    }
+
+    function toggleAqOptions() {
+      const qt = document.getElementById('aqType').value;
+      const customEl = document.getElementById('aqCustomType');
+      if (customEl) {
+        customEl.style.display = qt === '__other__' ? 'block' : 'none';
+        if (qt === '__other__') customEl.focus();
+      }
+      document.getElementById('aqOptionsBox').style.display = ['MCQ', 'AR'].includes(qt) ? 'grid' : 'none';
+    }
+
+    function applyDiagramPreset(idx) {
+      if (idx === '') return;
+      const preset = DIAGRAM_PRESETS[Number(idx)];
+      if (preset && preset.example) {
+        document.getElementById('aqDiagramJson').value = JSON.stringify(preset.example, null, 2);
+      }
+    }
+
+    async function saveNewQuestion() {
+      let qt = document.getElementById('aqType').value;
+      if (qt === '__other__') {
+        qt = document.getElementById('aqCustomType').value.trim();
+        if (!qt) {
+          if (typeof usToast === 'function') usToast('Please enter the custom question type.', 'error');
+          else alert('Please enter the custom question type.');
+          return;
+        }
+      }
+      const options = ['MCQ', 'AR'].includes(qt)
+        ? [document.getElementById('aqOptA').value.trim(), document.getElementById('aqOptB').value.trim(), document.getElementById('aqOptC').value.trim(), document.getElementById('aqOptD').value.trim()].filter(Boolean)
+        : [];
+      const payload = {
+        board: document.getElementById('aqBoard').value,
+        class_level: document.getElementById('aqClass').value,
+        subject: document.getElementById('aqSubject').value.trim(),
+        chapter: document.getElementById('aqChapter').value.trim(),
+        question_type: qt,
+        question: document.getElementById('aqText').value.trim(),
+        options,
+        answer: document.getElementById('aqAnswer').value.trim(),
+        explanation: document.getElementById('aqExplanation').value.trim(),
+        diagram: document.getElementById('aqDiagramJson').value.trim()
+      };
+      const btn = document.getElementById('saveAqBtn');
+      if (typeof usBtnLoading === 'function') usBtnLoading(btn, true, 'Saving...');
+      try {
+        const data = await apiFetch('/api/admin/curriculum_questions/add', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        closeModal('questionModal');
+        if (typeof usToast === 'function') usToast(data.message || 'Question saved!', 'success');
+        await loadQuestions();
+        await loadBlueprints();
+      } catch (err) {
+        if (typeof usToast === 'function') usToast(err.message, 'error');
+        else alert(err.message);
+      } finally {
+        if (typeof usBtnLoading === 'function') usBtnLoading(btn, false);
+      }
+    }
+
+    async function deleteQuestion(qid, source) {
+      const ok = typeof usConfirm === 'function'
+        ? await usConfirm('Delete Question', 'Permanently delete this question from the database?')
+        : confirm('Delete this question?');
+      if (!ok) return;
+      try {
+        await apiFetch(`/api/admin/curriculum_questions/${qid}?source=${encodeURIComponent(source)}`, { method: 'DELETE' });
+        if (typeof usToast === 'function') usToast('Question deleted', 'success');
+        await loadQuestions();
+        await loadBlueprints();
+      } catch (err) {
+        if (typeof usToast === 'function') usToast(err.message, 'error');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadBlueprints();
+    });
+  </script>
+</body>
+</html>

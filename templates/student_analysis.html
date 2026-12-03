@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Response &amp; Solution Analysis - {{ paper.filename }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- MathJax for formula rendering -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+    <style>
+        :root {
+            --primary: #1a237e;
+            --primary-accent: #2563eb;
+            --success: #16a34a;
+            --success-light: #f0fdf4;
+            --success-border: #86efac;
+            --danger: #dc2626;
+            --danger-light: #fef2f2;
+            --danger-border: #fca5a5;
+            --unattempted: #64748b;
+            --unattempted-light: #f1f5f9;
+            --unattempted-border: #cbd5e1;
+            --dark: #0f172a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body.exam-body {
+            font-family: 'Poppins', sans-serif;
+            background: #f1f5f9;
+            color: #0f172a;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 74px; /* Space for fixed footer */
+            user-select: text; /* Allow students to read and copy explanations */
+        }
+
+        /* ── EXAM HEADER (Matches exam.html) ────────────────────────── */
+        .exam-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 24px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.25);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-title .logo-ph {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 1rem;
+        }
+
+        .header-title h1 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.2;
+        }
+
+        .header-title h1 span {
+            font-size: 0.7rem;
+            color: #a5b4fc;
+            display: block;
+            font-weight: 500;
+        }
+
+        .header-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .header-chip {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .score-pill {
+            background: rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .score-pill i {
+            color: #ffd54f;
+        }
+
+        .question-progress {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #ffffff;
+        }
+
+        /* ── EXAM MAIN (2-Column CBT Layout) ────────────────────────── */
+        .exam-main {
+            display: flex;
+            flex: 1;
+            padding: 16px 24px;
+            gap: 18px;
+            max-width: 1440px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* ── LEFT: QUESTION PANEL ───────────────────────────────────── */
+        .question-panel {
+            flex: 3;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 24px 28px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            min-height: 520px;
+        }
+
+        .question-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+            border-bottom: 1.5px solid #f1f5f9;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .question-count {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .status-badge {
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 4px 14px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            letter-spacing: 0.02em;
+        }
+
+        .status-badge.correct { background: var(--success-light); color: var(--success); border: 1px solid var(--success-border); }
+        .status-badge.wrong { background: var(--danger-light); color: var(--danger); border: 1px solid var(--danger-border); }
+        .status-badge.unattempted { background: var(--unattempted-light); color: var(--unattempted); border: 1px solid var(--unattempted-border); }
+
+        .question-text {
+            font-size: 1.15rem;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            color: #0f172a;
+            font-weight: 500;
+        }
+
+        .question-image {
+            max-width: 100%;
+            max-height: 320px;
+            border-radius: 10px;
+            margin: 12px 0 18px;
+            display: block;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* ── OPTIONS LIST (Matches exam.html) ───────────────────────── */
+        .options {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 18px;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            background: #f8fafc;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .option-letter {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: #334155;
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .option-content {
+            flex: 1;
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #1e293b;
+        }
+
+        .user-tag {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 12px;
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+            margin-left: auto;
+            flex-shrink: 0;
+            align-self: center;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Selected by student state */
+        .option-item.selected {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .option-item.selected .option-letter {
+            background: #3b82f6;
+            color: #ffffff;
+        }
+
+        /* Revealed states after clicking eye icon */
+        .options.revealed .option-item.is-correct {
+            border-color: var(--success) !important;
+            background: var(--success-light) !important;
+        }
+
+        .options.revealed .option-item.is-correct .option-letter {
+            background: var(--success) !important;
+            color: #ffffff !important;
+        }
+
+        .options.revealed .option-item.selected.is-wrong {
+            border-color: var(--danger) !important;
+            background: var(--danger-light) !important;
+        }
+
+        .options.revealed .option-item.selected.is-wrong .option-letter {
+            background: var(--danger) !important;
+            color: #ffffff !important;
+        }
+
+        .options.revealed .option-item.selected.is-wrong .user-tag {
+            background: #fee2e2;
+            color: #991b1b;
+            border-color: #fca5a5;
+        }
+
+        /* ── Non-MCQ Displays (Fill Blank / Typed) ─────────────────── */
+        .typed-summary-box {
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .typed-label {
+            font-size: 0.85rem;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .typed-val {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 2px;
+        }
+
+        /* ── SHOW ANSWER BUTTON (With Eye Icon) ─────────────────────── */
+        .show-answer-area {
+            margin-top: auto;
+            padding-top: 16px;
+            border-top: 1.5px dashed #e2e8f0;
+        }
+
+        .btn-show-answer {
+            background: #ffffff;
+            border: 2px solid var(--primary-accent);
+            color: var(--primary-accent);
+            padding: 10px 22px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.25s ease;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08);
+        }
+
+        .btn-show-answer:hover {
+            background: var(--primary-accent);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+            transform: translateY(-1px);
+        }
+
+        .btn-show-answer.active {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+            color: #475569;
+            box-shadow: none;
+        }
+
+        /* ── ANSWER & ANALYSIS BOX ─────────────────────────────────── */
+        .analysis-box {
+            display: none;
+            margin-top: 16px;
+            padding: 18px 22px;
+            background: #f8fafc;
+            border-radius: 14px;
+            border: 1.5px solid #e2e8f0;
+            border-left: 5px solid var(--success);
+            animation: slideDown 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .correct-banner {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--success);
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .correct-banner .correct-badge-pill {
+            background: var(--success);
+            color: #ffffff;
+            font-size: 0.85rem;
+            padding: 3px 12px;
+            border-radius: 20px;
+        }
+
+        .solution-content {
+            font-size: 0.92rem;
+            line-height: 1.65;
+            color: #334155;
+        }
+
+        .solution-content strong {
+            color: #0f172a;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .no-explanation {
+            font-size: 0.85rem;
+            font-style: italic;
+            color: #94a3b8;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ── RIGHT: QUESTION PALETTE ────────────────────────────────── */
+        .palette-panel {
+            flex: 1;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+            border: 1px solid #e2e8f0;
+            position: sticky;
+            top: 76px;
+            max-height: calc(100vh - 170px);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .palette-panel h4 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .palette-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .palette-btn {
+            aspect-ratio: 1;
+            border-radius: 10px;
+            border: 2px solid transparent;
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            color: #ffffff;
+        }
+
+        .palette-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+        }
+
+        .palette-btn.correct { background: var(--success); }
+        .palette-btn.wrong { background: var(--danger); }
+        .palette-btn.unattempted { background: #94a3b8; }
+
+        .palette-btn.current {
+            border-color: #1e1b4b;
+            box-shadow: 0 0 0 3px rgba(30, 27, 75, 0.35);
+            transform: scale(1.05);
+        }
+
+        /* Legend */
+        .legend {
+            margin-top: auto;
+            padding-top: 14px;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        .legend-box {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        /* ── FIXED EXAM FOOTER (Matches exam.html) ─────────────────── */
+        .exam-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            padding: 12px 28px;
+            box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .footer-nav {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-footer {
+            padding: 10px 24px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border: none;
+        }
+
+        .btn-back {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1.5px solid #cbd5e1;
+        }
+
+        .btn-back:hover:not(:disabled) {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .btn-back:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, var(--primary-accent) 0%, #1d4ed8 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-next:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+        }
+
+        .btn-next:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-close {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+        }
+
+        .btn-close:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(220, 38, 38, 0.35);
+            color: #ffffff;
+        }
+
+        /* ── MOBILE PALETTE DRAWER & TOGGLE ─────────────────────────── */
+        .palette-toggle-btn {
+            display: none;
+            position: fixed;
+            bottom: 84px;
+            right: 20px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            box-shadow: 0 6px 20px rgba(26, 35, 126, 0.35);
+            z-index: 70;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .palette-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 80;
+        }
+
+        .mobile-palette {
+            display: none;
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: #ffffff;
+            border-radius: 20px 20px 0 0;
+            padding: 20px;
+            max-height: 70vh;
+            overflow-y: auto;
+            z-index: 90;
+            box-shadow: 0 -8px 30px rgba(0,0,0,0.2);
+        }
+
+        .mobile-palette .close-btn {
+            position: absolute;
+            top: 14px;
+            right: 18px;
+            background: none;
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            color: #64748b;
+        }
+
+        @media (max-width: 900px) {
+            .palette-panel { display: none; }
+            .palette-toggle-btn { display: flex; }
+            .exam-main { padding: 12px; }
+            .question-panel { padding: 18px; }
+            .exam-header { padding: 10px 14px; }
+            .exam-footer { padding: 10px 14px; }
+            .btn-footer { padding: 9px 18px; font-size: 0.85rem; }
+        }
+    </style>
+    {{ theme_style_tag|safe }}
+</head>
+<body class="exam-body">
+
+    <!-- ── EXAM HEADER ────────────────────────────────────────────── -->
+    <div class="exam-header">
+        <div class="header-left">
+            <div class="header-title">
+                <div class="logo-ph"><i class="fas fa-file-waveform"></i></div>
+                <div>
+                    <h1>Response &amp; Solution Analysis</h1>
+                    <span>{{ paper.filename or 'Computer Based Test' }}</span>
+                </div>
+            </div>
+            <div class="header-info">
+                <span class="header-chip"><i class="fas fa-user-circle"></i> {{ student.name }} ({{ student.student_id }})</span>
+                <span class="header-chip"><i class="fas fa-graduation-cap"></i> Class {{ student.class }}{% if student.section %}-{{ student.section }}{% endif %}</span>
+                <span class="header-chip"><i class="fas fa-book"></i> {{ student.subject }}</span>
+                {% if student.test_no %}
+                <span class="header-chip"><i class="fas fa-file-alt"></i> {{ student.test_no }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="header-right">
+            <div class="score-pill">
+                <i class="fas fa-trophy"></i>
+                <span>Score: {{ summary.correct }}/{{ summary.total }} ({{ summary.accuracy }}%)</span>
+            </div>
+            <div class="question-progress">
+                <i class="fas fa-list-ol"></i>
+                <span id="headerProgress">Q 1/{{ summary.total }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── EXAM MAIN (CBT Layout) ─────────────────────────────────── -->
+    <div class="exam-main">
+        <!-- Question Panel -->
+        <div class="question-panel" id="questionPanel">
+            <div class="question-header">
+                <div class="question-count">
+                    Question Number <span id="qNumDisplay">1</span> of {{ summary.total }}
+                </div>
+                <div id="qStatusBadge" class="status-badge correct">
+                    <i class="fas fa-check-circle"></i> Correct
+                </div>
+            </div>
+
+            <!-- Question Text -->
+            <div id="qText" class="question-text tex2jax_process"></div>
+
+            <!-- Optional Image -->
+            <img id="qImage" class="question-image" style="display:none;" alt="Question Diagram">
+
+            <!-- MCQ Options Container -->
+            <div id="optionsContainer" class="options"></div>
+
+            <!-- Non-MCQ Response Box -->
+            <div id="typedContainer" class="typed-summary-box" style="display:none;">
+                <div>
+                    <div class="typed-label">Your Submitted Response:</div>
+                    <div id="typedResponseVal" class="typed-val"></div>
+                </div>
+                <div id="typedStatusTag" class="status-badge"></div>
+            </div>
+
+            <!-- Below Question: Button Show Answer as Eye Icon -->
+            <div class="show-answer-area">
+                <button type="button" id="btnShowAnswer" class="btn-show-answer" onclick="toggleShowAnswer()">
+                    <i class="fas fa-eye"></i> <span id="showAnswerBtnLabel">Show Answer</span>
+                </button>
+
+                <!-- Answer & Analysis Box (Revealed when eye icon is clicked) -->
+                <div id="analysisBox" class="analysis-box">
+                    <div class="correct-banner">
+                        <i class="fas fa-circle-check"></i>
+                        <span>Correct Answer:</span>
+                        <span id="correctAnswerDisplay" class="correct-badge-pill"></span>
+                    </div>
+                    <div class="solution-content">
+                        <strong><i class="fas fa-lightbulb" style="color:#f59e0b;"></i> Solution &amp; Analysis:</strong>
+                        <div id="explanationDisplay" class="tex2jax_process" style="margin-top:4px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Desktop Palette Panel (Right) -->
+        <div class="palette-panel" id="desktopPalette">
+            <h4><i class="fas fa-th-large"></i> Question Palette</h4>
+            <div id="paletteGrid" class="palette-grid"></div>
+
+            <div class="legend">
+                <div class="legend-item">
+                    <span class="legend-box" style="background:var(--success)"></span> Correct ({{ summary.correct }})
+                </div>
+                <div class="legend-item">
+                    <span class="legend-box" style="background:var(--danger)"></span> Incorrect ({{ summary.wrong }})
+                </div>
+                <div class="legend-item">
+                    <span class="legend-box" style="background:var(--unattempted)"></span> Not Attempted ({{ summary.unattempted }})
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── COMPACT EXAM FOOTER (Back, Next, Close) ────────────────── -->
+    <div class="exam-footer">
+        <div class="footer-nav">
+            <button type="button" id="btnPrev" class="btn-footer btn-back" onclick="navigateQuestion(-1)">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <button type="button" id="btnNext" class="btn-footer btn-next" onclick="navigateQuestion(1)">
+                Next <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+
+        <div>
+            <a href="{{ url_for('submitted') }}" class="btn-footer btn-close">
+                <i class="fas fa-times-circle"></i> Close
+            </a>
+        </div>
+    </div>
+
+    <!-- Mobile Palette Floating Button & Drawer -->
+    <button type="button" class="palette-toggle-btn" id="paletteToggleBtn" onclick="toggleMobilePalette(true)" title="Open Question Palette">
+        <i class="fas fa-th-large"></i>
+    </button>
+
+    <div class="palette-overlay" id="paletteOverlay" onclick="toggleMobilePalette(false)"></div>
+    <div class="mobile-palette" id="mobilePalette">
+        <button type="button" class="close-btn" onclick="toggleMobilePalette(false)">&times;</button>
+        <h4 style="margin-bottom:14px;"><i class="fas fa-th-large"></i> Question Palette</h4>
+        <div id="mobilePaletteGrid" class="palette-grid"></div>
+        <div class="legend" style="margin-top:16px;">
+            <div class="legend-item">
+                <span class="legend-box" style="background:var(--success)"></span> Correct ({{ summary.correct }})
+            </div>
+            <div class="legend-item">
+                <span class="legend-box" style="background:var(--danger)"></span> Incorrect ({{ summary.wrong }})
+            </div>
+            <div class="legend-item">
+                <span class="legend-box" style="background:var(--unattempted)"></span> Not Attempted ({{ summary.unattempted }})
+            </div>
+        </div>
+    </div>
+
+    <!-- Questions Data & Client Engine -->
+    <script>
+        const questions = {{ analysis_items|tojson|safe }};
+        const totalQuestions = questions.length;
+        let currentIndex = 0;
+        const answerVisibility = {}; // stores whether answer is visible for question i
+
+        function init() {
+            buildPalette(document.getElementById('paletteGrid'));
+            buildPalette(document.getElementById('mobilePaletteGrid'));
+            renderQuestion(0);
+        }
+
+        function buildPalette(container) {
+            if (!container) return;
+            container.innerHTML = '';
+            questions.forEach((q, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `palette-btn ${q.status}`;
+                btn.id = `pal-btn-${idx}`;
+                btn.textContent = idx + 1;
+                btn.title = `Question ${idx + 1} (${q.status})`;
+                btn.onclick = () => {
+                    renderQuestion(idx);
+                    toggleMobilePalette(false);
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderQuestion(index) {
+            if (index < 0 || index >= totalQuestions) return;
+            currentIndex = index;
+            const q = questions[index];
+
+            // Header progress
+            document.getElementById('headerProgress').textContent = `Q ${index + 1}/${totalQuestions}`;
+            document.getElementById('qNumDisplay').textContent = index + 1;
+
+            // Status Badge
+            const badge = document.getElementById('qStatusBadge');
+            badge.className = `status-badge ${q.status}`;
+            if (q.status === 'correct') {
+                badge.innerHTML = '<i class="fas fa-check-circle"></i> Correct';
+            } else if (q.status === 'wrong') {
+                badge.innerHTML = '<i class="fas fa-times-circle"></i> Incorrect';
+            } else {
+                badge.innerHTML = '<i class="fas fa-minus-circle"></i> Not Attempted';
+            }
+
+            // Question Text
+            document.getElementById('qText').innerHTML = q.question;
+
+            // Optional Image
+            const imgEl = document.getElementById('qImage');
+            if (q.image_path) {
+                imgEl.src = '/static/' + q.image_path;
+                imgEl.style.display = 'block';
+            } else {
+                imgEl.style.display = 'none';
+            }
+
+            // Options / Response Area
+            const optContainer = document.getElementById('optionsContainer');
+            const typedContainer = document.getElementById('typedContainer');
+
+            if (q.question_type === 'MCQ' || q.question_type === 'Assertion-Reason') {
+                typedContainer.style.display = 'none';
+                optContainer.style.display = 'grid';
+                optContainer.innerHTML = '';
+
+                const isRevealed = !!answerVisibility[index];
+                if (isRevealed) {
+                    optContainer.classList.add('revealed');
+                } else {
+                    optContainer.classList.remove('revealed');
+                }
+
+                // Determine correct option letter (A, B, C, D)
+                const corRaw = (q.correct_answer || '').trim().toUpperCase();
+                let corLetter = '';
+                if (['A','B','C','D'].includes(corRaw)) {
+                    corLetter = corRaw;
+                } else if (corRaw.startsWith('OPTION_') || corRaw.startsWith('OPTION ')) {
+                    corLetter = corRaw.replace('OPTION_', '').replace('OPTION ', '').trim();
+                }
+
+                const userSel = (q.selected_option || '').trim().toUpperCase();
+
+                ['A', 'B', 'C', 'D'].forEach(letter => {
+                    const optText = (q.options && q.options[letter]) || '';
+                    const optImg = (q.option_images && q.option_images[letter]) || '';
+                    if (!optText && !optImg) return;
+
+                    const item = document.createElement('div');
+                    item.className = 'option-item';
+                    item.dataset.letter = letter;
+
+                    const isUserChoice = (userSel === letter);
+                    const isCorrect = (corLetter === letter);
+
+                    if (isUserChoice) {
+                        item.classList.add('selected');
+                        if (isRevealed && !isCorrect) {
+                            item.classList.add('is-wrong');
+                        }
+                    }
+                    if (isRevealed && isCorrect) {
+                        item.classList.add('is-correct');
+                    }
+
+                    let optBody = '';
+                    if (optText) {
+                        optBody += `<div class="tex2jax_process" style="line-height:1.6;">${optText}</div>`;
+                    }
+                    if (optImg) {
+                        const imgPath = (optImg.startsWith('http') || optImg.startsWith('/')) ? optImg : `/static/${optImg}`;
+                        optBody += `
+                            <div class="analysis-opt-img" style="margin-top:6px;">
+                                <a href="${imgPath}" target="_blank" onclick="event.stopPropagation();">
+                                    <img src="${imgPath}" alt="Option ${letter}" style="max-height:130px;max-width:100%;border-radius:6px;border:1px solid #cbd5e1;cursor:zoom-in;display:block;background:#fff;">
+                                </a>
+                            </div>
+                        `;
+                    }
+
+                    item.innerHTML = `
+                        <div class="option-letter">${letter}</div>
+                        <div class="option-content" style="flex:1;">${optBody}</div>
+                        ${isUserChoice ? '<span class="user-tag"><i class="fas fa-user-check"></i> Your Choice</span>' : ''}
+                    `;
+                    optContainer.appendChild(item);
+                });
+            } else {
+                // Non-MCQ question (Fill in Blank, True/False, One-Word)
+                optContainer.style.display = 'none';
+                typedContainer.style.display = 'flex';
+                document.getElementById('typedResponseVal').textContent = q.selected_option || '— (Not Attempted)';
+                const tTag = document.getElementById('typedStatusTag');
+                tTag.className = `status-badge ${q.status}`;
+                tTag.textContent = q.status.toUpperCase();
+            }
+
+            // Answer Box & Eye Button State
+            const isRevealed = !!answerVisibility[index];
+            updateAnswerBoxState(isRevealed, q);
+
+            // Update Palette Active Class
+            document.querySelectorAll('.palette-btn').forEach(btn => btn.classList.remove('current'));
+            const dBtn = document.getElementById(`pal-btn-${index}`);
+            if (dBtn) dBtn.classList.add('current');
+
+            // Footer Button States
+            document.getElementById('btnPrev').disabled = (index === 0);
+            const btnNext = document.getElementById('btnNext');
+            if (index === totalQuestions - 1) {
+                btnNext.disabled = true;
+            } else {
+                btnNext.disabled = false;
+            }
+
+            // MathJax re-render if available
+            if (window.MathJax && window.MathJax.typesetPromise) {
+                window.MathJax.typesetPromise();
+            }
+        }
+
+        function toggleShowAnswer() {
+            const isRevealed = !answerVisibility[currentIndex];
+            answerVisibility[currentIndex] = isRevealed;
+            const q = questions[currentIndex];
+            updateAnswerBoxState(isRevealed, q);
+
+            // Update MCQ options highlight
+            const optContainer = document.getElementById('optionsContainer');
+            if (isRevealed) {
+                optContainer.classList.add('revealed');
+                const corRaw = (q.correct_answer || '').trim().toUpperCase();
+                let corLetter = '';
+                if (['A','B','C','D'].includes(corRaw)) {
+                    corLetter = corRaw;
+                } else if (corRaw.startsWith('OPTION_') || corRaw.startsWith('OPTION ')) {
+                    corLetter = corRaw.replace('OPTION_', '').replace('OPTION ', '').trim();
+                }
+
+                optContainer.querySelectorAll('.option-item').forEach(item => {
+                    const l = item.dataset.letter;
+                    if (l === corLetter) item.classList.add('is-correct');
+                    if (item.classList.contains('selected') && l !== corLetter) item.classList.add('is-wrong');
+                });
+            } else {
+                optContainer.classList.remove('revealed');
+                optContainer.querySelectorAll('.option-item').forEach(item => {
+                    item.classList.remove('is-correct', 'is-wrong');
+                });
+            }
+        }
+
+        function updateAnswerBoxState(isRevealed, q) {
+            const btn = document.getElementById('btnShowAnswer');
+            const lbl = document.getElementById('showAnswerBtnLabel');
+            const icon = btn.querySelector('i');
+            const box = document.getElementById('analysisBox');
+
+            if (isRevealed) {
+                btn.classList.add('active');
+                lbl.textContent = 'Hide Answer';
+                icon.className = 'fas fa-eye-slash';
+                box.style.display = 'block';
+
+                document.getElementById('correctAnswerDisplay').textContent = q.correct_answer || '—';
+                const expEl = document.getElementById('explanationDisplay');
+                if (q.explanation && q.explanation.trim() && !q.explanation.toLowerCase().includes('explanation not available')) {
+                    expEl.innerHTML = q.explanation;
+                } else {
+                    expEl.innerHTML = '<span style="color:#64748b; font-style:italic;"><i class="fas fa-spinner fa-spin"></i> Generating explanation...</span>';
+                    fetch('/api/question/' + q.id + '/explanation')
+                        .then(r => r.json())
+                        .then(data => {
+                            if (data.status === 'success' && data.explanation && !data.explanation.toLowerCase().includes('explanation not available')) {
+                                q.explanation = data.explanation;
+                                expEl.innerHTML = q.explanation;
+                                if (window.MathJax && window.MathJax.typesetPromise) {
+                                    window.MathJax.typesetPromise([expEl]).catch(err => console.warn(err));
+                                }
+                            } else {
+                                expEl.innerHTML = '<span class="no-explanation"><i class="fas fa-info-circle"></i> Explanation not available</span>';
+                            }
+                        })
+                        .catch(err => {
+                            expEl.innerHTML = '<span class="no-explanation"><i class="fas fa-info-circle"></i> Explanation not available</span>';
+                        });
+                }
+
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    window.MathJax.typesetPromise();
+                }
+            } else {
+                btn.classList.remove('active');
+                lbl.textContent = 'Show Answer';
+                icon.className = 'fas fa-eye';
+                box.style.display = 'none';
+            }
+        }
+
+        function navigateQuestion(delta) {
+            const newIndex = currentIndex + delta;
+            if (newIndex >= 0 && newIndex < totalQuestions) {
+                renderQuestion(newIndex);
+            }
+        }
+
+        function toggleMobilePalette(show) {
+            const overlay = document.getElementById('paletteOverlay');
+            const drawer = document.getElementById('mobilePalette');
+            if (show) {
+                overlay.style.display = 'block';
+                drawer.style.display = 'block';
+            } else {
+                overlay.style.display = 'none';
+                drawer.style.display = 'none';
+            }
+        }
+
+        // Keyboard navigation (Left/Right arrows)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') navigateQuestion(-1);
+            if (e.key === 'ArrowRight') navigateQuestion(1);
+        });
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

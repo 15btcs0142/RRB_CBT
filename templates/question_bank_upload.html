@@ -10,95 +10,174 @@
 *{margin:0;padding:0;box-sizing:border-box;}
 :root{--primary:#1a237e;--primary-light:#3949ab;--accent:#10b981;--danger:#dc2626;--warn:#f59e0b;--bg:#f0f4f8;--card:#fff;--border:#e2e8f0;--text:#1e293b;--muted:#64748b;--radius:16px;--shadow:0 4px 20px rgba(0,0,0,.06);}
 body{font-family:'Poppins',sans-serif;background:var(--bg);min-height:100vh;padding:32px 16px;color:var(--text);}
-.container{max-width:740px;margin:0 auto;}
-.page-header{text-align:center;margin-bottom:32px;}
-.page-header h1{font-size:2rem;font-weight:700;color:var(--primary);display:flex;align-items:center;justify-content:center;gap:12px;}
-.page-header h1 i{background:linear-gradient(135deg,var(--primary),var(--primary-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
-.page-header p{color:var(--muted);margin-top:6px;font-size:.95rem;}
-.breadcrumb{display:flex;align-items:center;gap:8px;margin-bottom:24px;font-size:.85rem;color:var(--muted);}
+.container{max-width:760px;margin:0 auto;}
+.page-header{text-align:center;margin-bottom:28px;}
+.page-header h1{font-size:1.8rem;font-weight:700;color:var(--primary);display:flex;align-items:center;justify-content:center;gap:12px;}
+.page-header p{color:var(--muted);margin-top:6px;font-size:.92rem;}
+.breadcrumb{display:flex;align-items:center;gap:8px;margin-bottom:22px;font-size:.85rem;color:var(--muted);}
 .breadcrumb a{color:var(--primary-light);text-decoration:none;}
-.breadcrumb a:hover{text-decoration:underline;}
-.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px;}
-.alert{padding:12px 16px;border-radius:10px;margin-bottom:20px;font-size:.9rem;display:flex;align-items:center;gap:10px;}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px;}
+.alert{padding:12px 16px;border-radius:10px;margin-bottom:18px;font-size:.9rem;display:flex;align-items:center;gap:10px;}
 .alert-danger{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;}
 .alert-success{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;}
-.form-group{margin-bottom:22px;}
+
+/* Cascade steps */
+.step-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.step-badge{width:22px;height:22px;border-radius:50%;background:var(--primary);color:#fff;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.step-badge.done{background:var(--accent);}
+.step-label-txt{font-weight:600;font-size:.82rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+
+.form-group{margin-bottom:18px;}
 .form-group label{display:block;font-weight:600;font-size:.875rem;color:var(--text);margin-bottom:8px;}
 .form-group label span.required{color:var(--danger);}
-.form-group select,.form-group input[type=text],.form-group input[type=file]{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:.9rem;color:var(--text);background:#fff;transition:border-color .2s,box-shadow .2s;outline:none;}
+.form-group select,.form-group input[type=text]{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:.9rem;color:var(--text);background:#fff;transition:border-color .2s,box-shadow .2s;outline:none;}
 .form-group select:focus,.form-group input:focus{border-color:var(--primary-light);box-shadow:0 0 0 3px rgba(57,73,171,.1);}
+.form-group select:disabled{background:#f1f5f9;color:var(--muted);cursor:not-allowed;}
 .form-group .hint{font-size:.78rem;color:var(--muted);margin-top:5px;}
 .row-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
-.drop-zone{border:2px dashed var(--border);border-radius:12px;padding:40px 20px;text-align:center;cursor:pointer;transition:all .25s;background:#fafbfc;}
+@media(max-width:560px){.row-2{grid-template-columns:1fr;}}
+
+/* Chapter combo */
+.chapter-combo{position:relative;}
+#chapter-suggestions{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;border:1.5px solid var(--primary-light);border-radius:0 0 10px 10px;max-height:180px;overflow-y:auto;z-index:100;box-shadow:0 8px 20px rgba(0,0,0,.1);}
+#chapter-suggestions li{padding:9px 14px;cursor:pointer;font-size:.88rem;list-style:none;border-bottom:1px solid var(--border);}
+#chapter-suggestions li:hover{background:var(--bg);}
+#topic-suggestions{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;border:1.5px solid var(--primary-light);border-radius:0 0 10px 10px;max-height:160px;overflow-y:auto;z-index:100;box-shadow:0 8px 20px rgba(0,0,0,.1);}
+#topic-suggestions li{padding:8px 14px;cursor:pointer;font-size:.85rem;list-style:none;border-bottom:1px solid var(--border);}
+#topic-suggestions li:hover{background:var(--bg);}
+
+/* File upload zones */
+.upload-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+.upload-tab{padding:9px 18px;border-radius:10px;border:2px solid var(--border);background:var(--bg);font-family:inherit;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:7px;color:var(--muted);}
+.upload-tab.active{border-color:var(--primary-light);background:#eff6ff;color:var(--primary);}
+.upload-zone-group{display:none;}
+.upload-zone-group.active{display:block;}
+.drop-zone{border:2px dashed var(--border);border-radius:12px;padding:36px 20px;text-align:center;cursor:pointer;transition:all .25s;background:#fafbfc;}
 .drop-zone.drag-over,.drop-zone:hover{border-color:var(--primary-light);background:#eef2ff;}
-.drop-zone i{font-size:2.5rem;color:var(--primary-light);margin-bottom:12px;}
-.drop-zone .dz-text{font-size:.95rem;color:var(--muted);}
-.drop-zone .dz-selected{font-size:.9rem;color:var(--accent);font-weight:600;margin-top:8px;}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 28px;border-radius:10px;font-family:inherit;font-size:.95rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;}
+.drop-zone i{font-size:2.4rem;color:var(--primary-light);margin-bottom:10px;}
+.drop-zone .dz-text{font-size:.92rem;color:var(--muted);}
+.drop-zone .dz-sub{font-size:.78rem;color:var(--muted);margin-top:4px;}
+.drop-zone .dz-selected{font-size:.88rem;color:var(--accent);font-weight:600;margin-top:8px;}
+
+.info-box{background:linear-gradient(135deg,#eff6ff,#e0f2fe);border:1px solid #bae6fd;border-radius:12px;padding:14px 18px;margin-bottom:22px;font-size:.875rem;color:#0369a1;}
+.info-box h4{font-weight:700;margin-bottom:5px;display:flex;align-items:center;gap:8px;}
+.info-box ul{padding-left:18px;margin-top:5px;}
+.info-box ul li{margin-bottom:3px;}
+
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 26px;border-radius:10px;font-family:inherit;font-size:.92rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;}
 .btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;box-shadow:0 4px 12px rgba(26,35,126,.25);}
 .btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(26,35,126,.35);}
 .btn-secondary{background:var(--bg);color:var(--text);border:1.5px solid var(--border);}
 .btn-secondary:hover{background:var(--border);}
-.btn-row{display:flex;gap:12px;justify-content:flex-end;margin-top:28px;}
-.chapter-combo{position:relative;}
-#chapter-suggestions{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;border:1.5px solid var(--primary-light);border-radius:0 0 10px 10px;max-height:180px;overflow-y:auto;z-index:100;box-shadow:0 8px 20px rgba(0,0,0,.1);}
-#chapter-suggestions li{padding:9px 14px;cursor:pointer;font-size:.9rem;list-style:none;border-bottom:1px solid var(--border);}
-#chapter-suggestions li:hover{background:var(--bg);}
-.info-box{background:linear-gradient(135deg,#eff6ff,#e0f2fe);border:1px solid #bae6fd;border-radius:12px;padding:16px 20px;margin-bottom:24px;font-size:.875rem;color:#0369a1;}
-.info-box h4{font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+.btn-row{display:flex;gap:12px;justify-content:flex-end;margin-top:24px;}
+
+/* Preview section */
+.preview-section{display:none;margin-top:24px;border-top:2px solid var(--border);padding-top:20px;}
+.preview-section.show{display:block;}
+.preview-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+.preview-header h3{font-size:1rem;font-weight:700;color:var(--primary);display:flex;align-items:center;gap:8px;}
+.preview-q-list{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow-y:auto;}
+.preview-q-item{background:#f8fafc;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;}
+.preview-q-item .pq-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.preview-q-item .pq-num{font-weight:700;color:var(--primary);font-size:.82rem;}
+.q-badge{padding:3px 9px;border-radius:20px;font-size:.72rem;font-weight:700;}
+.badge-mcq{background:#dbeafe;color:#1d4ed8;}
+.badge-num{background:#fef3c7;color:#92400e;}
+.badge-desc{background:#f3e8ff;color:#6b21a8;}
+.badge-code{background:#ecfdf5;color:#065f46;}
+.pq-text{font-size:.85rem;line-height:1.6;}
+.pq-opts{margin-top:6px;display:grid;grid-template-columns:1fr 1fr;gap:3px;}
+.pq-opts span{background:#fff;border:1px solid var(--border);padding:3px 7px;border-radius:5px;font-size:.75rem;}
+.pq-ans{font-size:.78rem;color:var(--accent);font-weight:600;margin-top:5px;}
+.preview-chk-row{display:flex;align-items:center;gap:8px;margin-top:6px;}
+.preview-chk-row input{accent-color:var(--accent);}
+.preview-chk-row label{font-size:.78rem;color:var(--muted);font-weight:600;}
+
+.toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:#fff;padding:12px 20px;border-radius:12px;font-size:.875rem;font-weight:500;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,.2);transform:translateY(80px);opacity:0;transition:all .3s;}
+.toast.show{transform:translateY(0);opacity:1;}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
 </style>
+    {{ theme_style_tag|safe }}
 </head>
 <body>
 <div class="container">
   <div class="breadcrumb">
     <a href="/question-bank"><i class="fas fa-database"></i> Question Bank</a>
     <i class="fas fa-chevron-right" style="font-size:.7rem;"></i>
-    <span>Upload PDF</span>
+    <span>Upload File</span>
   </div>
   <div class="page-header">
-    <h1><i class="fas fa-cloud-upload-alt"></i> Upload PDF to Question Bank</h1>
-    <p>Upload any exam paper PDF — Gemini Vision will extract and structure every question automatically.</p>
+    <h1><i class="fas fa-cloud-upload-alt"></i> Upload to Question Bank</h1>
+    <p>Upload a question paper in PDF, Word, or image format to extract questions into the bank.</p>
   </div>
+
   {% if error %}
   <div class="alert alert-danger"><i class="fas fa-exclamation-circle"></i> {{ error }}</div>
   {% endif %}
+
   <div class="info-box">
     <h4><i class="fas fa-info-circle"></i> How it works</h4>
-    Select the hierarchy tags below (Board → Class → Subject → Chapter) — these become smart defaults for all extracted questions.
-    After extraction, you will see a per-question review screen where you can correct the chapter or type for any individual question before approving.
+    <ul>
+      <li>Select the hierarchy: <strong>Board → Class → Subject → Chapter → Topic</strong></li>
+      <li>Upload your file (PDF, DOC/DOCX, PNG, JPG)</li>
+      <li>Click <strong>Preview Extracted Questions</strong> to review before saving</li>
+      <li>Select which questions to approve and save to the bank</li>
+    </ul>
   </div>
+
   <div class="card">
     <form method="POST" enctype="multipart/form-data" id="upload-form">
+
+      <!-- Step 1 & 2: Board + Class -->
       <div class="row-2">
         <div class="form-group">
-          <label for="board">Board <span class="required">*</span></label>
+          <div class="step-row"><span class="step-badge" id="sb1">1</span><span class="step-label-txt">Board <span style="color:var(--danger);">*</span></span></div>
           <select name="board" id="board" required onchange="loadSubjects()">
             <option value="">— Select Board —</option>
             {% for b in all_boards %}<option value="{{ b }}">{{ b }}</option>{% endfor %}
           </select>
         </div>
         <div class="form-group">
-          <label for="class">Class <span class="required">*</span></label>
-          <select name="class" id="class_sel" required onchange="loadSubjects()">
+          <div class="step-row"><span class="step-badge" id="sb2">2</span><span class="step-label-txt">Class <span style="color:var(--danger);">*</span></span></div>
+          <select name="class" id="class_sel" required onchange="loadSubjects()" disabled>
             <option value="">— Select Class —</option>
             {% for n in range(1,13) %}<option value="{{ n }}">Class {{ n }}</option>{% endfor %}
           </select>
         </div>
       </div>
+
+      <!-- Step 3: Subject -->
       <div class="form-group">
-        <label for="subject">Subject <span class="required">*</span></label>
-        <select name="subject" id="subject" required onchange="loadChapters()">
+        <div class="step-row"><span class="step-badge" id="sb3">3</span><span class="step-label-txt">Subject <span style="color:var(--danger);">*</span></span></div>
+        <select name="subject" id="subject" required onchange="loadChapters()" disabled>
           <option value="">— Select Board &amp; Class first —</option>
         </select>
       </div>
+
+      <!-- Step 4: Chapter -->
       <div class="form-group">
-        <label for="chapter">Chapter / Topic <span class="required">*</span></label>
+        <div class="step-row"><span class="step-badge" id="sb4">4</span><span class="step-label-txt">Chapter <span style="color:var(--danger);">*</span></span></div>
         <div class="chapter-combo">
-          <input type="text" name="chapter" id="chapter" placeholder="Type or select a chapter..." required autocomplete="off" oninput="filterChapters(this.value)" onfocus="showAllChapters()" onclick="showAllChapters()" onblur="hideSuggestions()">
+          <input type="text" name="chapter" id="chapter" placeholder="Type or select a chapter..." required autocomplete="off"
+            oninput="filterChapters(this.value)" onfocus="showAllChapters()" onclick="showAllChapters()" onblur="hideSuggestions()" onchange="loadTopics()">
           <ul id="chapter-suggestions"></ul>
         </div>
-        <div class="hint">Suggestions come from the curriculum database. You may type any custom topic name for JEE/NEET papers.</div>
+        <div class="hint">Suggestions come from the curriculum database. You may type any custom topic name.</div>
       </div>
+
+      <!-- Step 5: Topic -->
+      <div class="form-group">
+        <div class="step-row"><span class="step-badge" id="sb5">5</span><span class="step-label-txt">Topic <span style="font-size:.7rem;font-weight:400;text-transform:none;">(optional)</span></span></div>
+        <div class="chapter-combo">
+          <input type="text" name="topic" id="topic_inp" placeholder="Type or select a topic..." autocomplete="off"
+            oninput="filterTopics(this.value)" onfocus="showAllTopics()" onclick="showAllTopics()" onblur="hideTopicSuggestions()">
+          <ul id="topic-suggestions"></ul>
+        </div>
+        <div class="hint">Narrow down to a specific topic within the chapter.</div>
+      </div>
+
+      <!-- Question Type -->
       <div class="form-group">
         <label for="question_type">Default Question Type <span class="required">*</span></label>
         <select name="question_type" id="question_type" required>
@@ -107,82 +186,263 @@ body{font-family:'Poppins',sans-serif;background:var(--bg);min-height:100vh;padd
           <option value="Descriptive">Descriptive / Long Answer</option>
           <option value="Coding">Coding / Programming</option>
         </select>
-        <div class="hint">This is the default type assigned to all extracted questions. You can change per-question on the review screen.</div>
+        <div class="hint">Default type for all extracted questions. You can change per-question on the review screen.</div>
       </div>
+
+      <!-- File upload with tabs -->
       <div class="form-group">
-        <label>PDF File <span class="required">*</span></label>
-        <div class="drop-zone" id="drop-zone" onclick="document.getElementById('pdf_file').click()">
-          <i class="fas fa-file-pdf"></i>
-          <div class="dz-text">Click or drag &amp; drop a PDF here</div>
-          <div class="dz-selected" id="dz-selected"></div>
+        <label>Upload File <span class="required">*</span></label>
+        <div class="upload-tabs">
+          <button type="button" class="upload-tab active" onclick="switchTab('pdf')">
+            <i class="fas fa-file-pdf" style="color:#dc2626;"></i> PDF
+          </button>
+          <button type="button" class="upload-tab" onclick="switchTab('doc')">
+            <i class="fas fa-file-word" style="color:#1d4ed8;"></i> DOC / DOCX
+          </button>
+          <button type="button" class="upload-tab" onclick="switchTab('img')">
+            <i class="fas fa-image" style="color:#7c3aed;"></i> Image (PNG/JPG)
+          </button>
         </div>
-        <input type="file" name="pdf_file" id="pdf_file" accept=".pdf" style="display:none;" required onchange="showFile(this)">
+
+        <!-- PDF zone -->
+        <div class="upload-zone-group active" id="zone-pdf">
+          <div class="drop-zone" id="drop-zone-pdf" onclick="document.getElementById('pdf_file').click()">
+            <i class="fas fa-file-pdf" style="color:#dc2626;"></i>
+            <div class="dz-text">Click or drag &amp; drop PDF here</div>
+            <div class="dz-sub">Max 50 MB</div>
+            <div class="dz-selected" id="dz-sel-pdf"></div>
+          </div>
+          <input type="file" name="pdf_file" id="pdf_file" accept=".pdf" style="display:none;" onchange="showFile(this,'dz-sel-pdf')">
+        </div>
+
+        <!-- DOC zone -->
+        <div class="upload-zone-group" id="zone-doc">
+          <div class="drop-zone" id="drop-zone-doc" onclick="document.getElementById('doc_file').click()">
+            <i class="fas fa-file-word" style="color:#1d4ed8;"></i>
+            <div class="dz-text">Click or drag &amp; drop DOC / DOCX here</div>
+            <div class="dz-sub">Max 20 MB</div>
+            <div class="dz-selected" id="dz-sel-doc"></div>
+          </div>
+          <input type="file" name="pdf_file" id="doc_file" accept=".doc,.docx" style="display:none;" onchange="showFile(this,'dz-sel-doc')">
+        </div>
+
+        <!-- Image zone -->
+        <div class="upload-zone-group" id="zone-img">
+          <div class="drop-zone" id="drop-zone-img" onclick="document.getElementById('img_file').click()">
+            <i class="fas fa-image" style="color:#7c3aed;"></i>
+            <div class="dz-text">Click or drag &amp; drop image(s) here</div>
+            <div class="dz-sub">PNG, JPG, WEBP — Max 10 MB each</div>
+            <div class="dz-selected" id="dz-sel-img"></div>
+          </div>
+          <input type="file" name="pdf_file" id="img_file" accept=".png,.jpg,.jpeg,.webp" style="display:none;" onchange="showFile(this,'dz-sel-img')">
+        </div>
       </div>
+
       <div class="btn-row">
         <a href="/question-bank" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back</a>
-        <button type="submit" class="btn btn-primary" id="submit-btn"><i class="fas fa-upload"></i> Upload &amp; Extract</button>
+        <button type="button" class="btn btn-secondary" id="preview-btn" onclick="previewExtract()" style="display:none;">
+          <i class="fas fa-eye"></i> Preview Questions
+        </button>
+        <button type="submit" class="btn btn-primary" id="submit-btn">
+          <i class="fas fa-upload"></i> Upload &amp; Extract
+        </button>
       </div>
     </form>
+
+    <!-- Preview Section -->
+    <div class="preview-section" id="preview-section">
+      <div class="preview-header">
+        <h3><i class="fas fa-list-check"></i> Preview Extracted Questions</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-secondary" style="padding:7px 14px;font-size:.82rem;" onclick="selectAllPreview(true)"><i class="fas fa-check-double"></i> Select All</button>
+          <button class="btn btn-secondary" style="padding:7px 14px;font-size:.82rem;" onclick="selectAllPreview(false)"><i class="fas fa-times"></i> Deselect All</button>
+          <button class="btn btn-primary" style="padding:7px 18px;font-size:.82rem;" id="approve-btn" onclick="approveSelected()"><i class="fas fa-save"></i> Save Selected</button>
+        </div>
+      </div>
+      <div id="preview-info" style="background:#eff6ff;border:1px solid #bae6fd;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:.85rem;color:#0369a1;"></div>
+      <div class="preview-q-list" id="preview-q-list"></div>
+    </div>
   </div>
 </div>
+
+<div class="toast" id="toast"></div>
+
 <script>
-let allChapters=[];
+let allChapters=[], allTopics=[], activeTab='pdf', previewData=[];
+
+// ── Tab switching ──────────────────────────────────────────────────────────
+function switchTab(tab){
+  activeTab=tab;
+  document.querySelectorAll('.upload-tab').forEach((el,i)=>{
+    el.classList.toggle('active',['pdf','doc','img'][i]===tab);
+  });
+  document.querySelectorAll('.upload-zone-group').forEach(el=>el.classList.remove('active'));
+  document.getElementById('zone-'+tab).classList.add('active');
+  // disable non-active file inputs so only active one submits
+  ['pdf_file','doc_file','img_file'].forEach(id=>{
+    const el=document.getElementById(id);
+    const zoneMap={'pdf_file':'pdf','doc_file':'doc','img_file':'img'};
+    el.disabled=zoneMap[id]!==tab;
+  });
+}
+switchTab('pdf');
+
+// ── Board change — enable class ────────────────────────────────────────────
+document.getElementById('board').addEventListener('change',function(){
+  const cls=document.getElementById('class_sel');
+  cls.disabled=!this.value;
+  if(this.value) document.getElementById('sb1').classList.add('done');
+});
+
+// ── Cascade subjects ───────────────────────────────────────────────────────
 function loadSubjects(){
   const b=document.getElementById('board').value;
   const c=document.getElementById('class_sel').value;
+  const subjEl=document.getElementById('subject');
+  subjEl.innerHTML='<option value="">— Select Subject —</option>';
+  subjEl.disabled=true;
+  document.getElementById('chapter').value='';
+  document.getElementById('topic_inp').value='';
+  allChapters=[]; allTopics=[];
   if(!b||!c)return;
+  document.getElementById('sb2').classList.add('done');
   fetch(`/api/qb/subjects?board=${encodeURIComponent(b)}&class=${encodeURIComponent(c)}`)
     .then(r=>r.json()).then(subs=>{
-      const sel=document.getElementById('subject');
-      sel.innerHTML='<option value="">— Select Subject —</option>';
-      subs.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;sel.appendChild(o);});
+      subjEl.disabled=false;
+      subs.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;subjEl.appendChild(o);});
     });
 }
+
 function loadChapters(){
   const b=document.getElementById('board').value;
   const c=document.getElementById('class_sel').value;
   const s=document.getElementById('subject').value;
+  allChapters=[]; allTopics=[];
+  document.getElementById('chapter').value='';
+  document.getElementById('topic_inp').value='';
   if(!s)return;
+  document.getElementById('sb3').classList.add('done');
   fetch(`/api/qb/chapters?board=${encodeURIComponent(b)}&class=${encodeURIComponent(c)}&subject=${encodeURIComponent(s)}`)
-    .then(r=>r.json()).then(chs=>{
-      allChapters=chs;
-      showAllChapters();
-    });
+    .then(r=>r.json()).then(chs=>{allChapters=chs;});
 }
+
+function loadTopics(){
+  const b=document.getElementById('board').value;
+  const c=document.getElementById('class_sel').value;
+  const s=document.getElementById('subject').value;
+  const ch=document.getElementById('chapter').value;
+  allTopics=[];
+  document.getElementById('topic_inp').value='';
+  if(!ch)return;
+  document.getElementById('sb4').classList.add('done');
+  fetch(`/api/qb/topics?board=${encodeURIComponent(b)}&class=${encodeURIComponent(c)}&subject=${encodeURIComponent(s)}&chapter=${encodeURIComponent(ch)}`)
+    .then(r=>r.json()).then(tops=>{allTopics=tops;});
+}
+
+// ── Chapter autocomplete ───────────────────────────────────────────────────
 function showAllChapters(){
   const ul=document.getElementById('chapter-suggestions');
-  if(!allChapters || !allChapters.length){ul.style.display='none';return;}
+  if(!allChapters.length){ul.style.display='none';return;}
   const val=(document.getElementById('chapter').value||'').trim();
-  const filtered=val ? allChapters.filter(c=>c.toLowerCase().includes(val.toLowerCase())).slice(0,10) : allChapters.slice(0,12);
+  const filtered=val?allChapters.filter(c=>c.toLowerCase().includes(val.toLowerCase())).slice(0,10):allChapters.slice(0,12);
   if(!filtered.length){ul.style.display='none';return;}
-  ul.innerHTML=filtered.map(c=>`<li onmousedown="selectChapter('${c.replace(/'/g,"\\'")}')">📚 ${c}</li>`).join('');
+  ul.innerHTML=filtered.map(c=>`<li onmousedown="selectChapter('${c.replace(/'/g,"\\'")}')" >📚 ${c}</li>`).join('');
   ul.style.display='block';
 }
-function filterChapters(val){
-  showAllChapters();
-}
+function filterChapters(val){showAllChapters();}
 function selectChapter(name){
   document.getElementById('chapter').value=name;
   document.getElementById('chapter-suggestions').style.display='none';
+  loadTopics();
 }
 function hideSuggestions(){setTimeout(()=>{document.getElementById('chapter-suggestions').style.display='none';},180);}
-function showFile(inp){
-  const fn=inp.files[0]?inp.files[0].name:'';
-  document.getElementById('dz-selected').textContent=fn?'✅ '+fn:'';
+
+// ── Topic autocomplete ─────────────────────────────────────────────────────
+function showAllTopics(){
+  const ul=document.getElementById('topic-suggestions');
+  if(!allTopics.length){ul.style.display='none';return;}
+  const val=(document.getElementById('topic_inp').value||'').trim();
+  const filtered=val?allTopics.filter(t=>t.toLowerCase().includes(val.toLowerCase())).slice(0,10):allTopics.slice(0,12);
+  if(!filtered.length){ul.style.display='none';return;}
+  ul.innerHTML=filtered.map(t=>`<li onmousedown="selectTopic('${t.replace(/'/g,"\\'")}')" >🔖 ${t}</li>`).join('');
+  ul.style.display='block';
 }
-const dz=document.getElementById('drop-zone');
-dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag-over');});
-dz.addEventListener('dragleave',()=>dz.classList.remove('drag-over'));
-dz.addEventListener('drop',e=>{
-  e.preventDefault();dz.classList.remove('drag-over');
-  const fi=document.getElementById('pdf_file');
-  fi.files=e.dataTransfer.files;
-  showFile(fi);
+function filterTopics(val){showAllTopics();}
+function selectTopic(name){
+  document.getElementById('topic_inp').value=name;
+  document.getElementById('topic-suggestions').style.display='none';
+  document.getElementById('sb5').classList.add('done');
+}
+function hideTopicSuggestions(){setTimeout(()=>{document.getElementById('topic-suggestions').style.display='none';},180);}
+
+// ── File display ───────────────────────────────────────────────────────────
+function showFile(inp,selId){
+  const fn=inp.files[0]?inp.files[0].name:'';
+  document.getElementById(selId).textContent=fn?'✅ '+fn:'';
+  if(fn) document.getElementById('preview-btn').style.display='inline-flex';
+}
+
+// Drag & drop
+['pdf','doc','img'].forEach(tab=>{
+  const dz=document.getElementById('drop-zone-'+tab);
+  if(!dz)return;
+  dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag-over');});
+  dz.addEventListener('dragleave',()=>dz.classList.remove('drag-over'));
+  dz.addEventListener('drop',e=>{
+    e.preventDefault();dz.classList.remove('drag-over');
+    const inputId={pdf:'pdf_file',doc:'doc_file',img:'img_file'}[tab];
+    const fi=document.getElementById(inputId);
+    fi.files=e.dataTransfer.files;
+    showFile(fi,'dz-sel-'+tab);
+  });
 });
+
+// ── Form submit ────────────────────────────────────────────────────────────
 document.getElementById('upload-form').addEventListener('submit',function(){
-  document.getElementById('submit-btn').innerHTML='<i class="fas fa-spinner fa-spin"></i> Uploading &amp; Extracting...';
-  document.getElementById('submit-btn').disabled=true;
+  const btn=document.getElementById('submit-btn');
+  btn.innerHTML='<span class="spinner"></span> Uploading & Extracting...';
+  btn.disabled=true;
 });
+
+// ── Preview (client-side sample before server extraction) ──────────────────
+function previewExtract(){
+  // Show a note that extraction happens server-side
+  const board=document.getElementById('board').value;
+  const cls=document.getElementById('class_sel').value;
+  const subj=document.getElementById('subject').value;
+  const chap=document.getElementById('chapter').value;
+  const topic=document.getElementById('topic_inp').value;
+  if(!board||!cls||!subj||!chap){
+    showToast('Please complete Board → Class → Subject → Chapter first.');
+    return;
+  }
+  const section=document.getElementById('preview-section');
+  section.classList.add('show');
+  document.getElementById('preview-info').innerHTML=
+    `<i class="fas fa-info-circle"></i> <strong>Ready to upload:</strong> Questions from this file will be extracted for 
+    <strong>${board} · Class ${cls} · ${subj} · ${chap}${topic?' · '+topic:''}</strong>.<br>
+    After uploading, you will be taken to the review screen where you can approve or reject individual questions before they are saved to the bank.`;
+  document.getElementById('preview-q-list').innerHTML=
+    `<div style="text-align:center;padding:30px 20px;color:var(--muted);">
+      <i class="fas fa-cloud-upload-alt" style="font-size:2rem;margin-bottom:10px;color:#cbd5e1;"></i>
+      <p>Click <strong>Upload &amp; Extract</strong> to process your file.<br>
+      Gemini Vision will extract all questions and show them for review.</p>
+    </div>`;
+  section.scrollIntoView({behavior:'smooth'});
+}
+
+function selectAllPreview(sel){
+  document.querySelectorAll('.prev-chk').forEach(c=>c.checked=sel);
+}
+function approveSelected(){
+  showToast('Please use the Upload & Extract button — review happens after extraction.');
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
 </script>
 </body>
 </html>

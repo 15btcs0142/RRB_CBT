@@ -7,88 +7,92 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
+        @page{size:A4 portrait;margin:10mm 11mm 12mm 11mm;}
         *{margin:0;padding:0;box-sizing:border-box;}
-        body{font-family:'Poppins',sans-serif;background:#f0f4f8;padding:30px;min-height:100vh;}
+        body{font-family:'Plus Jakarta Sans','Segoe UI',Arial,sans-serif;background:#f1f5f9;padding:0 0 40px 0;min-height:100vh;color:#1e293b;}
+
+        .action-toolbar{
+            position:sticky;top:0;z-index:999;background:rgba(15,23,42,0.96);backdrop-filter:blur(12px);color:#fff;
+            padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+            box-shadow:0 4px 20px rgba(0,0,0,0.22);border-bottom:1px solid rgba(255,255,255,0.12);margin-bottom:20px;
+        }
+        .toolbar-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+        .toolbar-title{font-size:0.98rem;font-weight:800;color:#fff;display:flex;align-items:center;gap:8px;}
+        .pill-badge{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);padding:3px 10px;border-radius:20px;font-size:0.74rem;font-weight:600;color:#a5b4fc;}
+        .toolbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+        .btn-tb{border:none;padding:6px 14px;border-radius:20px;font-size:0.8rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;}
         
         .container{
-            max-width:1100px;
+            max-width:900px;
             margin:0 auto;
-            background:rgba(255,255,255,0.95);
-            backdrop-filter:blur(10px);
-            padding:32px 36px;
-            border-radius:20px;
-            box-shadow:0 10px 40px rgba(0,0,0,0.08);
-            border:1px solid rgba(26,35,126,0.08);
+            background:#ffffff;
+            padding:30px 36px;
+            border-radius:10px;
+            box-shadow:0 8px 30px rgba(0,0,0,0.06);
+            border:1px solid #e2e8f0;
             position:relative;
-            overflow:hidden;
-        }
-        .container::before{
-            content:'';
-            position:absolute;
-            top:0;left:0;
-            width:100%;
-            height:4px;
-            background:linear-gradient(90deg,#1a237e,#667eea,#1a237e);
-            background-size:200% auto;
-            animation:shimmer 2.5s linear infinite;
-        }
-        @keyframes shimmer{
-            0%{background-position:0% center;}
-            100%{background-position:200% center;}
         }
         
-        /* ─── HEADER ────────────────────────────────────────────────────── */
+        /* ─── HEADER (IMAGE 2 FORMAT) ─────────────────────────────────── */
         .header{
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            gap:14px;
+            margin-bottom:14px;
+            padding-bottom:10px;
+            border-bottom:2px solid #1e293b;
             text-align:center;
-            margin-bottom:22px;
-            padding-bottom:16px;
-            border-bottom:2px dashed #e8eaf6;
         }
-        .header .logo{max-height:70px;margin-bottom:6px;}
+        .header .logo{max-height:54px;max-width:140px;object-fit:contain;}
         .header .school-name{
-            font-size:26px;
-            font-weight:700;
-            color:#1a237e;
-            margin:4px 0;
+            font-size:1.45rem;
+            font-weight:800;
+            color:#0f172a;
+            line-height:1.2;
         }
         .header .sub-info{
-            font-size:14px;
-            color:#888;
-            font-weight:500;
+            font-size:0.88rem;
+            color:#334155;
+            font-weight:700;
+            text-transform:uppercase;
+            letter-spacing:0.04em;
+            margin-top:3px;
         }
         
         /* ─── META GRID ────────────────────────────────────────────────── */
         .meta-grid{
             display:grid;
-            grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-            gap:12px;
-            background:#e8eaf6;
-            padding:14px 18px;
-            border-radius:12px;
-            margin-bottom:22px;
-            border:1px solid #c5cae9;
+            grid-template-columns:repeat(3, 1fr);
+            gap:0;
+            background:#f8fafc;
+            border:1.5px solid #cbd5e1;
+            border-radius:6px;
+            overflow:hidden;
+            margin-bottom:16px;
         }
-        .meta-item strong{color:#1a237e;}
-        .meta-item{color:#333;font-size:0.9rem;}
+        .meta-item strong{color:#0f172a;}
+        .meta-item{color:#1e293b;font-size:0.82rem;padding:6px 10px;border:0.5px solid #cbd5e1;}
         
         /* ─── TABLE ────────────────────────────────────────────────────── */
-        .table-wrap{overflow-x:auto;margin:18px 0;}
-        table{width:100%;border-collapse:collapse;font-size:14px;}
+        .section-header{background:#1e293b;color:#fff;padding:6px 14px;border-radius:5px;font-weight:800;font-size:0.88rem;display:flex;justify-content:space-between;margin:10px 0 8px 0;}
+        .table-wrap{overflow-x:auto;margin:10px 0 18px;}
+        table{width:100%;border-collapse:collapse;font-size:0.85rem;}
         th{
-            background:linear-gradient(135deg,#1a237e,#3949ab);
+            background:#1e293b;
             color:#fff;
-            padding:12px 14px;
+            padding:8px 10px;
             text-align:left;
             white-space:nowrap;
-            font-weight:600;
+            font-weight:700;
+            border:1px solid #1e293b;
         }
-        th i{margin-right:6px;opacity:0.7;}
-        td{padding:10px 14px;border-bottom:1px solid #f0f0f0;}
-        tr:hover td{background:#e8eaf6;}
-        tr:last-child td{border-bottom:none;}
+        th i{margin-right:5px;opacity:0.8;}
+        td{padding:7px 10px;border:1px solid #cbd5e1;}
+        tr:nth-child(even) td{background:#f8fafc;}
         
         .rank-badge{
-            background:linear-gradient(135deg,#1a237e,#3949ab);
+            background: var(--theme-btn-bg, var(--primary, #000000));
             color:#fff;
             padding:3px 14px;
             border-radius:20px;
@@ -161,7 +165,7 @@
         }
         .btn-pdf:hover{box-shadow:0 6px 16px rgba(198,40,40,0.3);}
         .btn-print{
-            background:linear-gradient(135deg,#1a237e,#3949ab);
+            background: var(--theme-btn-bg, var(--primary, #000000));
             color:#fff;
         }
         .btn-print:hover{box-shadow:0 6px 16px rgba(26,35,126,0.3);}
@@ -173,15 +177,14 @@
         
         /* ─── PRINT STYLES ────────────────────────────────────────────── */
         @media print{
-            body{background:#fff;padding:10px;}
-            .container{box-shadow:none;padding:20px;border:none;}
-            .container::before{display:none;}
-            .btn-group,.btn-back,.no-print{display:none !important;}
+            body{background:#fff !important;padding:0 !important;}
+            .action-toolbar,.btn-group,.btn-back,.no-print{display:none !important;}
+            .container{box-shadow:none !important;padding:0 !important;border:none !important;max-width:100% !important;}
             .signature .sig-line{border-bottom-color:#000;}
             .signature .sig-line .sig-label{background:#fff;}
-            th{background:#1a237e !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-            .rank-badge{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-            .meta-grid{background:#e8eaf6 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+            th,.section-header,.meta-grid,.rank-badge{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}
+            th{background:#1e293b !important;}
+            .meta-grid{background:#f8fafc !important;}
         }
         
         /* ─── RESPONSIVE ────────────────────────────────────────────────── */
@@ -209,6 +212,23 @@
 </head>
 <body>
 
+<div class="action-toolbar no-print">
+    <div class="toolbar-left">
+        <a href="{{ url_for('admin_current_test_sessions') }}" class="btn-tb" style="background:rgba(255,255,255,0.1);color:#fff;">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+        <div class="toolbar-title"><i class="fas fa-chart-bar"></i> Test Results Report</div>
+        <span class="pill-badge">Class {{ display_class }}</span>
+        <span class="pill-badge">{{ display_subject }}</span>
+        <span class="pill-badge"># {{ display_test_no }}</span>
+    </div>
+    <div class="toolbar-actions">
+        <button class="btn-tb" style="background:#fff;color:#0f172a;" onclick="window.print()"><i class="fas fa-print"></i> Print / Save PDF</button>
+        <a href="{{ url_for('current_test_results', format='pdf', **{'class': display_class, 'section': display_section, 'subject': display_subject, 'test_no': display_test_no, 'date': date_filter}) }}" class="btn-tb" style="background:#0d9488;color:#fff;" target="_blank"><i class="fas fa-file-pdf"></i> PDF</a>
+        <a href="{{ url_for('current_test_results', format='excel', **{'class': display_class, 'section': display_section, 'subject': display_subject, 'test_no': display_test_no, 'date': date_filter}) }}" class="btn-tb" style="background:#10b981;color:#fff;"><i class="fas fa-file-excel"></i> Excel</a>
+    </div>
+</div>
+
 <div class="container" id="printArea">
     
     <!-- ─── HEADER ──────────────────────────────────────────────────────── -->
@@ -216,8 +236,10 @@
         {% if logo_base64 %}
         <img src="{{ logo_base64 }}" class="logo" alt="{{ school_name }}">
         {% endif %}
-        <div class="school-name">{{ school_name }}</div>
-        <div class="sub-info"><i class="fas fa-file-alt" style="color:#3949ab;margin-right:6px;"></i> Current Test Results</div>
+        <div>
+            <div class="school-name">{{ school_name }}</div>
+            <div class="sub-info">Current Test Results Report</div>
+        </div>
     </div>
 
     <!-- ─── META & STATS SUMMARY ────────────────────────────────────── -->

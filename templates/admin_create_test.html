@@ -1,3 +1,4 @@
+{% from "_datatable.html" import datatable_assets, page_header %}
 <!DOCTYPE html>
 <html>
 <head>
@@ -5,13 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    {{ datatable_assets() }}
+    {{ theme_vars_tag|safe }}
     <style>
         *{margin:0;padding:0;box-sizing:border-box;}
         body{font-family:'Poppins',sans-serif;background:#f0f4f8;min-height:100vh;}
         
         :root {
-            --primary: #4f46e5;
-            --primary-dark: #3730a3;
+            --primary: var(--theme-primary, #000000);
+            --primary-dark: var(--theme-sidebar-bg, #000000);
             --primary-light: #e0e7ff;
             --accent: #10b981;
             --dark: #0f172a;
@@ -20,83 +23,80 @@
             --radius: 16px;
         }
 
+        html, body { max-width: 100%; overflow-x: hidden; }
         body{font-family:'Poppins',sans-serif;background:linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);min-height:100vh;color:#0f172a;}
+        body.is-iframe .topbar { display: none !important; }
+        body.is-iframe .container { margin: 8px auto; }
         
         /* ─── TOP BAR ────────────────────────────────────────────────────── */
         .topbar{
-            background:linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+            background: linear-gradient(135deg, var(--theme-sidebar-bg, #000000) 0%, var(--primary, #111827) 50%, var(--primary-dark, #000000) 100%);
             color:#fff;
-            padding:16px 32px;
+            padding:12px 24px;
             display:flex;
-            justify-space:between;
+            justify-content:space-between;
             align-items:center;
             flex-wrap:wrap;
-            gap:12px;
-            box-shadow:0 4px 20px rgba(15,23,42,0.25);
+            gap:10px;
+            box-shadow:0 4px 16px rgba(15,23,42,0.2);
             position:sticky;
             top:0;
             z-index:100;
             border-bottom:1px solid rgba(255,255,255,0.1);
         }
-        .topbar h1{font-size:1.3rem;font-weight:800;display:flex;align-items:center;gap:12px;letter-spacing:-0.02em;}
+        .topbar h1{font-size:1.15rem;font-weight:800;display:flex;align-items:center;gap:10px;letter-spacing:-0.02em;}
         .topbar h1 i{color:#818cf8;}
         .topbar a{
             color:#fff;
             text-decoration:none;
-            background:rgba(255,255,255,0.1);
-            padding:8px 20px;
+            background:rgba(255,255,255,0.12);
+            padding:6px 14px;
             border-radius:30px;
-            font-size:0.84rem;
+            font-size:0.8rem;
             font-weight:600;
-            transition:all 0.25s ease;
+            transition:all 0.2s ease;
             display:inline-flex;
             align-items:center;
-            gap:8px;
+            gap:6px;
             border:1px solid rgba(255,255,255,0.18);
         }
         .topbar a:hover{
             background:rgba(255,255,255,0.25);
-            transform:translateY(-2px);
             color:#ffffff;
         }
         
-        .container{max-width:100%;margin:16px 0;padding:0 16px;}
+        .container{max-width:1400px;margin:12px auto;padding:0 16px;}
         @media (max-width: 1024px) {
-            .container { padding: 0 12px; margin: 12px 0; }
-            .card { padding: 20px 22px; }
+            .container { padding: 0 10px; margin: 10px auto; }
         }
         
         /* ─── CARDS ────────────────────────────────────────────────────── */
         .card{
             background:#ffffff;
             border-radius:var(--radius);
-            padding:24px 28px;
-            box-shadow:0 8px 25px rgba(15,23,42,0.05);
+            padding:14px 18px;
+            box-shadow:0 6px 18px rgba(15,23,42,0.05);
             border:1px solid #e2e8f0;
-            margin-bottom:22px;
-            transition:all 0.25s ease;
-        }
-        .card:hover{
-            box-shadow:0 14px 35px rgba(15,23,42,0.08);
-            border-color:rgba(99,102,241,0.3);
+            margin-bottom:12px;
+            transition:all 0.2s ease;
         }
         .card-header{
             color:#1e1b4b;
-            font-size:1rem;
+            font-size:0.94rem;
             font-weight:800;
             display:flex;
             align-items:center;
-            gap:10px;
-            border-bottom:1.5px solid #f1f5f9;
-            padding-bottom:12px;
-            margin-bottom:18px;
+            gap:8px;
+            border-bottom:1px solid #f1f5f9;
+            padding-bottom:8px;
+            margin-bottom:12px;
         }
         .card-header i{
             background:var(--primary-light);
             color:var(--primary);
-            padding:6px 8px;
-            border-radius:10px;
-            font-size:0.95rem;
+            padding:5px 7px;
+            border-radius:8px;
+            font-size:0.85rem;
             border:1px solid #c7d2fe;
         }
         
@@ -104,60 +104,61 @@
         .admin-banner{
             background:linear-gradient(135deg,#eef2ff 0%,#e0e7ff 100%);
             border:1px solid #c7d2fe;
-            border-radius:14px;
-            padding:14px 20px;
-            margin-bottom:20px;
+            border-radius:10px;
+            padding:8px 14px;
+            margin-bottom:10px;
             display:flex;
             align-items:center;
-            gap:14px;
+            gap:10px;
         }
-        .admin-banner i{font-size:1.6rem;color:var(--primary);}
-        .admin-banner p{font-size:.88rem;color:#1e1b4b;margin:0;}
-        .admin-banner strong{font-size:.95rem;color:#1e1b4b;}
+        .admin-banner i{font-size:1.15rem;color:var(--primary);}
+        .admin-banner p{font-size:.78rem;color:#312e81;margin:0;line-height:1.35;}
+        .admin-banner strong{font-size:.84rem;color:#1e1b4b;}
         
         /* ─── TABS ────────────────────────────────────────────────────── */
-        .tabs{display:flex;gap:10px;margin-bottom:22px;}
+        .tabs{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
         .tab{
-            padding:10px 24px;
+            padding:7px 16px;
             border:1px solid #e2e8f0;
-            border-radius:30px;
+            border-radius:999px;
             cursor:pointer;
             font-family:'Poppins',sans-serif;
             font-weight:700;
-            font-size:.86rem;
-            transition:all .25s ease;
+            font-size:.81rem;
+            transition:all .2s ease;
             background:white;
             color:#475569;
-            box-shadow:0 2px 6px rgba(0,0,0,.04);
+            box-shadow:0 2px 5px rgba(0,0,0,.04);
         }
         .tab:hover{background:#f8fafc;color:#0f172a;}
         .tab.active{
-            background:linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+            background: var(--theme-btn-bg, var(--primary, #2563eb));
             color:white;
             border-color:#3730a3;
-            box-shadow:0 4px 14px rgba(79,70,229,0.3);
+            box-shadow:0 4px 12px rgba(37,99,235,0.25);
         }
         .tab-content{display:none;} .tab-content.active{display:block;}
         
-        /* ─── FORM ────────────────────────────────────────────────────── */
-        .fg{margin-bottom:14px;}
+        /* ─── FORM & COMPACT WORKSPACE SPLIT ──────────────────────────── */
+        .fg{margin-bottom:8px;min-width:0;}
         .fg label{
             display:block;
             font-weight:700;
-            margin-bottom:6px;
+            margin-bottom:4px;
             color:#475569;
-            font-size:.78rem;
+            font-size:.72rem;
             text-transform:uppercase;
             letter-spacing:0.02em;
         }
-        .fg label i{color:var(--primary);margin-right:6px;}
+        .fg label i{color:var(--primary);margin-right:4px;}
         .fg input,.fg select,.fg textarea{
             width:100%;
-            padding:11px 15px;
+            min-width:0;
+            padding:7px 10px;
             border:1.5px solid #cbd5e1;
-            border-radius:12px;
+            border-radius:9px;
             font-family:'Poppins',sans-serif;
-            font-size:.88rem;
+            font-size:.83rem;
             font-weight:500;
             transition:all .2s ease;
             background:#f8fafc;
@@ -166,11 +167,21 @@
         .fg input:focus,.fg select:focus,.fg textarea:focus{
             outline:none;
             border-color:var(--primary);
-            box-shadow:0 0 0 4px rgba(79,70,229,0.14);
+            box-shadow:0 0 0 3px rgba(79,70,229,0.12);
             background:#fff;
         }
-        .fg textarea{min-height:75px;resize:vertical;}
+        .fg textarea{min-height:54px;resize:vertical;}
         .fg select:disabled{opacity:0.5;cursor:not-allowed;}
+
+        .form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+        .ai-split-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,0.92fr);gap:14px;align-items:start;margin-top:8px;}
+        @media (max-width: 1024px) {
+            .form-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+            .ai-split-grid{grid-template-columns:minmax(0,1fr);}
+        }
+        @media (max-width: 600px) {
+            .form-grid{grid-template-columns:1fr;}
+        }
 
         /* Remove default spinner arrows for clean steppers */
         input[type=number]::-webkit-inner-spin-button, 
@@ -180,14 +191,6 @@
         }
         input[type=number] { 
           -moz-appearance: textfield; 
-        }
-        
-        .form-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;}
-        @media (max-width: 1100px) {
-            .form-grid{grid-template-columns:repeat(3,1fr);}
-        }
-        @media (max-width: 700px) {
-            .form-grid{grid-template-columns:1fr;}
         }
 
         /* ── CIRCULAR PROGRESS OVERLAY ────────────────────────────────────── */
@@ -225,27 +228,30 @@
         .c-status-sub { font-size: 0.78rem; color: #64748b; font-weight: 500; }
         
         /* ─── QUESTION TYPES ──────────────────────────────────────────── */
-        .qt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:14px 0;}
+        .qt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0;}
         .qt-card{
             background:#f8fafc;
             border:1.5px solid #e2e8f0;
-            border-radius:14px;
-            padding:14px;
-            text-align:center;
-            transition:all .25s ease;
+            border-radius:10px;
+            padding:8px 10px;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:8px;
+            transition:all .2s ease;
         }
         .qt-card:focus-within, .qt-card:hover{border-color:var(--primary);background:var(--primary-light);}
-        .qt-card i{font-size:1.5rem;color:var(--primary);display:block;margin-bottom:5px;}
-        .qt-card .ql{font-weight:700;font-size:.82rem;color:#1e1b4b;margin-bottom:7px;}
+        .qt-card i{font-size:1rem;color:var(--primary);flex-shrink:0;}
+        .qt-card .ql{font-weight:700;font-size:.78rem;color:#1e1b4b;flex:1;text-align:left;}
         .qt-card input[type=number]{
-            width:70px;
-            padding:6px;
+            width:58px;
+            padding:5px 4px;
             border:1.5px solid #cbd5e1;
             border-radius:8px;
             text-align:center;
             font-family:'Poppins',sans-serif;
             font-weight:800;
-            font-size:0.92rem;
+            font-size:0.86rem;
             background:white;
             color:#0f172a;
         }
@@ -258,45 +264,48 @@
         .total-badge{
             background:linear-gradient(135deg, #10b981 0%, #059669 100%);
             color:white;
-            padding:4px 14px;
+            padding:3px 10px;
             border-radius:20px;
             font-weight:700;
-            font-size:.85rem;
+            font-size:.76rem;
             display:inline-block;
-            box-shadow:0 4px 12px rgba(16,185,129,0.3);
+            box-shadow:0 2px 8px rgba(16,185,129,0.25);
         }
         
         /* ─── OUTPUT MODE ──────────────────────────────────────────────── */
-        .mode-row{display:flex;gap:12px;margin:14px 0;}
+        .mode-row{display:flex;gap:8px;margin:8px 0;}
         .mode-btn{
             flex:1;
-            padding:14px 18px;
+            padding:9px 12px;
             border:1.5px solid #cbd5e1;
-            border-radius:14px;
+            border-radius:10px;
             cursor:pointer;
-            text-align:center;
-            transition:all .25s ease;
-            background:transparent;
+            text-align:left;
+            display:flex;
+            align-items:center;
+            gap:10px;
+            transition:all .2s ease;
+            background:#f8fafc;
         }
-        .mode-btn:hover{background:transparent;border-color:#a5b4fc;}
-        .mode-btn.selected{border-color:var(--primary);background:transparent;box-shadow:0 4px 12px rgba(79,70,229,0.08);}
-        .mode-btn i{font-size:1.6rem;color:var(--primary);display:block;margin-bottom:6px;}
-        .mode-btn .ml{font-weight:700;font-size:.88rem;color:#1e1b4b;}
-        .mode-btn .ms{font-size:.76rem;color:#64748b;margin-top:2px;}
+        .mode-btn:hover{border-color:#a5b4fc;background:#fff;}
+        .mode-btn.selected{border-color:var(--primary);background:#eef2ff;box-shadow:0 3px 10px rgba(79,70,229,0.08);}
+        .mode-btn i{font-size:1.15rem;color:var(--primary);flex-shrink:0;}
+        .mode-btn .ml{font-weight:700;font-size:.82rem;color:#1e1b4b;line-height:1.2;}
+        .mode-btn .ms{font-size:.7rem;color:#64748b;margin-top:1px;line-height:1.2;}
         
         /* ─── REMARK BOX ────────────────────────────────────────────── */
         .remark-box{
-            background:transparent;
+            background:#fff;
             border:1.5px dashed #cbd5e1;
-            border-radius:14px;
-            padding:16px;
-            margin-top:16px;
+            border-radius:10px;
+            padding:10px 12px;
+            margin-top:10px;
         }
         .remark-box .rl{
             font-weight:700;
             color:#1e1b4b;
-            margin-bottom:7px;
-            font-size:.85rem;
+            margin-bottom:4px;
+            font-size:.76rem;
             display:flex;
             align-items:center;
             gap:6px;
@@ -308,31 +317,31 @@
             border:none;
             width:100%;
             font-family:'Poppins',sans-serif;
-            font-size:.88rem;
+            font-size:.82rem;
             resize:vertical;
-            min-height:65px;
+            min-height:44px;
         }
         .remark-box textarea:focus{outline:none;}
         
         /* ─── BUTTONS ────────────────────────────────────────────────── */
         .gen-btn{
             width:100%;
-            padding:16px 28px;
-            background:linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+            padding:12px 20px;
+            background: var(--theme-btn-bg, var(--primary, #2563eb));
             color:white;
             border:none;
-            border-radius:16px;
-            font-size:1.02rem;
+            border-radius:12px;
+            font-size:0.94rem;
             font-weight:800;
             cursor:pointer;
             display:flex;
             align-items:center;
             justify-content:center;
-            gap:10px;
-            transition:all .25s ease;
-            margin-top:18px;
+            gap:8px;
+            transition:all .2s ease;
+            margin-top:12px;
             font-family:'Poppins',sans-serif;
-            box-shadow:0 12px 30px rgba(79,70,229,0.35);
+            box-shadow:0 8px 20px rgba(37,99,235,0.28);
             text-transform:uppercase;
             letter-spacing:0.03em;
         }
@@ -496,7 +505,12 @@
     </style>
     {{ theme_style_tag|safe }}
 </head>
-<body>
+<body class="shine-unified">
+<script>
+if (window.self !== window.top) {
+    document.body.classList.add('is-iframe');
+}
+</script>
 
 <!-- CIRCULAR PROCESSING OVERLAY WITH RRB LOGO -->
 <div id="circularLoadingOverlay" class="c-modal-overlay">
@@ -512,7 +526,7 @@
     </div>
     <div class="c-percentage" id="cProgressPercent">0%</div>
     <div class="c-status-title" id="cProgressStatus">Initializing AI Engine...</div>
-    <div class="c-status-sub" id="cProgressSub">Generating test questions via Gemini AI...</div>
+    <div class="c-status-sub" id="cProgressSub">Generating test questions...</div>
   </div>
 </div>
 
@@ -529,15 +543,24 @@
     </div>
 </div>
 
-<div class="container">
-    
+<div class="container" style="max-width:1380px;">
+    <div style="margin-bottom:12px;">
+        {% call page_header(
+            title=('Coding Test Generator' if is_coding else 'Test Generator'),
+            subtitle=('Generate programming problems with sample & hidden test cases' if is_coding else 'AI test generation, offline PDF/Excel upload, and composite multi-section paper studio'),
+            refresh_id='ctRefreshBtn'
+        ) %}
+            <a href="/admin/test_history" class="shine-dt-sec-btn">Paper History</a>
+        {% endcall %}
+    </div>
+
     <!-- Admin Banner -->
     <div class="admin-banner">
         <i class="fas fa-shield-alt"></i>
         <div>
             {% if is_coding %}
             <strong id="adminBannerTitle">Admin – Unrestricted Access (Coding Test Generator)</strong>
-            <p id="adminBannerSub">Generate programming &amp; coding questions with test cases via Gemini AI for any class and subject.</p>
+            <p id="adminBannerSub">Generate programming and coding questions with test cases for any class and subject.</p>
             {% else %}
             <strong id="adminBannerTitle">Admin – Unrestricted Access</strong>
             <p id="adminBannerSub">You can generate tests for any class and any subject. All questions and test papers are accessible system-wide.</p>
@@ -548,13 +571,13 @@
     <div id="alertBox" class="alert"></div>
     <div id="loadingBox" class="loading">
         <i class="fas fa-spinner"></i>
-        <p>Gemini AI is generating questions…</p>
+        <p>Generating test questions…</p>
     </div>
 
     <!-- ─── TABS ──────────────────────────────────────────────────────── -->
     <div class="tabs" id="mainTabs" {% if is_coding %}style="display:none;"{% endif %}>
         <button class="tab active" onclick="switchTab('ai',this)"><i class="fas fa-robot"></i> AI Generate</button>
-        <button class="tab" onclick="switchTab('upload',this)"><i class="fas fa-upload"></i> Upload CSV</button>
+        <button class="tab" onclick="switchTab('upload',this)"><i class="fas fa-file-excel"></i> Upload Offline (Excel / CSV)</button>
         <button class="tab" onclick="switchTab('multi_section',this)"><i class="fas fa-layer-group"></i> Multi-Section Test</button>
     </div>
 
@@ -625,136 +648,185 @@
                             <span style="font-size:0.75rem;color:#94a3b8;">TestXX only</span>
                         </div>
                     </div>
-                </div>
-
-                <!-- Multi-Chapter / Topics Selection -->
-                <div class="fg" style="margin-top:14px;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
-                        <label style="margin:0;font-weight:600;"><i class="fas fa-bookmark"></i> Selected Chapters / Topics *</label>
-                        <span style="font-size:0.75rem;color:#64748b;">(Click chapters below to multi-select, or type manual topics)</span>
-                    </div>
-                    <textarea name="chapter" id="topicsInput" required rows="2"
-                        placeholder="e.g. Python Fundamentals, Control Flow, Functions, Java OOP Concepts"></textarea>
-                </div>
-
-                <!-- Dynamic Curriculum Chapter & Topic Multi-Select Box -->
-                <div id="curriculumBox"
-                  style="margin-top:10px;display:none;background:#f8fafc;border:1.5px solid #c7d2fe;border-radius:12px;padding:12px 14px;">
-                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
-                    <div style="font-size:0.84rem;font-weight:700;color:#312e81;display:flex;align-items:center;gap:6px;">
-                      <i class="fas fa-book-reader" style="color:#4f46e5;"></i> <span id="curriculumTitle">Curriculum Chapters</span>
-                    </div>
-                    <div style="display:flex;gap:6px;">
-                      <button type="button"
-                        style="background:#e0e7ff;color:#3730a3;border:1px solid #c7d2fe;padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;cursor:pointer;"
-                        onclick="selectAllCurriculumChapters()"><i class="fas fa-check-double"></i> Add All</button>
-                      <button type="button"
-                        style="background:#fee2e2;color:#991b1b;border:1px solid #fecaca;padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:600;cursor:pointer;"
-                        onclick="clearCurriculumTopics()"><i class="fas fa-times"></i> Clear</button>
-                    </div>
-                  </div>
-                  <input type="text" id="chapterFilterInput" placeholder="🔍 Filter chapters or topics..."
-                    style="width:100%;padding:6px 10px;font-size:0.8rem;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;background:#fff;"
-                    oninput="filterCurriculumChips(this.value)">
-                  <div id="curriculumChips" style="max-height:180px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:6px;">
-                  </div>
-                </div>
-
-                <!-- 1. Standard MCQ Question Types Box -->
-                <div id="mcqTypesBox" style="margin-top:14px;{% if is_coding %}display:none;{% endif %}">
-                    <label style="font-weight:600;color:#333;font-size:.88rem;display:flex;align-items:center;gap:8px;margin-bottom:4px;">
-                        <i class="fas fa-list-ol" style="color:#3949ab;"></i>
-                        Question Types &amp; Quantities
-                        <span class="total-badge" id="totalBadge">Total: 0</span>
-                    </label>
-                    <div class="qt-grid">
-                        <div class="qt-card"><i class="fas fa-check-circle"></i><div class="ql">MCQ</div>
-                            <input type="number" name="mcq_count" min="0" max="100" value="0" onchange="updateTotal()"></div>
-                        <div class="qt-card"><i class="fas fa-balance-scale"></i><div class="ql">Assertion-Reason</div>
-                            <input type="number" name="assertion_count" min="0" max="50" value="0" onchange="updateTotal()"></div>
+                    <div class="fg">
+                        <label><i class="fas fa-chalkboard-teacher"></i> Requested By Teacher (Optional)</label>
+                        <input type="text" name="requested_by" id="requestedByTeacherInput" list="teachersDatalist" placeholder="e.g. Teacher name or select" style="border:1.5px solid #c5cae9;border-radius:6px;padding:8px 12px;font-size:0.85rem;">
                     </div>
                 </div>
 
-                <!-- 2. Separate Coding Questions Configuration Box -->
-                <div id="codingTypesBox" style="margin-top:14px;{% if is_coding %}display:block;{% else %}display:none;{% endif %}background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:12px;padding:16px;">
-                    <div style="font-weight:700;color:#166534;font-size:0.92rem;margin-bottom:12px;display:flex;align-items:center;gap:8px;">
-                        <i class="fas fa-code" style="color:#15803d;font-size:1.1rem;"></i> Programming &amp; Coding Questions Configuration
-                    </div>
-                    
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:14px;">
-                        <div class="fg">
-                            <label style="font-weight:600;color:#166534;font-size:0.82rem;"><i class="fas fa-list-ol"></i> No. of Coding Questions *</label>
-                            <input type="number" name="coding_count" id="codingCountInput" min="1" max="20" value="5" onchange="updateTotal()" style="padding:8px 12px;border:1px solid #a7f3d0;border-radius:8px;font-weight:700;">
+                <div class="ai-split-grid">
+                    <!-- Left Side: Register Info + Chapters/Syllabus -->
+                    <div>
+                        <div id="aiTestRegisterPanel"></div>
+
+                        <!-- Multi-Chapter / Topics Selection -->
+                        <div class="fg" style="margin-top:6px;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;flex-wrap:wrap;gap:6px;">
+                                <label style="margin:0;font-weight:600;"><i class="fas fa-bookmark"></i> Selected Chapters / Topics *</label>
+                                <span style="font-size:0.72rem;color:#64748b;">(Multi-select chips below or type topics)</span>
+                            </div>
+                            <textarea name="chapter" id="topicsInput" required rows="2"
+                                placeholder="e.g. Python Fundamentals, Control Flow, Functions, Java OOP Concepts"></textarea>
                         </div>
 
-                        <div class="fg">
-                            <label style="font-weight:600;color:#166534;font-size:0.82rem;"><i class="fas fa-chart-line"></i> Difficulty Level *</label>
-                            <select name="coding_difficulty" style="padding:8px 12px;border:1px solid #a7f3d0;border-radius:8px;font-weight:600;background:#fff;">
-                                <option value="easy">Easy (Beginner)</option>
-                                <option value="medium" selected>Medium (Intermediate)</option>
-                                <option value="hard">Hard (Advanced)</option>
-                                <option value="mixed">Mixed Difficulty</option>
-                            </select>
-                        </div>
-
-                        <div class="fg">
-                            <label style="font-weight:600;color:#166534;font-size:0.82rem;"><i class="fas fa-award"></i> Marks per Problem</label>
-                            <input type="number" name="coding_marks" min="1" max="100" value="10" style="padding:8px 12px;border:1px solid #a7f3d0;border-radius:8px;font-weight:700;">
+                        <!-- Dynamic Curriculum Chapter & Topic Multi-Select Box -->
+                        <div id="curriculumBox"
+                          style="margin-top:8px;display:none;background:#f8fafc;border:1.5px solid #c7d2fe;border-radius:10px;padding:10px 12px;">
+                          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+                            <div style="font-size:0.8rem;font-weight:700;color:#312e81;display:flex;align-items:center;gap:6px;">
+                              <i class="fas fa-book-reader" style="color:#4f46e5;"></i> <span id="curriculumTitle">Curriculum Chapters</span>
+                            </div>
+                            <div style="display:flex;gap:6px;">
+                              <button type="button"
+                                style="background:#e0e7ff;color:#3730a3;border:1px solid #c7d2fe;padding:3px 8px;border-radius:6px;font-size:0.72rem;font-weight:600;cursor:pointer;"
+                                onclick="selectAllCurriculumChapters()"><i class="fas fa-check-double"></i> Add All</button>
+                              <button type="button"
+                                style="background:#fee2e2;color:#991b1b;border:1px solid #fecaca;padding:3px 8px;border-radius:6px;font-size:0.72rem;font-weight:600;cursor:pointer;"
+                                onclick="clearCurriculumTopics()"><i class="fas fa-times"></i> Clear</button>
+                            </div>
+                          </div>
+                          <input type="text" id="chapterFilterInput" placeholder="Filter chapters or topics..."
+                            style="width:100%;padding:5px 9px;font-size:0.78rem;border:1px solid #cbd5e1;border-radius:7px;margin-bottom:6px;background:#fff;"
+                            oninput="filterCurriculumChips(this.value)">
+                          <div id="curriculumChips" style="max-height:135px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:5px;">
+                          </div>
                         </div>
                     </div>
 
-                    <div style="margin-top:12px;">
-                        <label style="font-weight:600;color:#166534;font-size:0.82rem;display:block;margin-bottom:6px;"><i class="fas fa-laptop-code"></i> Allowed Programming Languages:</label>
-                        <div style="display:flex;gap:14px;flex-wrap:wrap;">
-                            <label style="font-size:0.82rem;font-weight:600;color:#1e293b;display:flex;align-items:center;gap:5px;">
-                                <input type="checkbox" name="allowed_languages" value="python" checked> Python 3
+                    <!-- Right Side: Question Types + Output Mode + Instructions + Generate -->
+                    <div>
+                        <!-- 1. Standard MCQ Question Types Box -->
+                        <div id="mcqTypesBox" style="{% if is_coding %}display:none;{% endif %}">
+                            <label style="font-weight:700;color:#333;font-size:.82rem;display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                                <i class="fas fa-list-ol" style="color:#3949ab;"></i>
+                                Question Types &amp; Quantities
+                                <span class="total-badge" id="totalBadge">Total: 0</span>
                             </label>
-                            <label style="font-size:0.82rem;font-weight:600;color:#1e293b;display:flex;align-items:center;gap:5px;">
-                                <input type="checkbox" name="allowed_languages" value="java" checked> Java
-                            </label>
-                            <label style="font-size:0.82rem;font-weight:600;color:#1e293b;display:flex;align-items:center;gap:5px;">
-                                <input type="checkbox" name="allowed_languages" value="c" checked> C
-                            </label>
-                            <label style="font-size:0.82rem;font-weight:600;color:#1e293b;display:flex;align-items:center;gap:5px;">
-                                <input type="checkbox" name="allowed_languages" value="cpp" checked> C++
-                            </label>
+                            <div class="qt-grid">
+                                <div class="qt-card"><i class="fas fa-check-circle"></i><div class="ql">MCQ</div>
+                                    <input type="number" name="mcq_count" min="0" max="100" value="0" onchange="updateTotal()"></div>
+                                <div class="qt-card"><i class="fas fa-balance-scale"></i><div class="ql">Assertion-Reason</div>
+                                    <input type="number" name="assertion_count" min="0" max="50" value="0" onchange="updateTotal()"></div>
+                            </div>
+                            <!-- Additional Question Types Toggles -->
+                            <div class="qtype-toggles-container" style="margin-top:8px;background:#f8fafc;padding:9px 12px;border-radius:10px;border:1px solid #e2e8f0;">
+                                <div style="font-size:0.78rem;font-weight:700;color:#1e293b;margin-bottom:6px;display:flex;align-items:center;gap:6px;">
+                                    <i class="fas fa-sliders-h" style="color:#4338ca;"></i> Additional Types (Typed Answers)
+                                </div>
+                                <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
+                                    <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:600;cursor:pointer;">
+                                        <input type="checkbox" id="toggle_true_false" onchange="QTypesManager.toggleType('true_false')">
+                                        <span>True / False</span>
+                                    </label>
+                                    <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:600;cursor:pointer;">
+                                        <input type="checkbox" id="toggle_fill_blank" onchange="QTypesManager.toggleType('fill_blank')">
+                                        <span>Fill in Blank</span>
+                                    </label>
+                                    <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:600;cursor:pointer;">
+                                        <input type="checkbox" id="toggle_one_word" onchange="QTypesManager.toggleType('one_word')">
+                                        <span>One-Word</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="qt-grid" style="margin-top:6px;">
+                                <div class="qt-card" id="card_true_false" style="display:none;"><i class="fas fa-check-double" style="color:#4f46e5;"></i>
+                                    <div class="ql">True/False</div>
+                                    <input type="number" id="input_true_false" name="true_false_count" min="0" max="50" value="0" onchange="updateTotal()">
+                                </div>
+                                <div class="qt-card" id="card_fill_blank" style="display:none;"><i class="fas fa-pencil-ruler" style="color:#0d9488;"></i>
+                                    <div class="ql">Fill in Blank</div>
+                                    <input type="number" id="input_fill_blank" name="fill_blank_count" min="0" max="50" value="0" onchange="updateTotal()">
+                                </div>
+                                <div class="qt-card" id="card_one_word" style="display:none;"><i class="fas fa-font" style="color:#ea580c;"></i>
+                                    <div class="ql">One-Word</div>
+                                    <input type="number" id="input_one_word" name="one_word_count" min="0" max="50" value="0" onchange="updateTotal()">
+                                </div>
+                            </div>
                         </div>
+
+                        <!-- 2. Separate Coding Questions Configuration Box -->
+                        <div id="codingTypesBox" style="{% if is_coding %}display:block;{% else %}display:none;{% endif %}background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:10px;padding:12px;">
+                            <div style="font-weight:700;color:#166534;font-size:0.86rem;margin-bottom:8px;display:flex;align-items:center;gap:8px;">
+                                <i class="fas fa-code" style="color:#15803d;"></i> Coding Questions Setup
+                            </div>
+                            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;">
+                                <div class="fg">
+                                    <label style="font-weight:600;color:#166534;font-size:0.74rem;">Count *</label>
+                                    <input type="number" name="coding_count" id="codingCountInput" min="1" max="20" value="5" onchange="updateTotal()">
+                                </div>
+                                <div class="fg">
+                                    <label style="font-weight:600;color:#166534;font-size:0.74rem;">Difficulty *</label>
+                                    <select name="coding_difficulty">
+                                        <option value="easy">Easy</option>
+                                        <option value="medium" selected>Medium</option>
+                                        <option value="hard">Hard</option>
+                                        <option value="mixed">Mixed</option>
+                                    </select>
+                                </div>
+                                <div class="fg">
+                                    <label style="font-weight:600;color:#166534;font-size:0.74rem;">Marks / Q</label>
+                                    <input type="number" name="coding_marks" min="1" max="100" value="10">
+                                </div>
+                            </div>
+                            <div style="margin-top:6px;">
+                                <label style="font-weight:600;color:#166534;font-size:0.76rem;display:block;margin-bottom:4px;">Allowed Languages:</label>
+                                <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                                    <label style="font-size:0.78rem;font-weight:600;color:#1e293b;display:flex;align-items:center;gap:4px;">
+                                        <input type="checkbox" name="allowed_languages" value="python" checked> Python 3
+                                    </label>
+                                    <label style="font-size:0.78rem;font-weight:600;color:#1e293b;display:flex;align-items:center;gap:4px;">
+                                        <input type="checkbox" name="allowed_languages" value="java" checked> Java
+                                    </label>
+                                    <label style="font-size:0.78rem;font-weight:600;color:#1e293b;display:flex;align-items:center;gap:4px;">
+                                        <input type="checkbox" name="allowed_languages" value="c" checked> C
+                                    </label>
+                                    <label style="font-size:0.78rem;font-weight:600;color:#1e293b;display:flex;align-items:center;gap:4px;">
+                                        <input type="checkbox" name="allowed_languages" value="cpp" checked> C++
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Output Mode -->
+                        <div id="outputModeContainer" style="margin-top:8px;{% if is_coding %}display:none;{% endif %}">
+                            <label style="font-weight:700;color:#333;font-size:.78rem;margin-bottom:4px;display:block;">
+                                <i class="fas fa-share-square" style="color:#3949ab;"></i> Output Mode
+                            </label>
+                            <div class="mode-row">
+                                <div class="mode-btn selected" id="mode-cbt" onclick="selectMode('cbt')">
+                                    <i class="fas fa-desktop"></i>
+                                    <div>
+                                        <div class="ml">CBT Online Exam</div>
+                                        <div class="ms">Push to exam module</div>
+                                    </div>
+                                </div>
+                                <div class="mode-btn" id="mode-print" onclick="selectMode('print')">
+                                    <i class="fas fa-print"></i>
+                                    <div>
+                                        <div class="ml">Print / Save PDF</div>
+                                        <div class="ms">Open print dialog</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <input type="hidden" name="output_mode" id="outputMode" value="cbt">
+                        </div>
+
+                        <!-- Remark Box -->
+                        <div class="remark-box" id="remarkBoxContainer" {% if is_coding %}style="display:none;"{% endif %}>
+                            <div class="rl"><i class="fas fa-lightbulb"></i> Instructions / Remark</div>
+                            <textarea name="remark" placeholder="e.g. CBSE 2024 pattern, include PYQ-style, focus on Chapters 3-5, 40% HOTS…"></textarea>
+                        </div>
+
+                        <button type="submit" class="gen-btn" id="genBtn">
+                            {% if is_coding %}
+                            <i class="fas fa-code"></i> Generate Coding Test Paper
+                            {% else %}
+                            <i class="fas fa-magic"></i> Generate Questions
+                            {% endif %}
+                        </button>
                     </div>
                 </div>
-
-                <!-- Output Mode -->
-                <div id="outputModeContainer" {% if is_coding %}style="display:none;"{% endif %}>
-                    <label style="font-weight:600;color:#333;font-size:.88rem;margin-bottom:7px;display:block;">
-                        <i class="fas fa-share-square" style="color:#3949ab;"></i> Output Mode
-                    </label>
-                    <div class="mode-row">
-                        <div class="mode-btn selected" id="mode-cbt" onclick="selectMode('cbt')">
-                            <i class="fas fa-desktop"></i>
-                            <div class="ml">CBT Online Exam</div>
-                            <div class="ms">Push MCQs to exam module</div>
-                        </div>
-                        <div class="mode-btn" id="mode-print" onclick="selectMode('print')">
-                            <i class="fas fa-print"></i>
-                            <div class="ml">Print / Save PDF</div>
-                            <div class="ms">Opens browser print dialog</div>
-                        </div>
-                    </div>
-                    <input type="hidden" name="output_mode" id="outputMode" value="cbt">
-                </div>
-
-                <!-- Remark Box -->
-                <div class="remark-box" id="remarkBoxContainer" {% if is_coding %}style="display:none;"{% endif %}>
-                    <div class="rl"><i class="fas fa-lightbulb"></i> Instructions / Remark</div>
-                    <textarea name="remark" placeholder="e.g. CBSE 2024 pattern, include PYQ-style, focus on Chapters 3-5, 40% HOTS…"></textarea>
-                </div>
-
-                <button type="submit" class="gen-btn" id="genBtn">
-                    {% if is_coding %}
-                    <i class="fas fa-code"></i> Generate Coding Test Paper
-                    {% else %}
-                    <i class="fas fa-magic"></i> Generate with Gemini AI
-                    {% endif %}
-                </button>
             </form>
         </div>
     </div>
@@ -762,173 +834,172 @@
     <!-- ─── UPLOAD TAB ───────────────────────────────────────────────── -->
     <div id="upload-tab" class="tab-content">
         <div class="card">
-            <div class="card-header"><i class="fas fa-upload"></i> Upload CSV</div>
-            <form id="uploadForm" onsubmit="uploadCSV(event)">
-                <div class="form-grid">
-                    <div class="fg">
-                        <label><i class="fas fa-university"></i> Education Board</label>
-                        <select name="board" id="uploadBoardSelect">
-                            <option value="CBSE" selected>CBSE (NCERT)</option>
-                            <option value="ICSE">ICSE / CISCE</option>
-                            <option value="State / Other Board">State / Other Board</option>
-                        </select>
-                    </div>
-                    <div class="fg">
-                        <label><i class="fas fa-graduation-cap"></i> Class *</label>
-                        <select name="class" id="uploadClassSelect" required>
-                            <option value="">Select Class</option>
-                            {% for i in range(1,13) %}
-                            <option value="{{ i }}">{{ i }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="fg">
-                        <label><i class="fas fa-layer-group"></i> Section</label>
-                        <select name="section" id="uploadSectionSelect">
-                            <option value="">None</option>
-                            <option value="A">A</option>
-                            <option value="B">B</option>
-                            <option value="C">C</option>
-                            <option value="D">D</option>
-                        </select>
-                    </div>
-                    <div class="fg">
-                        <label><i class="fas fa-book"></i> Subject *</label>
-                        <input type="text" name="subject" id="uploadSubjectInput" required placeholder="e.g. Physics" list="subjectList2">
-                        <datalist id="subjectList2">
-                            {% set seen2 = [] %}
-                            {% for p in all_pairs %}{% if p.subject not in seen2 %}
-                            <option value="{{ p.subject }}">{% set _ = seen2.append(p.subject) %}{% endif %}{% endfor %}
-                        </datalist>
-                    </div>
-                    <div class="fg">
-                        <label><i class="fas fa-bookmark"></i> Chapter</label>
-                        <input type="text" name="chapter" placeholder="Chapter name">
-                    </div>
-                    <div class="fg">
-                        <label><i class="fas fa-hashtag"></i> Test Number</label>
-                        <select name="test_no" id="uploadTestNoSelect">
-                            <option value="">Select Class & Subject first</option>
-                        </select>
-                        <div style="display:flex;align-items:center;gap:8px;margin-top:6px;">
-                            <span style="font-size:0.8rem;color:#64748b;white-space:nowrap;">Or enter:</span>
-                            <input type="text" id="uploadTestNoCustom" placeholder="e.g. Test25"
-                                style="flex:1;padding:6px 10px;border:1.5px solid #c5cae9;border-radius:6px;font-family:inherit;font-size:0.85rem;"
-                                oninput="syncCustomTestNo('uploadTestNoCustom','uploadTestNoSelect')">
-                            <span style="font-size:0.75rem;color:#94a3b8;">TestXX only</span>
-                        </div>
+            <div class="card-header"><i class="fas fa-file-excel"></i> Offline Question Import (Excel / CSV)</div>
+            
+            <!-- Target Metadata (Board, Class, Section, Subject, Chapter, Test Number) -->
+            <div class="form-grid" style="margin-bottom:20px;">
+                <div class="fg">
+                    <label><i class="fas fa-university"></i> Education Board</label>
+                    <select name="board" id="uploadBoardSelect">
+                        <option value="CBSE" selected>CBSE (NCERT)</option>
+                        <option value="ICSE">ICSE / CISCE</option>
+                        <option value="State / Other Board">State / Other Board</option>
+                    </select>
+                </div>
+                <div class="fg">
+                    <label><i class="fas fa-graduation-cap"></i> Class *</label>
+                    <select name="class" id="uploadClassSelect" required>
+                        <option value="">Select Class</option>
+                        {% for i in range(1,13) %}
+                        <option value="{{ i }}">{{ i }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="fg">
+                    <label><i class="fas fa-layer-group"></i> Section</label>
+                    <select name="section" id="uploadSectionSelect">
+                        <option value="">None</option>
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                    </select>
+                </div>
+                <div class="fg">
+                    <label><i class="fas fa-book"></i> Subject *</label>
+                    <input type="text" name="subject" id="uploadSubjectInput" required placeholder="e.g. Physics" list="subjectList2">
+                    <datalist id="subjectList2">
+                        {% set seen2 = [] %}
+                        {% for p in all_pairs %}{% if p.subject not in seen2 %}
+                        <option value="{{ p.subject }}">{% set _ = seen2.append(p.subject) %}{% endif %}{% endfor %}
+                    </datalist>
+                </div>
+                <div class="fg">
+                    <label><i class="fas fa-bookmark"></i> Chapter</label>
+                    <input type="text" name="chapter" id="uploadChapterInput" placeholder="Chapter name">
+                </div>
+                <div class="fg">
+                    <label><i class="fas fa-hashtag"></i> Test Number</label>
+                    <select name="test_no" id="uploadTestNoSelect">
+                        <option value="">Select Class &amp; Subject first</option>
+                    </select>
+                    <div style="display:flex;align-items:center;gap:8px;margin-top:6px;">
+                        <span style="font-size:0.8rem;color:#64748b;white-space:nowrap;">Or enter:</span>
+                        <input type="text" id="uploadTestNoCustom" placeholder="e.g. Test25"
+                            style="flex:1;padding:6px 10px;border:1.5px solid #c5cae9;border-radius:6px;font-family:inherit;font-size:0.85rem;"
+                            oninput="syncCustomTestNo('uploadTestNoCustom','uploadTestNoSelect')">
+                        <span style="font-size:0.75rem;color:#94a3b8;">TestXX only</span>
                     </div>
                 </div>
-                
-                <!-- Dual Upload Zone: English (Compulsory) & Hindi (Optional) -->
-                <style>
-                    .dual-upload-grid {
-                        display: grid;
-                        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-                        gap: 16px;
-                        margin: 18px 0;
-                    }
-                    .upload-card-box {
-                        border-radius: 12px;
-                        padding: 22px 18px;
-                        text-align: center;
-                        cursor: pointer;
-                        transition: all 0.25s ease;
-                        position: relative;
-                    }
-                    .upload-card-box.compulsory {
-                        border: 2px solid #2563eb;
-                        background: #f0f7ff;
-                        box-shadow: 0 2px 10px rgba(37,99,235,0.06);
-                    }
-                    .upload-card-box.compulsory:hover {
-                        border-color: #1d4ed8;
-                        background: #e0f2fe;
-                        transform: translateY(-2px);
-                    }
-                    .upload-card-box.optional {
-                        border: 2px dashed #94a3b8;
-                        background: #f8fafc;
-                    }
-                    .upload-card-box.optional:hover {
-                        border-color: #64748b;
-                        background: #f1f5f9;
-                        transform: translateY(-2px);
-                    }
-                    .upload-card-title {
-                        font-weight: 600;
-                        font-size: 0.95rem;
-                        margin-bottom: 6px;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        gap: 8px;
-                    }
-                    .upload-card-box.compulsory .upload-card-title { color: #1e40af; }
-                    .upload-card-box.optional .upload-card-title { color: #475569; }
-                    .badge-comp {
-                        background: #2563eb;
-                        color: white;
-                        font-size: 0.72rem;
-                        padding: 3px 9px;
-                        border-radius: 12px;
-                        font-weight: 600;
-                    }
-                    .badge-opt {
-                        background: #94a3b8;
-                        color: white;
-                        font-size: 0.72rem;
-                        padding: 3px 9px;
-                        border-radius: 12px;
-                        font-weight: 600;
-                    }
-                    .upload-card-icon {
-                        font-size: 2rem;
-                        margin-bottom: 8px;
-                    }
-                    .upload-card-box.compulsory .upload-card-icon { color: #2563eb; }
-                    .upload-card-box.optional .upload-card-icon { color: #64748b; }
-                    .file-label-text {
-                        font-size: 0.86rem;
-                        font-weight: 500;
-                        color: #334155;
-                        margin-top: 4px;
-                        word-break: break-all;
-                    }
-                </style>
-
-                <div class="dual-upload-grid">
-                    <!-- Left Box: English CSV (Compulsory) -->
-                    <div class="upload-card-box compulsory" onclick="document.getElementById('englishCsv').click()">
-                        <div class="upload-card-icon"><i class="fas fa-file-csv"></i></div>
-                        <div class="upload-card-title">
-                            <i class="fas fa-language"></i> Upload English CSV <span class="badge-comp">Compulsory</span>
-                        </div>
-                        <p id="englishFileName" class="file-label-text">Click to select English CSV file</p>
-                        <small style="color:#64748b; font-size:0.78rem;">Required: Questions, option a–d, correct option</small>
-                        <input type="file" id="englishCsv" name="english_csv" accept=".csv" required style="display:none"
-                               onchange="document.getElementById('englishFileName').textContent=this.files[0]?.name || 'Click to select English CSV file'">
-                    </div>
-
-                    <!-- Right Box: Hindi CSV (Optional) -->
-                    <div class="upload-card-box optional" onclick="document.getElementById('hindiCsv').click()">
-                        <div class="upload-card-icon"><i class="fas fa-file-csv"></i></div>
-                        <div class="upload-card-title">
-                            <i class="fas fa-language"></i> Upload Hindi CSV <span class="badge-opt">Optional</span>
-                        </div>
-                        <p id="hindiFileName" class="file-label-text">Click to select Hindi CSV file</p>
-                        <small style="color:#64748b; font-size:0.78rem;">Optional: Hindi Question & Option Translations</small>
-                        <input type="file" id="hindiCsv" name="hindi_csv" accept=".csv" style="display:none"
-                               onchange="document.getElementById('hindiFileName').textContent=this.files[0]?.name || 'Click to select Hindi CSV file'">
-                    </div>
+                <div class="fg">
+                    <label><i class="fas fa-chalkboard-teacher"></i> Requested By Teacher (Optional)</label>
+                    <input type="text" name="requested_by" id="uploadRequestedByTeacherInput" list="teachersDatalist" placeholder="e.g. Teacher name or select" style="border:1.5px solid #c5cae9;border-radius:6px;padding:8px 12px;font-size:0.85rem;">
                 </div>
+            </div>
 
-                <div style="text-align:center; margin-top:18px;">
-                    <button type="submit" class="gen-btn" style="min-width:220px;">
-                        <i class="fas fa-upload"></i> Upload Questions
+            <!-- Test Register Smart Helper Panel (Upload Tab) -->
+            <div id="uploadTestRegisterPanel"></div>
+
+            <!-- ═══════════════════════════════════════════════════════════ -->
+            <!-- METHOD 1: MULTI-TYPE EXCEL UPLOAD (RECOMMENDED)            -->
+            <!-- ═══════════════════════════════════════════════════════════ -->
+            <div style="background:linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);border:2px solid #10b981;border-radius:16px;padding:24px;margin-bottom:24px;box-shadow:0 4px 15px rgba(16,185,129,0.08);">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+                    <div>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <span style="background:#10b981;color:#fff;padding:4px 12px;border-radius:20px;font-size:0.75rem;font-weight:800;letter-spacing:0.04em;">⭐ METHOD 1 (RECOMMENDED)</span>
+                            <h3 style="font-size:1.12rem;font-weight:700;color:#065f46;margin:0;display:inline-flex;align-items:center;gap:8px;">
+                                <i class="fas fa-file-excel" style="color:#059669;"></i> Single Multi-Type Excel Upload (.xlsx)
+                            </h3>
+                        </div>
+                        <p style="font-size:0.84rem;color:#047857;margin-top:6px;line-height:1.45;">
+                            Upload <strong>MCQ, True/False, Fill in the Blank, and One-Word</strong> questions together in <strong>one single Excel file</strong>.<br>
+                            <span style="color:#0f172a;font-weight:600;">Bilingual columns:</span> Enter English and Hindi questions in the same sheet, or provide English questions for automatic translation. No separate CSV files needed.
+                        </p>
+                    </div>
+                    <button type="button" onclick="QTypesManager.downloadTemplate()" style="padding:10px 18px;border:2px solid #059669;background:#fff;color:#059669;border-radius:10px;font-weight:700;font-size:0.86rem;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 2px 8px rgba(5,150,105,0.15);transition:all 0.2s;">
+                        <i class="fas fa-download"></i> Download Template (.xlsx)
                     </button>
                 </div>
-            </form>
+
+                <!-- Excel Drag/Click Dropzone -->
+                <div class="upload-dropzone-excel" onclick="document.getElementById('excelXlsxInput').click()" style="border:2.5px dashed #059669;border-radius:14px;padding:32px 20px;text-align:center;background:#fff;cursor:pointer;transition:all 0.25s;">
+                    <i class="fas fa-cloud-upload-alt" style="font-size:2.8rem;color:#059669;display:block;margin-bottom:10px;"></i>
+                    <div style="font-weight:700;font-size:1.02rem;color:#065f46;" id="xlsxFileName">
+                        Click or Drag &amp; Drop your .xlsx File Here to Review &amp; Import
+                    </div>
+                    <p style="font-size:0.8rem;color:#64748b;margin-top:4px;">
+                        Supports Excel (.xlsx, .xlsm). Opens an interactive preview table before saving to database.
+                    </p>
+                    <input type="file" id="excelXlsxInput" accept=".xlsx,.xlsm" style="display:none" onclick="event.stopPropagation()" onchange="handleXlsxUploadSelected(this)">
+                </div>
+            </div>
+
+            <!-- ═══════════════════════════════════════════════════════════ -->
+            <!-- METHOD 2: LEGACY CSV UPLOAD (COLLAPSIBLE / OPTIONAL)       -->
+            <!-- ═══════════════════════════════════════════════════════════ -->
+            <div style="border:1.5px dashed #cbd5e1;background:#f8fafc;border-radius:14px;padding:18px 22px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;" onclick="toggleLegacyCsvSection()">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <span style="background:#e2e8f0;color:#475569;padding:3px 10px;border-radius:20px;font-size:0.72rem;font-weight:700;">LEGACY MODE</span>
+                        <h4 style="font-size:0.92rem;font-weight:700;color:#334155;margin:0;">
+                            <i class="fas fa-file-csv" style="color:#64748b;"></i> Method 2: Legacy Separate CSV Files (MCQs Only)
+                        </h4>
+                    </div>
+                    <span id="legacyToggleIcon" style="font-size:0.82rem;font-weight:600;color:#64748b;">
+                        Click to expand <i class="fas fa-chevron-down"></i>
+                    </span>
+                </div>
+
+                <div id="legacyCsvContainer" style="display:none;margin-top:18px;border-top:1px solid #e2e8f0;padding-top:16px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+                        <p style="font-size:0.8rem;color:#64748b;margin:0;">
+                            Use this only if you already have separate English and Hindi CSV files generated by older systems.
+                        </p>
+                        <a href="/api/csv_template" download class="tab" style="padding:6px 14px;background:#fff;border:1.5px solid #cbd5e1;color:#334155;text-decoration:none;font-size:0.8rem;display:inline-flex;align-items:center;gap:6px;font-weight:600;">
+                            <i class="fas fa-download"></i> Download Legacy CSV Template
+                        </a>
+                    </div>
+                    <!-- Legacy hint replaced -->
+                    <p style="display:none;">
+                        Use this only if you already have separate English and Hindi CSV files generated by older systems.
+                    </p>
+                    <form id="uploadCsvForm" onsubmit="uploadLegacyCSV(event)">
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:16px;margin-bottom:16px;">
+                            <!-- English CSV -->
+                            <div class="upload-card-box compulsory" onclick="document.getElementById('englishCsv').click()" style="border:2px solid #2563eb;background:#f0f7ff;border-radius:12px;padding:20px;text-align:center;cursor:pointer;">
+                                <div style="font-size:2rem;color:#2563eb;margin-bottom:8px;"><i class="fas fa-file-csv"></i></div>
+                                <div style="font-weight:600;color:#1e40af;margin-bottom:4px;">
+                                    <i class="fas fa-language"></i> English CSV <span style="background:#2563eb;color:#fff;font-size:0.7rem;padding:2px 8px;border-radius:10px;font-weight:700;">Required for Legacy</span>
+                                </div>
+                                <p id="englishFileName" style="font-size:0.85rem;color:#334155;margin:4px 0;">Click to select English CSV file</p>
+                                <small style="color:#64748b; font-size:0.78rem;">Questions, options a–d, correct option</small>
+                                <input type="file" id="englishCsv" name="english_csv" accept=".csv" style="display:none" onclick="event.stopPropagation()"
+                                       onchange="document.getElementById('englishFileName').textContent=this.files[0]?.name || 'Click to select English CSV file'">
+                            </div>
+
+                            <!-- Hindi CSV -->
+                            <div class="upload-card-box optional" onclick="document.getElementById('hindiCsv').click()" style="border:2px dashed #94a3b8;background:#f8fafc;border-radius:12px;padding:20px;text-align:center;cursor:pointer;">
+                                <div style="font-size:2rem;color:#64748b;margin-bottom:8px;"><i class="fas fa-file-csv"></i></div>
+                                <div style="font-weight:600;color:#475569;margin-bottom:4px;">
+                                    <i class="fas fa-language"></i> Hindi CSV <span style="background:#94a3b8;color:#fff;font-size:0.7rem;padding:2px 8px;border-radius:10px;font-weight:700;">Optional</span>
+                                </div>
+                                <p id="hindiFileName" style="font-size:0.85rem;color:#334155;margin:4px 0;">Click to select Hindi CSV file</p>
+                                <small style="color:#64748b; font-size:0.78rem;">Hindi Question &amp; Option Translations</small>
+                                <input type="file" id="hindiCsv" name="hindi_csv" accept=".csv" style="display:none" onclick="event.stopPropagation()"
+                                       onchange="document.getElementById('hindiFileName').textContent=this.files[0]?.name || 'Click to select Hindi CSV file'">
+                            </div>
+                        </div>
+
+                        <div style="text-align:center;">
+                            <button type="submit" id="uploadCsvBtn" class="gen-btn" style="min-width:200px;display:inline-flex;padding:12px 24px;font-size:0.9rem;">
+                                <i class="fas fa-upload"></i> Upload Legacy CSV Questions
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
         </div>
     </div>
 
@@ -974,6 +1045,10 @@
                         <input type="text" name="test_no" id="msTestNoInput" required placeholder="e.g. TEST-01, MIDTERM-1">
                     </div>
                     <div class="fg">
+                        <label><i class="fas fa-chalkboard-teacher"></i> Requested By Teacher (Optional)</label>
+                        <input type="text" name="requested_by" id="msRequestedByTeacherInput" list="teachersDatalist" placeholder="e.g. Teacher name or select" style="border:1.5px solid #c5cae9;border-radius:6px;padding:8px 12px;font-size:0.85rem;">
+                    </div>
+                    <div class="fg">
                         <label><i class="fas fa-stopwatch"></i> Sectional Timing Mode *</label>
                         <select name="timing_mode" id="msTimingModeSelect" onchange="onTimingModeChange(this.value)">
                             <option value="disabled" selected>Overall Test Timer (Free Section Navigation)</option>
@@ -982,6 +1057,9 @@
                         </select>
                     </div>
                 </div>
+
+                <!-- Test Register Smart Helper Panel (Multi-Section Tab) -->
+                <div id="msTestRegisterPanel"></div>
 
                 <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin:16px 0;padding:12px 16px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;">
                     <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;font-weight:600;color:#334155;cursor:pointer;">
@@ -1030,7 +1108,7 @@
                 </div>
 
                 <div style="text-align:center;margin-top:16px;">
-                    <button type="submit" id="msCreateBtn" class="gen-btn" style="min-width:280px;background:linear-gradient(135deg,#4f46e5 0%,#3730a3 100%);">
+                    <button type="submit" id="msCreateBtn" class="gen-btn" style="min-width:280px;background: var(--theme-btn-bg, var(--primary, #000000));">
                         <i class="fas fa-layer-group"></i> Create Multi-Section Test
                     </button>
                 </div>
@@ -1091,7 +1169,7 @@ function initCategoryMode() {
         if (genBtn) genBtn.innerHTML = '<i class="fas fa-code"></i> Generate Coding Test Paper';
         if (pageTitleHeading) pageTitleHeading.innerHTML = '<i class="fas fa-code"></i> Coding Test Generator';
         if (adminBannerTitle) adminBannerTitle.textContent = 'Admin – Unrestricted Access (Coding Test Generator)';
-        if (adminBannerSub) adminBannerSub.textContent = 'Generate programming & coding questions with test cases via Gemini AI for any class and subject.';
+        if (adminBannerSub) adminBannerSub.textContent = 'Generate programming and coding questions with test cases for any class and subject.';
     } else {
         if (mcqBox) mcqBox.style.display = 'block';
         if (codingBox) codingBox.style.display = 'none';
@@ -1099,7 +1177,7 @@ function initCategoryMode() {
         if (remark) remark.style.display = 'block';
         if (mainTabs) mainTabs.style.display = 'flex';
         if (configHeader) configHeader.innerHTML = '<i class="fas fa-cog"></i> Test Configuration — All Classes';
-        if (genBtn) genBtn.innerHTML = '<i class="fas fa-magic"></i> Generate with Gemini AI';
+        if (genBtn) genBtn.innerHTML = '<i class="fas fa-magic"></i> Generate Questions';
         if (pageTitleHeading) pageTitleHeading.innerHTML = '<i class="fas fa-magic"></i> Test Generator';
         if (adminBannerTitle) adminBannerTitle.textContent = 'Admin – Unrestricted Access';
         if (adminBannerSub) adminBannerSub.textContent = 'You can generate tests for any class and any subject. All questions and test papers are accessible system-wide.';
@@ -1177,7 +1255,7 @@ function animateCircularProgress(expectedDurationMs = 25000) {
   const circumference = 376.99;
   
   const stages = [
-    { p: 15, title: 'Initializing AI Engine...', sub: 'Establishing connection to Gemini AI...' },
+    { p: 15, title: 'Initializing AI Engine...', sub: 'Connecting to question generator...' },
     { p: 35, title: 'Generating Test Questions...', sub: 'Formulating coding problems and test cases...' },
     { p: 65, title: 'Verifying Test Cases...', sub: 'Validating inputs and outputs...' },
     { p: 88, title: 'Finalizing Test Paper...', sub: 'Saving to database and test repository...' }
@@ -1293,7 +1371,11 @@ async function generateAI(e) {
                     showAlert(data.message + ' — Opening print preview…', 'success');
                     setTimeout(() => window.open(data.preview_url, '_blank'), 600);
                 } else {
-                    showAlert(data.message, 'success');
+                    const revCls = document.getElementById('classSelect').value;
+                    const revSub = document.getElementById('subjectInput').value.trim();
+                    const revTno = data.test_no || document.getElementById('testNoSelect').value;
+                    const reviewBtn = ` <a href="/admin/paper/review?class=${encodeURIComponent(revCls)}&subject=${encodeURIComponent(revSub)}&test_no=${encodeURIComponent(revTno)}" target="_blank" style="margin-left:10px;padding:4px 12px;background:#4f46e5;color:#fff;border-radius:14px;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;gap:5px;font-size:0.82rem;"><i class="fas fa-file-lines"></i> View &amp; Edit Paper</a>`;
+                    showAlert(data.message + reviewBtn, 'success');
                     e.target.reset(); updateTotal();
                     if (document.getElementById('mode-cbt')) {
                         document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('selected'));
@@ -1567,19 +1649,51 @@ document.addEventListener('DOMContentLoaded', function() {
     uploadSubjectInput.addEventListener('blur', updateUploadTestNo);
 });
 
-// ─── UPLOAD CSV ──────────────────────────────────────────────
-async function uploadCSV(e) {
+// ─── UPLOAD LEGACY CSV ──────────────────────────────────────────────
+function toggleLegacyCsvSection() {
+    const el = document.getElementById('legacyCsvContainer');
+    const icon = document.getElementById('legacyToggleIcon');
+    if (!el) return;
+    if (el.style.display === 'none' || !el.style.display) {
+        el.style.display = 'block';
+        if (icon) icon.innerHTML = 'Click to collapse <i class="fas fa-chevron-up"></i>';
+    } else {
+        el.style.display = 'none';
+        if (icon) icon.innerHTML = 'Click to expand <i class="fas fa-chevron-down"></i>';
+    }
+}
+
+async function uploadLegacyCSV(e) {
     e.preventDefault();
+    const englishFile = document.getElementById('englishCsv')?.files?.[0];
+    if (!englishFile) {
+        showAlert("Please select an English CSV file to upload legacy questions.", "error");
+        return;
+    }
+    const cls = document.getElementById('uploadClassSelect')?.value;
+    const sub = document.getElementById('uploadSubjectInput')?.value || document.getElementById('uploadSubjectSelect')?.value;
+    if (!cls || !sub) {
+        showAlert("Please select Class and Subject first.", "error");
+        return;
+    }
+
     const submitBtn = e.target.querySelector('button[type="submit"]');
     if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading CSV...';
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading Legacy CSV...';
     }
     const formData = new FormData(e.target);
     formData.append('method', 'upload');
-    
+    formData.append('board', document.getElementById('uploadBoardSelect')?.value || 'CBSE');
+    formData.append('class', cls);
+    formData.append('section', document.getElementById('uploadSectionSelect')?.value || '');
+    formData.append('subject', sub);
+    formData.append('chapter', document.getElementById('uploadChapterInput')?.value || '');
+    formData.append('test_no', document.getElementById('uploadTestNoCustom')?.value || document.getElementById('uploadTestNoSelect')?.value || 'Test01');
+    formData.append('requested_by', document.getElementById('uploadRequestedByTeacherInput')?.value || '');
+
     try {
-        const res  = await fetch('/admin/create_test', { method: 'POST', body: formData });
+        const res = await fetch('/admin/create_test', { method: 'POST', body: formData });
         const data = await res.json();
         showAlert(data.message, data.status === 'success' ? 'success' : 'error');
         if (data.status === 'success') {
@@ -1593,10 +1707,11 @@ async function uploadCSV(e) {
     } finally {
         if (submitBtn) {
             submitBtn.disabled = false;
-            submitBtn.innerHTML = '<i class="fas fa-upload"></i> Upload Questions';
+            submitBtn.innerHTML = '<i class="fas fa-upload"></i> Upload Legacy CSV Questions';
         }
     }
 }
+function uploadCSV(e) { return uploadLegacyCSV(e); }
 
 // ─── MULTI-SECTION TEST BUILDER LOGIC ────────────────────────
 let msSectionIndex = 0;
@@ -1778,7 +1893,7 @@ function addSectionCard(initialData = null) {
                 <label>Question Source *</label>
                 <select class="ms-mode-select" onchange="onSectionModeChange(this)">
                     <option value="ai" selected>AI Generate (Batch)</option>
-                    <option value="qb">Auto-Pick (Question Bank &amp; Repo)</option>
+                    <!-- QB option hidden -->
                     <option value="upload">Upload CSV</option>
                 </select>
             </div>
@@ -1820,9 +1935,12 @@ function addSectionCard(initialData = null) {
         </div>
 
         <div class="ms-subpanel ms-mode-panel ms-mode-panel-upload" style="display:none;background:#fefce8;border-color:#fef08a;">
-            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;">
                 <div style="font-weight:600;color:#854d0e;"><i class="fas fa-file-csv"></i> Select CSV File:</div>
                 <input type="file" class="ms-csv-input" accept=".csv" style="font-size:0.82rem;">
+                <a href="/api/csv_template" download style="color:#854d0e;font-size:0.8rem;font-weight:700;display:inline-flex;align-items:center;gap:5px;text-decoration:underline;">
+                    <i class="fas fa-download"></i> Download Section CSV Template
+                </a>
             </div>
         </div>
     `;
@@ -1976,6 +2094,81 @@ document.addEventListener('DOMContentLoaded', function() {
     initCategoryMode();
     addSectionCard();
     addSectionCard();
+});
+</script>
+{% include 'question_upload_modal.html' %}
+<script src="{{ url_for('static', filename='js/question_types_creation.js') }}"></script>
+<script>
+function handleXlsxUploadSelected(input) {
+    if (!input.files || !input.files[0]) return;
+    const file = input.files[0];
+    const fileNameEl = document.getElementById('xlsxFileName');
+    if (fileNameEl) {
+        fileNameEl.innerHTML = '<i class="fas fa-check-circle" style="color:#059669;"></i> Selected: ' + file.name;
+    }
+    const metadata = {
+        class: document.getElementById('uploadClassSelect')?.value || document.getElementById('classSelect')?.value || '',
+        section: document.getElementById('uploadSectionSelect')?.value || document.getElementById('sectionSelect')?.value || '',
+        subject: document.getElementById('uploadSubjectInput')?.value || document.getElementById('uploadSubjectSelect')?.value || document.getElementById('subjectInput')?.value || '',
+        chapter: document.getElementById('uploadChapterInput')?.value || document.querySelector('#upload-tab input[name="chapter"]')?.value || '',
+        test_no: document.getElementById('uploadTestNoCustom')?.value || document.getElementById('uploadTestNoSelect')?.value || document.getElementById('testNoCustom')?.value || 'Test01',
+        board: document.getElementById('uploadBoardSelect')?.value || document.getElementById('boardSelect')?.value || 'CBSE',
+        output_mode: 'cbt',
+        requested_by: document.getElementById('uploadRequestedByTeacherInput')?.value || document.getElementById('requestedByTeacherInput')?.value || ''
+    };
+    QTypesManager.uploadXlsxFile(file, metadata);
+}
+</script>
+
+
+<!-- Datalist for Teacher autocomplete -->
+<datalist id="teachersDatalist"></datalist>
+
+<!-- Test Register Smart Helpers JS -->
+<script src="/static/js/test_register_helpers.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    if (window.TestRegisterHelper) {
+        // Populate teacher datalist
+        TestRegisterHelper.populateTeacherDatalist('teachersDatalist');
+
+        // AI Tab Helper
+        TestRegisterHelper.bindHelper({
+            classEl: document.getElementById('classSelect'),
+            subjectEl: document.getElementById('subjectInput'),
+            boardEl: document.getElementById('boardSelect'),
+            sectionEl: document.getElementById('sectionSelect'),
+            testNoEl: document.getElementById('testNoSelect'),
+            customTestNoEl: document.getElementById('testNoCustom'),
+            containerEl: document.getElementById('aiTestRegisterPanel'),
+            submitBtns: ['genBtn']
+        });
+
+        // Upload Tab Helper
+        TestRegisterHelper.bindHelper({
+            classEl: document.getElementById('uploadClassSelect'),
+            subjectEl: document.getElementById('uploadSubjectInput'),
+            boardEl: document.getElementById('uploadBoardSelect'),
+            sectionEl: document.getElementById('uploadSectionSelect'),
+            testNoEl: document.getElementById('uploadTestNoSelect'),
+            customTestNoEl: document.getElementById('uploadTestNoCustom'),
+            containerEl: document.getElementById('uploadTestRegisterPanel'),
+            submitBtns: ['uploadCsvBtn']
+        });
+
+        // Multi-Section Tab Helper
+        TestRegisterHelper.bindHelper({
+            classEl: document.getElementById('msClassSelect'),
+            subjectEl: document.getElementById('msTitleInput'),
+            boardEl: document.getElementById('msBoardSelect'),
+            sectionEl: document.getElementById('msSectionSelect'),
+            testNoEl: document.getElementById('msTestNoInput'),
+            containerEl: document.getElementById('msTestRegisterPanel'),
+            submitBtns: ['msCreateBtn']
+        });
+    }
+    const _ctRef = document.getElementById('ctRefreshBtn');
+    if (_ctRef) _ctRef.addEventListener('click', () => window.location.reload());
 });
 </script>
 </body>

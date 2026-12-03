@@ -4,6 +4,7 @@
     <title>Exam Guidelines - RRB CBT</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ui_states.css') }}">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
@@ -551,9 +552,11 @@
     </div>
 
     <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='js/ui_states.js') }}"></script>
     <script>
         const checkbox = document.getElementById('agreeCheck');
         const startBtn = document.getElementById('startBtn');
+        const guidelinesForm = document.querySelector('form[action="/accept_guidelines"]');
 
         checkbox.addEventListener('change', function() {
             if (this.checked) {
@@ -563,6 +566,23 @@
                 startBtn.disabled = true;
                 startBtn.classList.remove('enabled');
             }
+        });
+
+        if (guidelinesForm && startBtn) {
+            guidelinesForm.addEventListener('submit', function() {
+                if (typeof usBtnLoading === 'function') {
+                    usBtnLoading(startBtn, true, '<i class="fas fa-circle-notch fa-spin"></i> Loading Exam...');
+                }
+            });
+            window.addEventListener('pageshow', function(ev) {
+                if (ev.persisted && typeof usBtnLoading === 'function') {
+                    usBtnLoading(startBtn, false);
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof usCheckMaintenance === 'function') usCheckMaintenance();
         });
     </script>
 </body>

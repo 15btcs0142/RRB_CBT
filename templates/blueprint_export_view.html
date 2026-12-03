@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en"{% if export_mode == 'doc' %} xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"{% endif %}>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ payload.title }} — {{ payload.board }} Class {{ payload.class_level }}</title>
+  <style>
+    {% if export_mode == 'pdf' %}
+    @page {
+      size: A4;
+      margin: 16mm 16mm 18mm 16mm;
+      @bottom-center {
+        content: "Page " counter(page) " of " counter(pages);
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 9pt;
+        color: #64748b;
+      }
+    }
+    {% endif %}
+    * { box-sizing: border-box; }
+    body {
+      font-family: {% if export_mode == 'doc' %}'Calibri', 'Segoe UI', Arial, sans-serif{% else %}'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif{% endif %};
+      color: #0f172a;
+      background: {% if export_mode == 'view' %}#f1f5f9{% else %}#ffffff{% endif %};
+      margin: 0;
+      padding: {% if export_mode == 'view' %}20px 14px 40px{% else %}0{% endif %};
+      line-height: 1.5;
+      font-size: 10.5pt;
+    }
+    .toolbar {
+      max-width: 900px;
+      margin: 0 auto 16px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.16);
+    }
+    .toolbar-opts {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .toolbar-opts label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: #e2e8f0;
+    }
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tbtn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #fff;
+      background: #334155;
+    }
+    .tbtn:hover { opacity: 0.92; }
+    .tbtn-pdf { background: #dc2626; }
+    .tbtn-docx { background: #2563eb; }
+    .tbtn-doc { background: #0284c7; }
+    .tbtn-print { background: #10b981; }
+    .sheet {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #ffffff;
+      {% if export_mode == 'view' %}
+      padding: 30px 36px;
+      border-radius: 10px;
+      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e2e8f0;
+      {% else %}
+      padding: 4px;
+      {% endif %}
+    }
+    .paper-header {
+      text-align: center;
+      border-bottom: 2px solid #1e293b;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .school-name {
+      font-size: 15pt;
+      font-weight: 800;
+      color: #1a237e;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .paper-title {
+      font-size: 12.5pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 3px;
+    }
+    .paper-sub {
+      font-size: 9.5pt;
+      color: #475569;
+      margin-top: 2px;
+    }
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+      font-size: 9.5pt;
+    }
+    .meta-table td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 10px;
+      background: #f8fafc;
+    }
+    .meta-label {
+      font-weight: 700;
+      color: #334155;
+    }
+    h2.sec-heading {
+      font-size: 9.8pt;
+      font-weight: 800;
+      color: #ffffff;
+      background: #1e293b;
+      padding: 6px 12px;
+      border-radius: 5px;
+      margin: 16px 0 8px;
+      page-break-after: avoid;
+      break-after: avoid;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    table.data-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 9.5pt;
+    }
+    table.data-tbl th {
+      background: #1e293b;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 7px 9px;
+      border: 1px solid #1e293b;
+    }
+    table.data-tbl td {
+      border: 1px solid #cbd5e1;
+      padding: 7px 9px;
+      vertical-align: top;
+    }
+    table.data-tbl tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    table.data-tbl tfoot td {
+      background: #e0e7ff !important;
+      font-weight: 800;
+      color: #1e1b4b;
+    }
+    .num { text-align: center; }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 8pt;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0369a1;
+      text-transform: uppercase;
+    }
+    .instructions-box {
+      border: 1px solid #cbd5e1;
+      background: #fffbeb;
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 9.2pt;
+      margin-bottom: 14px;
+    }
+    .q-block {
+      margin-bottom: 9px;
+      padding: 10px 13px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #ffffff;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .q-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      font-weight: 600;
+    }
+    .q-text { flex: 1; }
+    .q-marks {
+      font-size: 8pt;
+      font-weight: 700;
+      color: #3730a3;
+      white-space: nowrap;
+      background: #e0e7ff;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid #c7d2fe;
+    }
+    .q-diagram {
+      text-align: left;
+      margin: 8px 0;
+    }
+    .q-diagram img {
+      max-width: 280px;
+      max-height: 220px;
+      height: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 3px;
+      background: #fff;
+    }
+    .q-caption {
+      font-size: 8.5pt;
+      font-style: italic;
+      color: #475569;
+      margin-top: 3px;
+    }
+    .q-options {
+      margin: 7px 0 0 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px 10px;
+      font-size: 9pt;
+    }
+    .q-options > div {
+      padding: 4px 9px;
+      border-radius: 5px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+    .q-meta-line {
+      font-size: 8pt;
+      color: #64748b;
+      margin-top: 3px;
+    }
+    .empty-note {
+      padding: 12px;
+      border: 1px dashed #94a3b8;
+      border-radius: 6px;
+      color: #475569;
+      font-size: 9.5pt;
+      text-align: center;
+      background: #f8fafc;
+    }
+    @media print {
+      body { background: #ffffff !important; padding: 0 !important; }
+      .toolbar { display: none !important; }
+      .sheet { box-shadow: none !important; border: none !important; padding: 0 !important; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  {% if export_mode == 'view' %}
+  <div class="toolbar">
+    <div class="toolbar-opts">
+      <strong style="font-size:14px;">Blueprint Document Preview</strong>
+      <label><input type="checkbox" id="optChapters" {% if payload.include_chapters %}checked{% endif %} onchange="reloadWithOpts()"> Include Syllabus</label>
+      <label><input type="checkbox" id="optQuestions" {% if payload.include_questions %}checked{% endif %} onchange="reloadWithOpts()"> Include Questions</label>
+      <label><input type="checkbox" id="optAnswers" {% if payload.include_answers %}checked{% endif %} onchange="reloadWithOpts()"> Answer Key</label>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="tbtn tbtn-print" onclick="window.print()">Print</button>
+      <a class="tbtn tbtn-pdf" id="dlPdf" href="/admin/curriculum_blueprint/{{ payload.id }}/export/pdf?{{ payload.query_string }}">PDF</a>
+      <a class="tbtn tbtn-docx" id="dlDocx" href="/admin/curriculum_blueprint/{{ payload.id }}/export/docx?{{ payload.query_string }}">Word (.docx)</a>
+      <a class="tbtn tbtn-doc" id="dlDoc" href="/admin/curriculum_blueprint/{{ payload.id }}/export/doc?{{ payload.query_string }}">Word (.doc)</a>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="sheet">
+    <div class="paper-header">
+      <div class="school-name">{{ payload.school_name }}</div>
+      <div class="paper-title">{{ payload.title }}</div>
+      <div class="paper-sub">
+        {{ payload.board }} &bull; Class {{ payload.class_level }} &bull; {{ payload.subject }}
+        {% if payload.academic_session %} &bull; Session {{ payload.academic_session }}{% endif %}
+      </div>
+    </div>
+
+    <table class="meta-table">
+      <tr>
+        <td><span class="meta-label">Board:</span> {{ payload.board }}</td>
+        <td><span class="meta-label">Class:</span> {{ payload.class_level }}</td>
+        <td><span class="meta-label">Subject:</span> {{ payload.subject }}</td>
+      </tr>
+      <tr>
+        <td><span class="meta-label">Exam Type:</span> {{ payload.exam_type }}</td>
+        <td><span class="meta-label">Duration:</span> {{ payload.duration }}</td>
+        <td><span class="meta-label">Max Marks:</span> {{ payload.max_marks }} (Scoring: {{ payload.total_marks }} Marks &bull; {{ payload.attempt_questions }}/{% if payload.total_questions %}{{ payload.total_questions }}{% else %}0{% endif %} Qs)</td>
+      </tr>
+    </table>
+
+    {% if payload.instructions %}
+    <div class="instructions-box">
+      <strong>General Instructions:</strong> {{ payload.instructions }}
+    </div>
+    {% endif %}
+
+    <h2 class="sec-heading">Section-wise Question Paper Blueprint</h2>
+    <table class="data-tbl">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Section</th>
+          <th>Question Type</th>
+          <th>Section Description</th>
+          <th class="num">Printed Qs</th>
+          <th class="num">Attempt</th>
+          <th class="num">Marks / Q</th>
+          <th class="num">Total Marks</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sec in payload.sections %}
+        <tr>
+          <td class="num">{{ loop.index }}</td>
+          <td><strong>{{ sec.label }}</strong></td>
+          <td><span class="badge">{{ sec.type_label }}</span></td>
+          <td>{{ sec.title }}{% if sec.instruction %}<div style="font-size:8.5pt;color:#475569;margin-top:2px;">{{ sec.instruction }}</div>{% endif %}</td>
+          <td class="num">{{ sec.count }}</td>
+          <td class="num">{{ sec.attempt if sec.attempt is defined else sec.count }}</td>
+          <td class="num">{{ sec.marks }}</td>
+          <td class="num"><strong>{{ sec.subtotal }}</strong></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="4" style="text-align:right;">Grand Total</td>
+          <td class="num">{{ payload.total_questions }}</td>
+          <td class="num">{{ payload.attempt_questions }}</td>
+          <td class="num">—</td>
+          <td class="num">{{ payload.total_marks }}</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    {% if payload.include_chapters %}
+    <h2 class="sec-heading">Board Curriculum / Chapter-wise Syllabus ({{ payload.board }} — Class {{ payload.class_level }} {{ payload.subject }})</h2>
+    {% if payload.chapters %}
+    <table class="data-tbl">
+      <thead>
+        <tr>
+          <th style="width:45px;">Ch.</th>
+          <th style="width:32%;">Chapter / Unit Name</th>
+          <th>Prescribed Topics &amp; Subtopics</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ch in payload.chapters %}
+        <tr>
+          <td class="num">{{ loop.index }}</td>
+          <td><strong>{{ ch.chapter }}</strong></td>
+          <td>{% if ch.topics %}{{ ch.topics | join(', ') }}{% else %}<span style="color:#64748b;">(No detailed subtopics listed)</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-note">No chapters configured yet for {{ payload.board }} Class {{ payload.class_level }} {{ payload.subject }}.</div>
+    {% endif %}
+    {% endif %}
+
+    {% if payload.include_questions %}
+    <h2 class="sec-heading">Blueprint Question Paper Set ({{ payload.questions | length }} Questions Loaded)</h2>
+    {% if payload.questions %}
+      {% for q in payload.questions %}
+      <div class="q-block">
+        <div class="q-head">
+          <div class="q-text">
+            <strong>Q{{ loop.index }}.</strong> {{ q.question_html | safe }}
+          </div>
+          <div class="q-marks">
+            {{ q.section_label }} &bull; {{ q.question_type }}{% if q.marks %} &bull; {{ q.marks }}m{% endif %}
+          </div>
+        </div>
+        {% if q.chapter %}
+        <div class="q-meta-line">Chapter: {{ q.chapter }}</div>
+        {% endif %}
+        {% if q.media_data_uri %}
+        <div class="q-diagram">
+          <img src="{{ q.media_data_uri }}" alt="Question Diagram">
+          {% if q.diagram and q.diagram.caption %}
+          <div class="q-caption">{{ q.diagram.caption }}</div>
+          {% endif %}
+        </div>
+        {% endif %}
+        {% if q.options %}
+        <div class="q-options">
+          {% for opt in q.options %}
+          <div><strong>({{ ['A','B','C','D','E','F'][loop.index0] if loop.index0 < 6 else loop.index }})</strong> {{ opt | safe }}</div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+
+      {% if payload.include_answers %}
+      <h2 class="sec-heading">Answer Key &amp; Marking Guide</h2>
+      <table class="data-tbl">
+        <thead>
+          <tr>
+            <th style="width:55px;">Q#</th>
+            <th style="width:90px;">Type</th>
+            <th>Answer / Solution Outline</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for q in payload.questions %}
+          <tr>
+            <td class="num"><strong>Q{{ loop.index }}</strong></td>
+            <td>{{ q.question_type }}</td>
+            <td>{{ q.answer_html | safe }}{% if q.explanation_html %}<div style="font-size:8.5pt;color:#475569;margin-top:3px;">{{ q.explanation_html | safe }}</div>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+    {% else %}
+    <div class="empty-note">No questions found in the repository for {{ payload.board }} Class {{ payload.class_level }} {{ payload.subject }}. Add questions from the Questions tab to populate this section.</div>
+    {% endif %}
+    {% endif %}
+  </div>
+
+  {% if export_mode == 'view' %}
+  <script>
+    function reloadWithOpts() {
+      const params = new URLSearchParams(window.location.search);
+      params.set('include_chapters', document.getElementById('optChapters').checked ? '1' : '0');
+      params.set('include_questions', document.getElementById('optQuestions').checked ? '1' : '0');
+      params.set('include_answers', document.getElementById('optAnswers').checked ? '1' : '0');
+      window.location.search = params.toString();
+    }
+  </script>
+  {% endif %}
+</body>
+</html>

@@ -1,630 +1,1308 @@
 <!DOCTYPE html>
+
 <html>
+
 <head>
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Exam Submitted - RRB CBT</title>
+
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ui_states.css') }}">
+
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <script>
+
         window.MathJax = {
+
             tex: {
+
                 inlineMath: [['$', '$'], ['\\(', '\\)']],
+
                 displayMath: [['$$', '$$'], ['\\[', '\\]']],
+
                 processEscapes: true
+
             },
+
             options: {
+
                 ignoreHtmlClass: 'tex2jax_ignore',
+
                 processHtmlClass: 'tex2jax_process'
+
             }
+
         };
+
     </script>
+
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
     <style>
+
         * {
+
             margin: 0;
+
             padding: 0;
+
             box-sizing: border-box;
+
         }
+
+
 
         body {
+
             font-family: 'Poppins', sans-serif;
+
             background: linear-gradient(135deg, #e8edf5 0%, #c5cae9 100%);
+
             min-height: 100vh;
+
             display: flex;
+
             flex-direction: column;
+
             align-items: center;
+
             justify-content: flex-start;
+
             padding: 0 12px 30px;
+
             overflow-y: auto;
+
             position: relative;
+
         }
+
+
 
         /* ── Floating particles background ────────────────────────── */
+
         .particles {
+
             position: fixed;
+
             top: 0;
+
             left: 0;
+
             width: 100%;
+
             height: 100%;
+
             pointer-events: none;
+
             z-index: 0;
+
             overflow: hidden;
+
         }
+
+
 
         .particle {
+
             position: absolute;
+
             width: 8px;
+
             height: 8px;
+
             background: rgba(26, 35, 126, 0.06);
+
             border-radius: 50%;
+
             animation: floatUp linear infinite;
+
         }
+
+
 
         .particle:nth-child(1) { left: 10%; animation-duration: 12s; animation-delay: 0s; width: 12px; height: 12px; }
+
         .particle:nth-child(2) { left: 20%; animation-duration: 15s; animation-delay: 2s; }
+
         .particle:nth-child(3) { left: 30%; animation-duration: 10s; animation-delay: 1s; width: 6px; height: 6px; }
+
         .particle:nth-child(4) { left: 40%; animation-duration: 18s; animation-delay: 3s; width: 14px; height: 14px; }
+
         .particle:nth-child(5) { left: 50%; animation-duration: 13s; animation-delay: 0.5s; }
 
+
+
         @keyframes floatUp {
+
             0% { transform: translateY(100vh) scale(0); opacity: 0; }
+
             10% { opacity: 1; }
+
             90% { opacity: 1; }
+
             100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+
         }
+
+
 
         /* ── Watermark ─────────────────────────────────────────────── */
+
         .watermark {
+
             position: fixed;
+
             top: 50%;
+
             left: 50%;
+
             transform: translate(-50%, -50%) rotate(-25deg);
+
             font-size: 7vw;
+
             color: rgba(26, 35, 126, 0.04);
+
             white-space: nowrap;
+
             pointer-events: none;
+
             z-index: 0;
+
             font-weight: 800;
+
             text-transform: uppercase;
+
             letter-spacing: 8px;
+
             user-select: none;
+
         }
+
+
 
         /* ── FULL WIDTH RESPONSIVE HEADER BAR ──────────────────────── */
+
         .brand-bar {
+
             width: 100%;
+
             position: sticky;
+
             top: 0;
+
             left: 0;
+
             z-index: 100;
+
             display: flex;
+
             flex-direction: row;
+
             align-items: center;
+
             justify-content: space-between;
+
             padding: 12px 28px;
+
             background: linear-gradient(90deg, #1a237e, #3949ab);
+
             color: #ffffff;
+
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+
             flex-wrap: nowrap;
+
             gap: 12px;
+
         }
+
+
 
         .brand-bar .brand {
+
             display: flex;
+
             flex-direction: row;
+
             align-items: center;
+
             gap: 12px;
+
         }
+
+
 
         .brand-bar .brand .logo {
+
             width: 36px;
+
             height: 36px;
+
             border-radius: 50%;
+
             object-fit: cover;
+
             border: 2px solid rgba(255, 255, 255, 0.4);
+
             flex-shrink: 0;
+
         }
+
+
 
         .brand-bar .brand .logo-placeholder {
+
             width: 36px;
+
             height: 36px;
+
             border-radius: 50%;
+
             background: rgba(255, 255, 255, 0.18);
+
             display: flex;
+
             align-items: center;
+
             justify-content: center;
+
             color: white;
+
             font-size: 0.95rem;
+
             flex-shrink: 0;
+
         }
+
+
 
         .brand-bar .brand .name {
+
             font-size: 1rem;
+
             font-weight: 700;
+
             color: #ffffff;
+
             line-height: 1.2;
+
         }
+
+
 
         .brand-bar .brand .tag {
+
             font-size: 0.68rem;
+
             color: rgba(255, 255, 255, 0.8);
+
             font-weight: 400;
+
         }
+
+
 
         .brand-bar .right-info {
+
             display: flex;
+
             align-items: center;
+
             gap: 10px;
+
         }
+
+
 
         .brand-bar .status-pill {
+
             background: rgba(255, 255, 255, 0.18);
+
             color: #ffffff;
+
             padding: 5px 14px;
+
             border-radius: 20px;
+
             font-size: 0.78rem;
+
             font-weight: 600;
+
             border: 1px solid rgba(255, 255, 255, 0.25);
+
             display: inline-flex;
+
             align-items: center;
+
             gap: 6px;
+
             white-space: nowrap;
+
         }
+
+
 
         .brand-bar .status-pill i {
+
             font-size: 0.85rem;
+
             color: #81c784;
+
         }
+
+
 
         /* ── MAIN SUBMITTED CARD ────────────────────────────────────── */
+
         .card {
+
             background: #ffffff;
+
             padding: 36px 30px;
+
             border-radius: 24px;
+
             box-shadow: 0 12px 40px rgba(26, 35, 126, 0.08);
+
             border: 1px solid rgba(26, 35, 126, 0.1);
+
             max-width: 540px;
+
             width: 100%;
+
             text-align: center;
+
             z-index: 1;
+
             position: relative;
+
             overflow: hidden;
+
             margin-top: 32px;
+
             margin-bottom: 20px;
+
         }
+
+
 
         .card::before {
+
             content: '';
+
             position: absolute;
+
             top: 0;
+
             left: 0;
+
             width: 100%;
+
             height: 4px;
+
             background: linear-gradient(90deg, #1b5e20, #43a047, #1b5e20);
+
         }
+
+
 
         .icon-circle {
+
             width: 75px;
+
             height: 75px;
+
             border-radius: 50%;
+
             margin: 0 auto 18px;
+
             display: flex;
+
             align-items: center;
+
             justify-content: center;
+
             font-size: 2.2rem;
+
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+
         }
+
+
 
         .icon-circle.success {
+
             background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+
             color: #2e7d32;
+
         }
+
+
 
         .card h2 {
+
             color: #1a237e;
+
             font-size: 1.5rem;
+
             font-weight: 700;
+
             margin-bottom: 6px;
+
         }
+
+
 
         .card .subtitle {
+
             color: #64748b;
+
             font-size: 0.88rem;
+
             margin-bottom: 20px;
+
         }
+
+
 
         .exam-details {
+
             background: #f0f4ff;
+
             padding: 10px 18px;
+
             border-radius: 30px;
+
             margin-bottom: 20px;
+
             font-size: 0.85rem;
+
             color: #1a237e;
+
             font-weight: 600;
+
             display: inline-flex;
+
             align-items: center;
+
             justify-content: center;
+
             gap: 8px;
+
             flex-wrap: wrap;
+
             border: 1px solid #c5cae9;
+
         }
+
+
 
         .card p {
+
             color: #475569;
+
             font-size: 0.92rem;
+
             line-height: 1.6;
+
             margin-bottom: 24px;
+
         }
+
+
 
         /* Buttons & Actions */
+
         .btn {
+
             padding: 13px 26px;
+
             border-radius: 12px;
+
             font-weight: 600;
+
             font-family: 'Poppins', sans-serif;
+
             font-size: 0.95rem;
+
             cursor: pointer;
+
             border: none;
+
             transition: all 0.3s ease;
+
             display: inline-flex;
+
             align-items: center;
+
             justify-content: center;
+
             gap: 8px;
+
             text-decoration: none;
+
             width: 100%;
+
         }
+
+
 
         .btn-primary {
+
             background: linear-gradient(135deg, #1a237e, #3949ab);
+
             color: white;
+
             box-shadow: 0 4px 15px rgba(26, 35, 126, 0.2);
+
         }
+
+
 
         .btn-primary:hover:not(:disabled) {
+
             transform: translateY(-2px);
+
             box-shadow: 0 8px 25px rgba(26, 35, 126, 0.3);
+
         }
+
+
 
         .btn-primary:disabled {
+
             background: #94a3b8;
+
             cursor: not-allowed;
+
             box-shadow: none;
+
             opacity: 0.75;
+
         }
+
+
 
         .btn-success {
+
             background: linear-gradient(135deg, #2e7d32, #43a047);
+
             color: white;
+
             box-shadow: 0 4px 15px rgba(46, 125, 50, 0.2);
+
         }
+
+
 
         .btn-success:hover {
+
             transform: translateY(-2px);
+
             box-shadow: 0 8px 25px rgba(46, 125, 50, 0.3);
+
         }
+
+
 
         .btn-hidden {
+
             display: none !important;
+
         }
+
+
 
         .back-link {
+
             display: inline-flex;
+
             align-items: center;
+
             gap: 6px;
+
             margin-top: 18px;
+
             color: #64748b;
+
             text-decoration: none;
+
             font-size: 0.85rem;
+
             font-weight: 500;
+
             transition: color 0.2s;
+
         }
+
+
 
         .back-link:hover {
+
             color: #1a237e;
+
         }
+
+
 
         .message {
+
             margin-top: 14px;
+
             padding: 10px 14px;
+
             border-radius: 10px;
+
             font-size: 0.85rem;
+
             font-weight: 500;
+
             display: flex;
+
             align-items: center;
+
             justify-content: center;
+
             gap: 8px;
+
         }
+
+
 
         .message.success {
+
             background: #f0fdf4;
+
             color: #15803d;
+
             border: 1px solid #bbf7d0;
+
         }
+
+
 
         .message.error {
+
             background: #fef2f2;
+
             color: #b91c1c;
+
             border: 1px solid #fecaca;
+
         }
+
+
 
         .message.warning {
+
             background: #fffbe6;
+
             color: #b7791f;
+
             border: 1px solid #ffe58f;
+
         }
+
+
 
         .message.info {
+
             background: #eff6ff;
+
             color: #1d4ed8;
+
             border: 1px solid #bfdbfe;
+
         }
+
+
 
         .footer-note {
+
             margin-top: 24px;
+
             padding-top: 14px;
+
             border-top: 1px dashed rgba(0, 0, 0, 0.1);
+
             text-align: center;
+
             font-size: 0.82rem;
+
             color: #64748b;
+
         }
+
+
 
         /* ── RESPONSIVE MOBILE OVERRIDES ────────────────────────────── */
+
         @media (max-width: 600px) {
+
             .brand-bar {
+
                 padding: 8px 14px;
+
             }
+
+
 
             .brand-bar .brand .name {
+
                 font-size: 0.85rem;
+
             }
+
+
 
             .brand-bar .status-pill {
+
                 font-size: 0.68rem;
+
                 padding: 4px 10px;
+
             }
+
+
 
             .card {
+
                 padding: 24px 18px;
+
                 border-radius: 18px;
+
                 margin-top: 20px;
+
             }
+
+
 
             .icon-circle {
+
                 width: 60px;
+
                 height: 60px;
+
                 font-size: 1.8rem;
+
                 margin-bottom: 14px;
+
             }
+
+
 
             .card h2 {
+
                 font-size: 1.25rem;
+
             }
+
+
 
             .exam-details {
+
                 font-size: 0.78rem;
+
                 padding: 8px 12px;
+
             }
+
+
 
             .btn {
+
                 padding: 11px 20px;
+
                 font-size: 0.88rem;
+
                 border-radius: 10px;
+
             }
+
         }
+
     </style>
+
     {{ theme_style_tag|safe }}
+
 </head>
+
 <body>
 
+
+
     <!-- ── Floating Particles ────────────────────────────────────────── -->
+
     <div class="particles">
+
         <div class="particle"></div>
+
         <div class="particle"></div>
+
         <div class="particle"></div>
+
         <div class="particle"></div>
+
         <div class="particle"></div>
+
     </div>
+
+
 
     <!-- ── Watermark ──────────────────────────────────────────────────── -->
+
     <div class="watermark">{{ school_name }}</div>
 
+
+
     <!-- ── FULL WIDTH RESPONSIVE HEADER BAR ──────────────────────────── -->
+
     <div class="brand-bar">
+
         <div class="brand">
+
             {% if logo_path %}
+
                 <img src="{{ url_for('static', filename=logo_path) }}" class="logo" alt="Logo">
+
             {% else %}
+
                 <div class="logo-placeholder"><i class="fas fa-graduation-cap"></i></div>
+
             {% endif %}
+
             <div>
+
                 <div class="name">{{ school_name|default('RRB Group of Schools') }}</div>
+
                 <div class="tag">{{ t('tag_cbt', 'Computer Based Test') }}</div>
+
             </div>
+
         </div>
+
         <div class="right-info">
+
             <div class="status-pill">
+
                 <i class="fas fa-check-circle"></i>
+
                 {{ t('pill_submitted', 'Submitted') }}
+
             </div>
+
         </div>
+
     </div>
 
+
+
     <!-- ── MAIN SUBMITTED CARD ────────────────────────────────────────── -->
+
     <div class="card">
+
         {% if reason in ['tab_switch', 'fullscreen_exit'] %}
+
         <div class="icon-circle" style="background: linear-gradient(135deg, #fef2f2, #fee2e2); color: #dc2626;">
+
             <i class="fas fa-shield-alt"></i>
+
         </div>
+
+
 
         <h2 style="color: #991b1b;">Exam Auto-Submitted</h2>
+
         <p class="subtitle" style="color: #b91c1c; font-weight: 600;">Security Violation Triggered</p>
 
+
+
         <div class="exam-details" style="background:#fff1f2; border-color:#fecdd3; color:#9f1239;">
+
             <i class="fas fa-graduation-cap" style="color:#be123c;"></i>
+
             <span>{{ session.get('class', '—') }}{% if session.get('section') %}-{{ session.get('section') }}{% endif %}</span>
+
             <span style="opacity:0.3;">|</span>
+
             <i class="fas fa-book" style="color:#be123c;"></i>
+
             <span>{{ session.get('subject', '—') }}</span>
+
             {% if session.get('test_no') %}
+
                 <span style="opacity:0.3;">|</span>
+
                 <i class="fas fa-file-alt" style="color:#be123c;"></i>
+
                 <span>{{ session.get('test_no') }}</span>
+
             {% endif %}
+
         </div>
+
+
 
         <div style="background: #fff1f2; border: 1.5px solid #fecdd3; border-radius: 16px; padding: 16px; margin-bottom: 22px; text-align: left;">
+
             <div style="display:flex; align-items:center; gap:8px; color:#be123c; font-weight:700; font-size:0.92rem; margin-bottom:6px;">
+
                 <i class="fas fa-exclamation-triangle" style="font-size:1.1rem;"></i> Security Auto-Submission Reason:
+
             </div>
+
             <p style="color:#9f1239; font-size:0.85rem; margin-bottom:0; line-height:1.5;">
+
                 Your exam was automatically submitted because 
+
                 {% if reason == 'tab_switch' %}
+
                 <strong>a browser tab switch or window focus loss</strong> was detected during your active test session.
+
                 {% elif reason == 'fullscreen_exit' %}
+
                 <strong>full screen mode was exited</strong> during your active test session.
+
                 {% else %}
+
                 <strong>a security policy violation</strong> was detected.
+
                 {% endif %}
+
                 All answers marked up to that point have been securely recorded and locked.
+
             </p>
+
         </div>
+
         {% else %}
+
         <div class="icon-circle success">
+
             <i class="fas fa-check-circle"></i>
+
         </div>
+
+
 
         <h2>{{ t('submitted_title', 'Exam Submitted') }}</h2>
+
         <p class="subtitle">{{ t('submitted_subtitle', 'You have successfully completed your test') }}</p>
 
+
+
         <div class="exam-details">
+
             <i class="fas fa-graduation-cap" style="color:#1a237e;"></i>
+
             <span>{{ session.get('class', '—') }}{% if session.get('section') %}-{{ session.get('section') }}{% endif %}</span>
+
             <span style="opacity:0.3;">|</span>
+
             <i class="fas fa-book" style="color:#1a237e;"></i>
+
             <span>{{ session.get('subject', '—') }}</span>
+
             {% if session.get('test_no') %}
+
                 <span style="opacity:0.3;">|</span>
+
                 <i class="fas fa-file-alt" style="color:#1a237e;"></i>
+
                 <span>{{ session.get('test_no') }}</span>
+
             {% endif %}
+
         </div>
 
+
+
         <p>
+
             {{ t('submitted_msg', 'Thank you for completing the exam. Your responses have been recorded.') }}
+
         </p>
+
         {% endif %}
 
-        {% if pending %}
-            <button class="btn btn-primary" disabled>
+
+
+                {% if approved %}
+            {% if approval_mode == 'resume' %}
+                <button class="btn btn-success" id="startReattemptBtn" style="display: inline-flex;">
+                    <i class="fas fa-play"></i> Resume Test
+                </button>
+                <div class="message success" id="statusMessage">
+                    <i class="fas fa-check-circle"></i> Your reattempt was approved in <strong>Resume mode</strong>! Click above to continue your test from where you left off.
+                </div>
+            {% else %}
+                <button class="btn btn-success" id="startReattemptBtn" style="display: inline-flex;">
+                    <i class="fas fa-redo-alt"></i> Start Fresh Reattempt
+                </button>
+                <div class="message success" id="statusMessage">
+                    <i class="fas fa-check-circle"></i> Your reattempt was approved in <strong>Fresh restart mode</strong>! Click above to start your new attempt.
+                </div>
+            {% endif %}
+        {% elif pending %}
+            <button class="btn btn-primary" id="pendingBtn" disabled>
                 <i class="fas fa-hourglass-half"></i> Request Pending
             </button>
-            <div class="message warning">
+            <div class="message warning" id="pendingMsg">
                 <i class="fas fa-clock"></i> Your reattempt request is awaiting admin approval.
             </div>
+            <!-- Reattempt Button (unhidden via polling when approved) -->
+            <button class="btn btn-success btn-hidden" id="startReattemptBtn">
+                <i class="fas fa-play"></i> Start Reattempt
+            </button>
+            <div id="statusMessage"></div>
         {% else %}
             <button class="btn btn-primary" id="requestBtn">
                 <i class="fas fa-redo-alt"></i> {{ t('btn_request_reattempt', 'Request Reattempt') }}
             </button>
             <div id="requestMessage"></div>
+            <!-- Reattempt Button (unhidden via polling when approved) -->
+            <button class="btn btn-success btn-hidden" id="startReattemptBtn">
+                <i class="fas fa-play"></i> Start Reattempt
+            </button>
+            <div id="statusMessage"></div>
         {% endif %}
 
-        <!-- Reattempt Button (hidden initially) -->
-        <button class="btn btn-success btn-hidden" id="startReattemptBtn">
-            <i class="fas fa-play"></i> Start Reattempt
-        </button>
-        <div id="statusMessage"></div>
+
+
+        {% if show_analysis and test_paper_id %}
+
+        <div style="margin-top: 14px;">
+
+            <a href="{{ url_for('student_analysis', paper_id=test_paper_id) }}" class="btn btn-success" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: #ffffff; text-decoration: none; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.25);">
+
+                <i class="fas fa-chart-pie"></i> View Response &amp; Analysis
+
+            </a>
+
+        </div>
+
+        {% endif %}
+
+
 
         <div>
+
             <a href="{{ url_for('index') }}" class="back-link">
+
                 <i class="fas fa-arrow-left"></i> {{ t('btn_home', 'Back to Login') }}
+
             </a>
+
         </div>
+
+
 
         <!-- Footer Credit -->
+
         <div class="footer-note">
+
             <i class="fas fa-shield-alt" style="color:#1a237e;"></i> RRB CBT &nbsp;·&nbsp; {{ developer_credit }}
+
         </div>
+
     </div>
 
+
+
     <!-- JavaScript -->
+
     <script>
+
         const requestBtn = document.getElementById('requestBtn');
+
         const startBtn = document.getElementById('startReattemptBtn');
+
         const statusMsg = document.getElementById('statusMessage');
+
         const requestMsg = document.getElementById('requestMessage');
+
         let pollInterval;
 
+
+
         // Request Reattempt
+
         if (requestBtn) {
+
             requestBtn.addEventListener('click', function() {
-                this.disabled = true;
-                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+
+                if (typeof usBtnLoading === 'function') {
+                    usBtnLoading(requestBtn, true, '<i class="fas fa-circle-notch fa-spin"></i> Submitting Request...');
+                } else {
+                    requestBtn.disabled = true;
+                    requestBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+                }
+
                 requestMsg.innerHTML = '';
 
+
+
                 fetch('/request_reattempt', { method: 'POST' })
-                    .then(res => res.json())
-                    .then(data => {
-                        if (data.status === 'success') {
-                            requestMsg.className = 'message success';
-                            requestMsg.innerHTML = '<i class="fas fa-check"></i> ' + data.message;
-                            this.innerHTML = '<i class="fas fa-hourglass-half"></i> Request Pending';
-                            setTimeout(() => {
-                                pollInterval = setInterval(checkReattemptStatus, 5000);
-                                checkReattemptStatus();
-                            }, 1000);
-                        } else {
-                            requestMsg.className = 'message error';
-                            requestMsg.innerHTML = '<i class="fas fa-exclamation-circle"></i> ' + data.message;
-                            this.disabled = false;
-                            this.innerHTML = '<i class="fas fa-redo-alt"></i> Request Reattempt';
-                        }
+
+                    .then(res => {
+                        if (!res.ok) throw new Error('HTTP ' + res.status);
+                        return res.json();
                     })
+
+                    .then(data => {
+
+                        if (data.status === 'success') {
+
+                            requestMsg.className = 'message success';
+
+                            requestMsg.textContent = data.message;
+                            requestMsg.insertAdjacentHTML('afterbegin', '<i class="fas fa-check"></i> ');
+
+                            requestBtn.classList.remove('us-btn-loading');
+                            requestBtn.disabled = true;
+                            requestBtn.innerHTML = '<i class="fas fa-hourglass-half"></i> Request Pending';
+
+                            if (typeof usToast === 'function') {
+                                usToast('info', 'Reattempt Requested', data.message, 4000);
+                            }
+
+                            setTimeout(() => {
+
+                                pollInterval = setInterval(checkReattemptStatus, 5000);
+
+                                checkReattemptStatus();
+
+                            }, 1000);
+
+                        } else {
+
+                            requestMsg.className = 'message error';
+
+                            requestMsg.textContent = data.message || 'Could not submit request.';
+                            requestMsg.insertAdjacentHTML('afterbegin', '<i class="fas fa-exclamation-circle"></i> ');
+
+                            if (typeof usBtnLoading === 'function') {
+                                usBtnLoading(requestBtn, false);
+                            } else {
+                                requestBtn.disabled = false;
+                                requestBtn.innerHTML = '<i class="fas fa-redo-alt"></i> Request Reattempt';
+                            }
+
+                        }
+
+                    })
+
                     .catch(() => {
+
                         requestMsg.className = 'message error';
+
                         requestMsg.innerHTML = '<i class="fas fa-exclamation-circle"></i> Network error. Please try again.';
-                        this.disabled = false;
-                        this.innerHTML = '<i class="fas fa-redo-alt"></i> Request Reattempt';
+
+                        if (typeof usBtnLoading === 'function') {
+                            usBtnLoading(requestBtn, false);
+                        } else {
+                            requestBtn.disabled = false;
+                            requestBtn.innerHTML = '<i class="fas fa-redo-alt"></i> Request Reattempt';
+                        }
+
+                        if (typeof usToast === 'function') {
+                            usToast('error', 'Network Error', 'Could not reach server. Please try again.', 4000);
+                        }
+
                     });
+
             });
+
         }
+
+
+
+                const pendingBtn = document.getElementById('pendingBtn');
+        const pendingMsg = document.getElementById('pendingMsg');
 
         // Check Reattempt Status
         function checkReattemptStatus() {
             fetch('/check_reattempt_status')
-                .then(res => res.json())
+                .then(res => res.ok ? res.json() : null)
                 .then(data => {
-                    if (data.can_start) {
-                        startBtn.classList.remove('btn-hidden');
-                        startBtn.style.display = 'inline-flex';
-                        statusMsg.className = 'message success';
-                        statusMsg.innerHTML = '<i class="fas fa-check-circle"></i> Your reattempt has been approved! Click below to start.';
+                    if (!data) return;
+                    if (data.can_start || data.approved) {
+                        if (pendingBtn) pendingBtn.style.display = 'none';
+                        if (pendingMsg) pendingMsg.style.display = 'none';
+                        if (requestBtn) requestBtn.style.display = 'none';
+                        if (requestMsg) requestMsg.style.display = 'none';
+
+                        if (startBtn) {
+                            startBtn.classList.remove('btn-hidden');
+                            startBtn.style.display = 'inline-flex';
+                            if (data.mode === 'resume') {
+                                startBtn.innerHTML = '<i class="fas fa-play"></i> Resume Test';
+                                if (statusMsg) {
+                                    statusMsg.className = 'message success';
+                                    statusMsg.innerHTML = '<i class="fas fa-check-circle"></i> Your reattempt was approved in <strong>Resume mode</strong>! Click above to continue your test from where you left off.';
+                                }
+                            } else {
+                                startBtn.innerHTML = '<i class="fas fa-redo-alt"></i> Start Fresh Reattempt';
+                                if (statusMsg) {
+                                    statusMsg.className = 'message success';
+                                    statusMsg.innerHTML = '<i class="fas fa-check-circle"></i> Your reattempt was approved in <strong>Fresh restart mode</strong>! Click above to start your new attempt.';
+                                }
+                            }
+                        }
+                        if (typeof usToast === 'function') {
+                            usToast('success', 'Reattempt Approved', 'You can now continue your exam.', 4500);
+                        }
                         if (pollInterval) clearInterval(pollInterval);
-                    } else if (data.approved && !data.exam_active) {
-                        statusMsg.className = 'message warning';
-                        statusMsg.innerHTML = '<i class="fas fa-clock"></i> Approved, but exam has not started yet. Please wait...';
-                    } else if (!data.approved && data.student_status === 'Not Started') {
-                        statusMsg.className = 'message info';
-                        statusMsg.innerHTML = '<i class="fas fa-info-circle"></i> Your reattempt is ready. Waiting for exam to start...';
-                    } else {
-                        statusMsg.className = 'message info';
-                        statusMsg.innerHTML = '<i class="fas fa-clock"></i> Waiting for admin approval...';
                     }
                 })
                 .catch(() => {});
         }
 
+
+
         if (startBtn) {
+
             startBtn.addEventListener('click', function() {
+
                 sessionStorage.removeItem('examSubmitted');
+
                 sessionStorage.removeItem('submitted');
+
                 window.location.href = '/exam';
+
             });
+
         }
 
+
+
         {% if pending %}
+
             pollInterval = setInterval(checkReattemptStatus, 5000);
+
             checkReattemptStatus();
+
         {% endif %}
+
     </script>
+
+    <!-- UI States Library -->
+    <script src="{{ url_for('static', filename='js/ui_states.js') }}"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        {% if not reason %}
+        // Completion state: celebration confetti for successfully completing test
+        if (typeof usConfetti === 'function') {
+            usConfetti(3500);
+        }
+        {% endif %}
+    });
+    </script>
+
 </body>
+
 </html>

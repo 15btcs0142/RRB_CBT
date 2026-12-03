@@ -1,10 +1,13 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html>
 <head>
     <title>My Students – Performance & Analytics</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% from "_datatable.html" import datatable_assets, datatable_scripts, page_header %}
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    {{ datatable_assets() }}
+    {{ theme_vars_tag|safe }}
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         *{margin:0;padding:0;box-sizing:border-box;}
@@ -40,7 +43,7 @@
         .breadcrumb-bar a:hover{text-decoration:underline;}
         
         .btn-action{
-            background:linear-gradient(135deg,#1a237e,#3949ab);
+            background: var(--theme-btn-bg, var(--primary, #000000));
             color:white;
             border:none;
             padding:9px 20px;
@@ -155,7 +158,7 @@
             text-decoration:none;
         }
         .sec-pill:hover,.sec-pill.active{
-            background:linear-gradient(135deg,#1a237e,#3949ab);
+            background: var(--theme-btn-bg, var(--primary, #000000));
             color:white;
             border-color:#1a237e;
         }
@@ -190,7 +193,7 @@
             height:48px;
             border-radius:50%;
             margin:0 auto 6px;
-            background:linear-gradient(135deg,#1a237e,#3949ab);
+            background: var(--theme-btn-bg, var(--primary, #000000));
             display:flex;
             align-items:center;
             justify-content:center;
@@ -286,7 +289,7 @@
             width:84px;
             height:84px;
             border-radius:50%;
-            background:linear-gradient(135deg,#1a237e,#3949ab);
+            background: var(--theme-btn-bg, var(--primary, #000000));
             display:flex;
             align-items:center;
             justify-content:center;
@@ -351,33 +354,30 @@
     </style>
     {{ theme_style_tag|safe }}
 </head>
-<body>
+<body class="shine-unified">
 
-<div class="container">
-    
-    <!-- HEADER -->
-    <div class="header">
-        <div>
-            <h1><i class="fas fa-user-graduate"></i> My Students</h1>
-            <div class="breadcrumb-bar">
-                <a href="/teacher/students">All Classes</a>
-                {% if class_filter %}
-                <i class="fas fa-chevron-right" style="font-size:0.7rem;"></i>
-                <a href="/teacher/students?class={{ class_filter }}">Class {{ class_filter }}</a>
-                {% endif %}
-                {% if section_filter %}
-                <i class="fas fa-chevron-right" style="font-size:0.7rem;"></i>
-                <span>Section {{ section_filter }}</span>
-                {% endif %}
-            </div>
-        </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <button onclick="openAddModal()" class="btn-action">
-                <i class="fas fa-user-plus"></i> Add Student
-            </button>
-            <a href="/teacher/dashboard" class="btn-action btn-secondary">
-                <i class="fas fa-arrow-left"></i> Dashboard
-            </a>
+<div class="container" style="max-width:1380px;">
+
+    {% call page_header(
+        title='My Students',
+        subtitle='Select a class and section, search students, or inspect test breakdowns',
+        refresh_id='tsRefreshBtn',
+        primary_label='Add Student',
+        primary_id='btnOpenAddStudent'
+    ) %}
+        <a href="/teacher/dashboard" class="shine-dt-sec-btn">← Dashboard</a>
+    {% endcall %}
+    <div style="margin-bottom:16px;">
+        <div class="breadcrumb-bar">
+            <a href="/teacher/students">All Classes</a>
+            {% if class_filter %}
+            <i class="fas fa-chevron-right" style="font-size:0.7rem;"></i>
+            <a href="/teacher/students?class={{ class_filter }}">Class {{ class_filter }}</a>
+            {% endif %}
+            {% if section_filter %}
+            <i class="fas fa-chevron-right" style="font-size:0.7rem;"></i>
+            <span>Section {{ section_filter }}</span>
+            {% endif %}
         </div>
     </div>
 
@@ -429,47 +429,12 @@
     </div>
     {% endif %}
 
-    <!-- STEP 3: STUDENT CARDS GRID -->
+    <!-- STEP 3: STUDENTS DATATABLE (SHINE Paginated) -->
     <div class="section-title">
         <i class="fas fa-users-cog"></i> Step 3: Students List {% if class_filter %}(Class {{ class_filter }}{% if section_filter %} - Sec {{ section_filter }}{% endif %}){% endif %}
     </div>
 
-    {% if students %}
-    <div class="students-grid">
-        {% for st in students %}
-        <div class="student-card" onclick="openStudentModal('{{ st.student_id }}')">
-            <div class="student-avatar">
-                {% if st.picture %}
-                <img src="{{ url_for('static', filename=st.picture) }}" alt="{{ st.name }}">
-                {% else %}
-                <i class="fas fa-user-graduate"></i>
-                {% endif %}
-            </div>
-            <div class="student-meta">
-                <div class="student-name">{{ st.name }}</div>
-                <div class="student-sub">
-                    ID: {{ st.admission_no or st.student_id }} | Class {{ st.class }}{% if st.section %}-{{ st.section }}{% endif %}
-                </div>
-            </div>
-            <div class="student-metrics">
-                <div class="metric-box">
-                    <div class="m-val">{{ st.tests_appeared }}</div>
-                    <div class="m-lbl">Tests Taken</div>
-                </div>
-                <div class="metric-box">
-                    <div class="m-val">{{ st.avg_percentage }}%</div>
-                    <div class="m-lbl">Avg Score</div>
-                </div>
-            </div>
-        </div>
-        {% endfor %}
-    </div>
-    {% else %}
-    <div style="background:white;padding:40px;border-radius:14px;text-align:center;color:#64748b;">
-        <i class="fas fa-user-slash" style="font-size:2.5rem;color:#cbd5e1;margin-bottom:10px;display:block;"></i>
-        <p>No students found for this class and section.</p>
-    </div>
-    {% endif %}
+    <div id="teacherStudentsMount" style="margin-bottom:24px;"></div>
 
 </div>
 
@@ -540,26 +505,10 @@
                 </div>
             </div>
 
-            <!-- Test Breakdown Table -->
+            <!-- Test Breakdown Table (SHINE Paginated) -->
             <div class="chart-box">
                 <h3><i class="fas fa-list-alt"></i> All Tests Attempted Breakdown</h3>
-                <div style="overflow-x:auto;">
-                    <table class="test-table">
-                        <thead>
-                            <tr>
-                                <th>Test / Chapter</th>
-                                <th>Subject</th>
-                                <th>Marks Obtained</th>
-                                <th>Percentage</th>
-                                <th>Date</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="mTestTableBody">
-                            <!-- Populated dynamically -->
-                        </tbody>
-                    </table>
-                </div>
+                <div id="modalTestsMount"></div>
             </div>
         </div>
     </div>
@@ -670,25 +619,37 @@ async function openStudentModal(studentId) {
         document.getElementById('mMaxScore').textContent = `${stats.max_score}%`;
         document.getElementById('mPassRate').textContent = `${stats.pass_rate}%`;
 
-        // Render Test Table
-        const tbody = document.getElementById('mTestTableBody');
-        tbody.innerHTML = '';
-        if (results.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#94a3b8;">No tests taken yet.</td></tr>`;
+        // Render Test Table (SHINE Paginated)
+        const { el, pill } = window.ShineDataTable;
+        const testRows = results.map((r, idx) => Object.assign({}, r, { _idx: idx + 1 }));
+        if (window._modalTestsDt) {
+            window._modalTestsDt.setLocalRows(testRows, false);
         } else {
-            results.forEach(r => {
-                const tr = document.createElement('tr');
-                const perc = r.percentage || 0;
-                const isPass = perc >= 40.0;
-                tr.innerHTML = `
-                    <td><strong>${r.chapter ? r.chapter : ('Test #' + r.id)}</strong></td>
-                    <td>${r.subject || 'General'}</td>
-                    <td>${r.score} / ${r.total_questions}</td>
-                    <td><strong>${perc.toFixed(1)}%</strong></td>
-                    <td>${r.test_date ? r.test_date.substring(0, 10) : 'N/A'}</td>
-                    <td><span class="${isPass ? 'pass-badge' : 'fail-badge'}">${isPass ? 'PASSED' : 'NEEDS IMPROVEMENT'}</span></td>
-                `;
-                tbody.appendChild(tr);
+            window._modalTestsDt = window.ShineDataTable.create({
+                container: '#modalTestsMount',
+                listId: 'teacher_student_modal_tests',
+                mode: 'local',
+                cardClass: 'shine-embedded-dt-card',
+                rowPk: '_idx',
+                localRows: testRows,
+                countLabel: 'tests',
+                enableDetailDrawer: false,
+                searchPlaceholder: 'Search test or subject...',
+                emptyTitle: 'No tests taken yet',
+                emptyHint: 'Completed tests for this student will appear here.',
+                localFilterFn: (r, q) => {
+                    if (!q) return true;
+                    const hay = `${r.chapter || ''} ${r.subject || ''} ${r.test_date || ''}`.toLowerCase();
+                    return hay.includes(q.toLowerCase());
+                },
+                columns: [
+                    { key: 'chapter', label: 'Test / Chapter', sortable: true, hideable: false, render: r => el('div', { class: 'shine-dt-wrap-cell', style: 'max-width:210px;font-weight:700;', text: r.chapter || (`Test #${r.id}`) }) },
+                    { key: 'subject', label: 'Subject', sortable: true, render: r => el('div', { class: 'shine-dt-wrap-cell', style: 'max-width:160px;', text: r.subject || 'General' }) },
+                    { key: 'score', label: 'Marks', sortable: true, render: r => `${r.score} / ${r.total_questions}` },
+                    { key: 'percentage', label: 'Percentage', sortable: true, render: r => pill(`${Number(r.percentage || 0).toFixed(1)}%`, (r.percentage || 0) >= 40 ? 'green' : 'red') },
+                    { key: 'test_date', label: 'Date', sortable: true, render: r => el('span', { class: 'shine-dt-mono', text: r.test_date ? String(r.test_date).substring(0, 10) : 'N/A' }) },
+                    { key: 'status', label: 'Status', render: r => (r.percentage || 0) >= 40 ? pill('PASSED', 'green') : pill('NEEDS IMPROVEMENT', 'amber') },
+                ],
             });
         }
 
@@ -734,6 +695,7 @@ async function allowReattemptCurrentStudent() {
 }
 
 function renderChart(subGraphs) {
+    if (typeof Chart === 'undefined') return;
     const ctx = document.getElementById('performanceChart').getContext('2d');
     if (activeChart) activeChart.destroy();
 
@@ -790,6 +752,96 @@ function renderChart(subGraphs) {
 function closeStudentModal() {
     document.getElementById('studentModal').style.display = 'none';
 }
+</script>
+{{ datatable_scripts() }}
+<script>
+if (window.self !== window.top) document.body.classList.add('is-iframe');
+
+(function() {
+    const tStudents = [
+        {% for st in students %}
+        {
+            student_id: {{ (st.student_id or '')|tojson }},
+            admission_no: {{ (st.admission_no or '')|tojson }},
+            name: {{ (st.name or 'Student')|tojson }},
+            class_name: {{ (st.class or '')|tojson }},
+            section: {{ (st.section or '')|tojson }},
+            tests_appeared: {{ st.tests_appeared or 0 }},
+            avg_percentage: {{ st.avg_percentage or 0 }}
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+    const { el, pill, avatarCell } = window.ShineDataTable;
+    const btnAdd = document.getElementById('btnOpenAddStudent');
+    if (btnAdd) btnAdd.addEventListener('click', openAddModal);
+
+    window.ShineDataTable.create({
+        container: '#teacherStudentsMount',
+        listId: 'teacher_students_list',
+        mode: 'local',
+        cardClass: 'shine-embedded-dt-card',
+        rowPk: 'student_id',
+        localRows: tStudents,
+        countLabel: 'students',
+        refreshButton: '#tsRefreshBtn',
+        searchPlaceholder: 'Search student name, admission no, ID, class...',
+        emptyTitle: 'No Students Found',
+        emptyHint: 'No students found for this class and section.',
+        localFilterFn: (r, q) => {
+            if (!q) return true;
+            const hay = `${r.name} ${r.admission_no} ${r.student_id} ${r.class_name} ${r.section}`.toLowerCase();
+            return hay.includes(q.toLowerCase());
+        },
+        columns: [
+            { key: 'admission_no', label: 'Adm No / ID', sortable: true, render: r => el('span', { class: 'shine-dt-mono', text: r.admission_no || r.student_id }) },
+            {
+                key: 'name',
+                label: 'Student Name',
+                sortable: true,
+                hideable: false,
+                render: r => avatarCell(r.name || 'Student', `ID: ${r.student_id}`),
+            },
+            {
+                key: 'class_name',
+                label: 'Class & Sec',
+                sortable: true,
+                render: r => pill(`Class ${r.class_name || '—'}${r.section ? ' · ' + r.section : ''}`, 'indigo'),
+            },
+            { key: 'tests_appeared', label: 'Tests Taken', sortable: true, render: r => pill(`${r.tests_appeared || 0} tests`, 'slate') },
+            {
+                key: 'avg_percentage',
+                label: 'Avg Score',
+                sortable: true,
+                render: r => pill(`${Number(r.avg_percentage || 0).toFixed(1)}%`, r.avg_percentage >= 75 ? 'green' : (r.avg_percentage >= 40 ? 'indigo' : 'red')),
+            },
+            {
+                key: 'actions',
+                label: 'Action',
+                align: 'right',
+                hideable: false,
+                showEye: false,
+                render: r => [
+                    el('button', {
+                        type: 'button',
+                        class: 'shine-dt-eye-btn',
+                        title: 'View performance breakdown',
+                        onClick: (e) => { e.stopPropagation(); openStudentModal(r.student_id); },
+                    }, [window.ShineDataTable.ICONS.eye()]),
+                    el('button', {
+                        type: 'button',
+                        class: 'shine-dt-row-btn',
+                        text: 'Analytics',
+                        onClick: (e) => { e.stopPropagation(); openStudentModal(r.student_id); },
+                    }),
+                ],
+            },
+        ],
+        onRowClick: (r) => openStudentModal(r.student_id),
+    });
+
+    const tsRef = document.getElementById('tsRefreshBtn');
+    if (tsRef) tsRef.addEventListener('click', () => window.location.reload());
+})();
 </script>
 </body>
 </html>

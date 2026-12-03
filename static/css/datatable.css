@@ -1,0 +1,1160 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   SHINE Reusable DataTable System — Zero CDN, Offline Safe
+   Uses isolated `.shine-dt-*` selectors so inject_branding() overrides on
+   legacy `.data-table` / `.btn-primary` classes never break layout.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+    --dt-primary: var(--primary, #4f46e5);
+    --dt-primary-hover: var(--primary-dark, #3730a3);
+    --dt-btn-bg: var(--theme-btn-bg, var(--primary, #4f46e5));
+    --dt-btn-text: var(--theme-btn-text, #ffffff);
+    --dt-bg: var(--theme-page-bg, #f6f8fc);
+    --dt-card: var(--theme-card-bg, #ffffff);
+    --dt-heading: var(--theme-heading-color, #0f172a);
+    --dt-text: var(--theme-body-text, #1e293b);
+    --dt-muted: var(--theme-muted-text, #64748b);
+    --dt-border: var(--theme-border-color, #e2e8f0);
+    --dt-font-sans: var(--theme-font, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+    --dt-font-serif: Georgia, "Playfair Display", "Times New Roman", serif;
+}
+
+.shine-dt-page {
+    font-family: var(--dt-font-sans);
+    background: var(--dt-bg);
+    color: var(--dt-text);
+    height: 100vh;
+    margin: 0;
+    padding: 18px 22px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow: hidden;
+}
+
+.shine-dt-page.shine-dt-auto-height {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+}
+
+/* ─── Header ──────────────────────────────────────────────────────────────── */
+.shine-dt-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+}
+
+.shine-dt-title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.shine-dt-title {
+    margin: 0;
+    font-family: var(--dt-font-serif);
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--dt-heading);
+    line-height: 1.2;
+}
+
+.shine-dt-subtitle {
+    font-size: 0.78rem;
+    color: var(--dt-muted);
+}
+
+.shine-dt-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.shine-dt-icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--dt-border);
+    background: var(--dt-card);
+    color: var(--dt-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.15s;
+    padding: 0;
+    text-decoration: none;
+}
+
+.shine-dt-icon-btn:hover {
+    background: #f8fafc;
+    color: var(--dt-primary);
+    border-color: #cbd5e1;
+}
+
+.shine-dt-icon-btn.is-spinning svg {
+    animation: shine-dt-spin 0.8s linear infinite;
+}
+
+@keyframes shine-dt-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.shine-dt-cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 15px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: var(--dt-primary);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    transition: opacity 0.15s, transform 0.12s;
+}
+
+.shine-dt-cta-btn:hover {
+    opacity: 0.92;
+}
+
+.shine-dt-sec-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 13px;
+    border-radius: 8px;
+    border: 1px solid var(--dt-border);
+    background: var(--dt-card);
+    color: var(--dt-text);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.shine-dt-sec-btn:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+/* ─── Full-Height White Card ──────────────────────────────────────────────── */
+.shine-dt-card {
+    flex: 1 1 auto;
+    min-height: 0;
+    background: var(--dt-card);
+    border: 1px solid var(--dt-border);
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* ─── Toolbar ─────────────────────────────────────────────────────────────── */
+.shine-dt-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--dt-border);
+    background: var(--dt-card);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+}
+
+.shine-dt-toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.shine-dt-toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.shine-dt-search-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 220px;
+    flex: 0 1 280px;
+}
+
+.shine-dt-search-icon {
+    position: absolute;
+    left: 10px;
+    color: #94a3b8;
+    pointer-events: none;
+    display: inline-flex;
+}
+
+.shine-dt-search-input {
+    width: 100%;
+    height: 34px;
+    padding: 0 28px 0 32px;
+    border: 1px solid var(--dt-border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.81rem;
+    color: var(--dt-text);
+    background: #ffffff;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.shine-dt-search-input:focus {
+    border-color: var(--dt-primary);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+.shine-dt-search-clear {
+    position: absolute;
+    right: 7px;
+    width: 20px;
+    height: 20px;
+    border: none;
+    background: #f1f5f9;
+    color: #64748b;
+    border-radius: 50%;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-size: 0.72rem;
+}
+
+.shine-dt-search-clear.visible {
+    display: inline-flex;
+}
+
+.shine-dt-select,
+.shine-dt-date-input {
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--dt-border);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--dt-text);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 500;
+    outline: none;
+    cursor: pointer;
+}
+
+.shine-dt-select:focus,
+.shine-dt-date-input:focus {
+    border-color: var(--dt-primary);
+}
+
+.shine-dt-match-count {
+    font-size: 0.79rem;
+    color: var(--dt-muted);
+    font-weight: 500;
+    padding: 0 4px;
+    white-space: nowrap;
+}
+
+.shine-dt-rows-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.79rem;
+    color: var(--dt-muted);
+    font-weight: 500;
+}
+
+.shine-dt-col-picker-wrap {
+    position: relative;
+}
+
+.shine-dt-col-btn {
+    height: 34px;
+    padding: 0 11px;
+    border: 1px solid var(--dt-border);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--dt-text);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.shine-dt-col-btn:hover {
+    background: #f8fafc;
+}
+
+.shine-dt-col-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    min-width: 195px;
+    background: #ffffff;
+    border: 1px solid var(--dt-border);
+    border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+    padding: 8px;
+    z-index: 40;
+    display: none;
+}
+
+.shine-dt-col-menu.open {
+    display: block;
+}
+
+.shine-dt-col-menu label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    color: var(--dt-text);
+    cursor: pointer;
+    user-select: none;
+}
+
+.shine-dt-col-menu label:hover {
+    background: #f8fafc;
+}
+
+.shine-dt-toggle-pill {
+    height: 32px;
+    padding: 0 11px;
+    border-radius: 8px;
+    border: 1px solid var(--dt-border);
+    background: #ffffff;
+    color: var(--dt-muted);
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.shine-dt-toggle-pill.active {
+    background: #eef2ff;
+    border-color: #c7d2fe;
+    color: #3730a3;
+}
+
+/* ─── Contextual Bulk Action Bar ──────────────────────────────────────────── */
+.shine-dt-bulk-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 16px;
+    background: #eef2ff;
+    border-bottom: 1px solid #c7d2fe;
+    font-size: 0.81rem;
+    color: #1e1b4b;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+}
+
+.shine-dt-bulk-bar.visible {
+    display: flex;
+}
+
+.shine-dt-bulk-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.shine-dt-bulk-link {
+    background: none;
+    border: none;
+    color: var(--dt-primary);
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+    font-family: inherit;
+    font-size: 0.8rem;
+}
+
+.shine-dt-bulk-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.shine-dt-bulk-btn {
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: var(--dt-text);
+    font-family: inherit;
+    font-size: 0.77rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.shine-dt-bulk-btn.danger {
+    background: #fee2e2;
+    border-color: #fecaca;
+    color: #b91c1c;
+}
+
+.shine-dt-bulk-btn.success {
+    background: #dcfce7;
+    border-color: #bbf7d0;
+    color: #15803d;
+}
+
+.shine-dt-bulk-btn.primary {
+    background: var(--dt-primary);
+    border-color: transparent;
+    color: #ffffff;
+}
+
+/* ─── Table Viewport & Sticky Header ──────────────────────────────────────── */
+.shine-dt-table-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    position: relative;
+}
+
+table.shine-dt-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.81rem;
+    text-align: left;
+}
+
+table.shine-dt-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    background: #f8fafc;
+    color: #475569;
+    font-weight: 700;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 7px 7px;
+    border-bottom: 1px solid var(--dt-border);
+    white-space: normal;
+    line-height: 1.25;
+    user-select: none;
+}
+
+table.shine-dt-table thead th.is-sortable {
+    cursor: pointer;
+}
+
+table.shine-dt-table thead th.is-sortable:hover {
+    background: #f1f5f9;
+    color: var(--dt-heading);
+}
+
+.shine-dt-th-inner {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.shine-dt-sort-icon {
+    opacity: 0.35;
+    display: inline-flex;
+    transition: opacity 0.15s;
+}
+
+th.sort-asc .shine-dt-sort-icon,
+th.sort-desc .shine-dt-sort-icon {
+    opacity: 1;
+    color: var(--dt-primary);
+}
+
+table.shine-dt-table tbody tr {
+    transition: background 0.1s;
+}
+
+table.shine-dt-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+table.shine-dt-table tbody tr.is-selected {
+    background: #eef2ff;
+}
+
+table.shine-dt-table tbody tr.is-flagged {
+    background: #fff1f2;
+}
+
+table.shine-dt-table tbody td {
+    padding: 5px 7px;
+    min-height: 32px;
+    height: 34px;
+    border-bottom: 1px solid #f1f5f9;
+    color: var(--dt-text);
+    vertical-align: middle;
+}
+
+.shine-dt-check-col {
+    width: 36px;
+    text-align: center;
+}
+
+.shine-dt-checkbox {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--dt-primary);
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+.shine-dt-checkbox:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+/* ─── Cell Primitives (Avatars, Pills, Actions) ───────────────────────────── */
+.shine-dt-avatar-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
+.shine-dt-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    font-size: 0.69rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    letter-spacing: 0.02em;
+}
+
+.shine-dt-primary-text {
+    font-weight: 600;
+    color: var(--dt-heading);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.shine-dt-subtext {
+    font-size: 0.72rem;
+    color: var(--dt-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.shine-dt-wrap-cell {
+    display: flex;
+    flex-direction: column;
+    max-width: 210px;
+    min-width: 0;
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+    padding: 2px 0;
+}
+
+.shine-dt-wrap-cell .shine-dt-primary-text,
+.shine-dt-wrap-cell .shine-dt-subtext {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+.shine-dt-wrap-cell .shine-dt-subtext {
+    margin-top: 2px;
+}
+
+.shine-dt-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.76rem;
+    background: #f1f5f9;
+    color: #334155;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.shine-dt-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 9px;
+    border-radius: 9999px;
+    font-size: 0.73rem;
+    font-weight: 600;
+    white-space: nowrap;
+    line-height: 1.45;
+}
+
+.shine-dt-pill-slate   { background: #f1f5f9; color: #475569; }
+.shine-dt-pill-indigo  { background: #e0e7ff; color: #3730a3; }
+.shine-dt-pill-green   { background: #dcfce7; color: #166534; }
+.shine-dt-pill-amber   { background: #fef3c7; color: #92400e; }
+.shine-dt-pill-red     { background: #fee2e2; color: #b91c1c; }
+.shine-dt-pill-teal    { background: #ccfbf1; color: #115e59; }
+
+.shine-dt-actions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.shine-dt-eye-btn,
+.shine-dt-row-btn {
+    height: 28px;
+    min-width: 28px;
+    padding: 0 7px;
+    border-radius: 7px;
+    border: 1px solid var(--dt-border);
+    background: #ffffff;
+    color: #475569;
+    font-family: inherit;
+    font-size: 0.74rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+
+.shine-dt-eye-btn {
+    padding: 0;
+    width: 28px;
+}
+
+.shine-dt-eye-btn:hover,
+.shine-dt-row-btn:hover {
+    background: #f8fafc;
+    color: var(--dt-primary);
+    border-color: #c7d2fe;
+}
+
+.shine-dt-row-btn.danger:hover {
+    background: #fef2f2;
+    color: #dc2626;
+    border-color: #fecaca;
+}
+
+.shine-dt-row-btn.success:hover {
+    background: #f0fdf4;
+    color: #16a34a;
+    border-color: #bbf7d0;
+}
+
+.shine-dt-row-btn.warn:hover {
+    background: #fffbeb;
+    color: #d97706;
+    border-color: #fde68a;
+}
+
+/* ─── Inline Local Mode Editors ───────────────────────────────────────────── */
+.shine-dt-inline-input,
+.shine-dt-inline-select {
+    width: 100%;
+    min-width: 70px;
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.78rem;
+    color: var(--dt-text);
+    background: #ffffff;
+    box-sizing: border-box;
+}
+
+.shine-dt-inline-input:focus,
+.shine-dt-inline-select:focus {
+    outline: none;
+    border-color: var(--dt-primary);
+}
+
+.shine-dt-inline-input.is-invalid {
+    border-color: #ef4444;
+    background: #fef2f2;
+}
+
+/* ─── States (Skeleton, Empty, Error) ─────────────────────────────────────── */
+.shine-dt-skeleton-bar {
+    height: 13px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+    background-size: 200% 100%;
+    animation: shine-dt-shimmer 1.2s infinite linear;
+}
+
+@keyframes shine-dt-shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+}
+
+.shine-dt-state-box {
+    padding: 44px 20px;
+    text-align: center;
+    color: var(--dt-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.shine-dt-state-title {
+    font-weight: 700;
+    font-size: 0.94rem;
+    color: var(--dt-heading);
+}
+
+/* ─── Footer Pagination Bar ───────────────────────────────────────────────── */
+.shine-dt-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 16px;
+    border-top: 1px solid var(--dt-border);
+    background: var(--dt-card);
+    flex-shrink: 0;
+    font-size: 0.79rem;
+    color: var(--dt-muted);
+    flex-wrap: wrap;
+}
+
+.shine-dt-footer-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.shine-dt-footer-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+}
+
+.shine-dt-range strong,
+.shine-dt-page-label strong {
+    color: var(--dt-heading);
+    font-weight: 700;
+}
+
+.shine-dt-pager {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.shine-dt-pg-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    border: 1px solid var(--dt-border);
+    background: #ffffff;
+    color: var(--dt-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+}
+
+.shine-dt-pg-btn:hover:not(:disabled) {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    color: var(--dt-primary);
+}
+
+.shine-dt-pg-btn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+}
+
+.shine-dt-page-label {
+    padding: 0 6px;
+    white-space: nowrap;
+}
+
+/* ─── Slide-Over Details Drawer ───────────────────────────────────────────── */
+.shine-dt-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.35);
+    z-index: 9000;
+    display: none;
+    justify-content: flex-end;
+}
+
+.shine-dt-drawer-backdrop.open {
+    display: flex;
+}
+
+.shine-dt-drawer {
+    width: min(500px, 95vw);
+    height: 100%;
+    background: #ffffff;
+    box-shadow: -8px 0 32px rgba(15, 23, 42, 0.18);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: shine-dt-slide-in 0.18s ease-out;
+}
+
+@keyframes shine-dt-slide-in {
+    from { transform: translateX(28px); opacity: 0.7; }
+    to   { transform: translateX(0); opacity: 1; }
+}
+
+.shine-dt-drawer-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--dt-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: #f8fafc;
+}
+
+.shine-dt-drawer-title {
+    margin: 0;
+    font-family: var(--dt-font-serif);
+    font-size: 1.15rem;
+    color: var(--dt-heading);
+    font-weight: 700;
+}
+
+.shine-dt-drawer-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--dt-border);
+    background: #ffffff;
+    color: var(--dt-muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.shine-dt-drawer-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    font-size: 0.84rem;
+}
+
+.shine-dt-drawer-foot {
+    padding: 12px 20px;
+    border-top: 1px solid var(--dt-border);
+    background: #f8fafc;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.shine-dt-kv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    background: #f8fafc;
+    border: 1px solid var(--dt-border);
+    border-radius: 10px;
+    padding: 12px 14px;
+}
+
+.shine-dt-kv-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.shine-dt-kv-label {
+    font-size: 0.69rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--dt-muted);
+}
+
+.shine-dt-kv-val {
+    font-weight: 600;
+    color: var(--dt-heading);
+    word-break: break-word;
+}
+
+.shine-dt-section-box {
+    border: 1px solid var(--dt-border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: #ffffff;
+}
+
+.shine-dt-section-title {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--dt-muted);
+    margin: 0 0 8px 0;
+}
+
+.shine-dt-drawer-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.shine-dt-drawer-item {
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #f1f5f9;
+    background: #f8fafc;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+@media (max-width: 768px) {
+    .shine-dt-page {
+        padding: 12px;
+        height: auto;
+        overflow: visible;
+    }
+    .shine-dt-card {
+        min-height: 75vh;
+    }
+    .shine-dt-kv-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ─── Built-in Zero-CDN Toast & Confirm Modal ─────────────────────────────── */
+.shine-dt-toast-stack {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 360px;
+}
+
+.shine-dt-toast {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #4f46e5;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+    font-family: var(--dt-font-sans);
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: #0f172a;
+}
+
+.shine-dt-toast.success { border-left-color: #16a34a; }
+.shine-dt-toast.error   { border-left-color: #dc2626; }
+.shine-dt-toast.warning { border-left-color: #d97706; }
+
+.shine-dt-confirm-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    z-index: 9800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.shine-dt-confirm-box {
+    width: min(420px, 95vw);
+    background: #ffffff;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    padding: 20px 22px;
+    font-family: var(--dt-font-sans);
+}
+
+.shine-dt-confirm-title {
+    margin: 0 0 6px 0;
+    font-family: var(--dt-font-serif);
+    font-size: 1.1rem;
+    color: #0f172a;
+}
+
+.shine-dt-confirm-msg {
+    font-size: 0.84rem;
+    color: #475569;
+    line-height: 1.5;
+    margin-bottom: 18px;
+}
+
+.shine-dt-confirm-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SHINE Unified Tool Page & Embedded Card Shell (Theme Unification)
+   ═══════════════════════════════════════════════════════════════════════════ */
+body.shine-unified {
+    font-family: var(--dt-font-sans) !important;
+    background: var(--dt-bg, #f6f8fc) !important;
+    color: var(--dt-text, #1e293b);
+    margin: 0;
+    min-height: 100vh;
+}
+
+body.shine-unified.is-iframe div.topbar,
+body.shine-unified.is-iframe .topbar,
+body.shine-unified.is-iframe .hdr,
+body.shine-unified.is-iframe .brand-bar {
+    display: none !important;
+}
+
+body.shine-unified.is-iframe .container,
+body.shine-unified.is-iframe .wrap,
+body.shine-unified.is-iframe .main-wrap {
+    margin-top: 10px !important;
+}
+
+.shine-tool-shell {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 16px 20px 28px;
+    box-sizing: border-box;
+}
+
+body.is-iframe .shine-tool-shell {
+    padding: 14px 18px 24px;
+}
+
+.shine-embedded-dt-card {
+    height: auto !important;
+    min-height: 240px;
+    max-height: 600px;
+}
+
+.shine-embedded-dt-card .shine-dt-table-wrap {
+    max-height: 440px;
+}
+
+.shine-unified-card {
+    background: var(--dt-card, #ffffff);
+    border: 1px solid var(--dt-border, #e2e8f0);
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+}
+
+.shine-tool-subbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.shine-pill-tab-strip {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: #ffffff;
+    padding: 6px;
+    border-radius: 10px;
+    border: 1px solid var(--dt-border, #e2e8f0);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.shine-fit-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+    font-size: 0.81rem;
+}
+
+.shine-fit-table th,
+.shine-fit-table td {
+    padding: 7px 9px;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+/* Auto-contrast fix inside dark hero/topbar headers across legacy pages */
+div.topbar,
+div.topbar h1,
+div.topbar p,
+div.topbar small,
+div.topbar .topbar-title span {
+    color: #ffffff !important;
+}

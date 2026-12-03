@@ -1,0 +1,39 @@
+<!-- Zero-CDN Paginated Question Upload Review Modal for Excel Import -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/datatable.css') }}">
+<div id="excelReviewModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:9999;padding:16px;overflow:hidden;">
+    <div style="max-width:1180px;height:calc(100vh - 32px);margin:0 auto;background:#fff;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,0.25);overflow:hidden;border:1px solid #e2e8f0;display:flex;flex-direction:column;">
+        <div style="padding:15px 22px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+                <h3 style="margin:0;font-family:var(--dt-font-serif);font-size:1.15rem;color:#0f172a;">Review Offline Excel Questions Before Saving</h3>
+                <p style="font-size:0.78rem;color:#64748b;margin:3px 0 0 0;">Search, paginate, fix flagged rows inline, or run AI Alternate Answer Suggestions.</p>
+            </div>
+            <button type="button" onclick="closeExcelReviewModal()" class="shine-dt-drawer-close" aria-label="Close">&times;</button>
+        </div>
+
+        <div style="padding:10px 22px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;" id="excelSummaryBar">
+            <span class="shine-dt-pill shine-dt-pill-indigo" id="badgeMcq">MCQ: 0</span>
+            <span class="shine-dt-pill shine-dt-pill-amber" id="badgeTf">True/False: 0</span>
+            <span class="shine-dt-pill shine-dt-pill-teal" id="badgeFb">Fill Blank: 0</span>
+            <span class="shine-dt-pill shine-dt-pill-slate" id="badgeOw">One-Word: 0</span>
+            <span style="margin-left:auto;display:flex;gap:8px;">
+                <span class="shine-dt-pill shine-dt-pill-green" id="badgeValid">Valid: 0</span>
+                <span class="shine-dt-pill shine-dt-pill-red" id="badgeFlagged">Flagged: 0</span>
+            </span>
+        </div>
+
+        <div style="flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:12px 16px;" id="excelReviewTableContainer"></div>
+
+        <div style="padding:13px 22px;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div style="font-size:0.78rem;color:#64748b;">
+                Edit flagged question text / answers directly in the table to turn them Valid before saving.
+            </div>
+            <div style="display:flex;gap:10px;">
+                <button type="button" onclick="closeExcelReviewModal()" class="shine-dt-sec-btn">Cancel</button>
+                <button type="button" onclick="QTypesManager.saveValidQuestions()" id="btnSaveExcelQuestions" class="shine-dt-cta-btn">
+                    Save Valid Questions (<span id="saveCount">0</span>)
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="{{ url_for('static', filename='js/datatable.js') }}"></script>

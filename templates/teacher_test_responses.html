@@ -31,7 +31,7 @@
         
         /* ─── TOP BAR ────────────────────────────────────────────────────── */
         .topbar {
-            background: linear-gradient(90deg, #1a237e, #3949ab);
+            background: linear-gradient(90deg, var(--theme-sidebar-bg, #000000), var(--primary, #111827));
             padding: 18px 28px;
             border-radius: 16px;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
@@ -330,7 +330,7 @@
     {% set total = questions|length %}
     {% set attempted = namespace(count=0) %}
     {% for q in questions %}
-        {% if q.selected == q.correct %}
+        {% if q.is_correct or q.selected == q.correct %}
             {% set correct.count = correct.count + 1 %}
         {% endif %}
         {% if q.selected %}
@@ -391,7 +391,7 @@
 
     <!-- ─── QUESTIONS ──────────────────────────────────────────────────── -->
     {% for q in questions %}
-        {% if q.selected == q.correct %}
+        {% if q.is_correct or (q.selected and q.correct and q.selected == q.correct) %}
             {% set card_class = 'correct' %}
             {% set badge_class = 'badge-correct' %}
             {% set badge_text = 'Correct' %}
@@ -428,31 +428,51 @@
             {% endif %}
             
             <div class="options">
-                {% for opt_key, opt_label in [('option_a','A'), ('option_b','B'), ('option_c','C'), ('option_d','D')] %}
-                    {% set opt_val = q.options[opt_label] if q.options else '' %}
-                    {% if opt_val %}
-                        {% if q.selected == opt_label and opt_label == q.correct %}
-                            <div class="option selected-correct">
-                                <span class="opt-label">{{ opt_label }}.</span> {{ opt_val }}
-                                <span style="float:right;color:#2e7d32;"><i class="fas fa-check-circle"></i></span>
-                            </div>
-                        {% elif q.selected == opt_label %}
-                            <div class="option selected-wrong">
-                                <span class="opt-label">{{ opt_label }}.</span> {{ opt_val }}
-                                <span style="float:right;color:#c62828;"><i class="fas fa-times-circle"></i></span>
-                            </div>
-                        {% elif opt_label == q.correct %}
-                            <div class="option correct-ans">
-                                <span class="opt-label">{{ opt_label }}.</span> {{ opt_val }}
-                                <span style="float:right;color:#2e7d32;"><i class="fas fa-check"></i></span>
-                            </div>
-                        {% else %}
-                            <div class="option">
-                                <span class="opt-label">{{ opt_label }}.</span> {{ opt_val }}
-                            </div>
+                {% if q.question_type == 'true_false' %}
+                    <div style="padding: 12px 14px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 0.95rem;">
+                        <span style="font-weight: 700; color: #4338ca;"><i class="fas fa-check-double"></i> True / False</span>
+                        <div style="margin-top: 6px;"><strong>Student Answer:</strong> <span style="font-weight:700; color:{% if q.is_correct %}#2e7d32{% elif q.selected %}#c62828{% else %}#64748b{% endif %};">{{ q.selected or 'Not Attempted' }}</span></div>
+                        <div style="margin-top: 4px;"><strong>Correct Answer:</strong> <span style="font-weight:700; color:#2e7d32;">{{ q.correct }}</span></div>
+                    </div>
+                {% elif q.question_type == 'fill_blank' %}
+                    <div style="padding: 12px 14px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 0.95rem;">
+                        <span style="font-weight: 700; color: #0f766e;"><i class="fas fa-pencil-ruler"></i> Fill in the Blank</span>
+                        <div style="margin-top: 6px;"><strong>Student Answer:</strong> <span style="font-weight:700; color:{% if q.is_correct %}#2e7d32{% elif q.selected %}#c62828{% else %}#64748b{% endif %};">{{ q.selected or 'Not Attempted' }}</span></div>
+                        <div style="margin-top: 4px;"><strong>Correct Answer:</strong> <span style="font-weight:700; color:#2e7d32;">{{ q.correct }}</span></div>
+                    </div>
+                {% elif q.question_type == 'one_word' %}
+                    <div style="padding: 12px 14px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 0.95rem;">
+                        <span style="font-weight: 700; color: #c2410c;"><i class="fas fa-font"></i> One-Word (Typed)</span>
+                        <div style="margin-top: 6px;"><strong>Student Answer:</strong> <span style="font-weight:700; color:{% if q.is_correct %}#2e7d32{% elif q.selected %}#c62828{% else %}#64748b{% endif %};">{{ q.selected or 'Not Attempted' }}</span></div>
+                        <div style="margin-top: 4px;"><strong>Correct Answer:</strong> <span style="font-weight:700; color:#2e7d32;">{{ q.correct }}</span></div>
+                    </div>
+                {% else %}
+                    {% for opt_key, opt_label in [('option_a','A'), ('option_b','B'), ('option_c','C'), ('option_d','D')] %}
+                        {% set opt_val = q.options[opt_label] if q.options else '' %}
+                        {% if opt_val %}
+                            {% if q.selected == opt_label and (opt_label == q.correct or q.is_correct) %}
+                                <div class="option selected-correct">
+                                    <span class="opt-label">{{ opt_label }}.</span> {{ opt_val }}
+                                    <span style="float:right;color:#2e7d32;"><i class="fas fa-check-circle"></i></span>
+                                </div>
+                            {% elif q.selected == opt_label %}
+                                <div class="option selected-wrong">
+                                    <span class="opt-label">{{ opt_label }}.</span> {{ opt_val }}
+                                    <span style="float:right;color:#c62828;"><i class="fas fa-times-circle"></i></span>
+                                </div>
+                            {% elif opt_label == q.correct %}
+                                <div class="option correct-ans">
+                                    <span class="opt-label">{{ opt_label }}.</span> {{ opt_val }}
+                                    <span style="float:right;color:#2e7d32;"><i class="fas fa-check"></i></span>
+                                </div>
+                            {% else %}
+                                <div class="option">
+                                    <span class="opt-label">{{ opt_label }}.</span> {{ opt_val }}
+                                </div>
+                            {% endif %}
                         {% endif %}
-                    {% endif %}
-                {% endfor %}
+                    {% endfor %}
+                {% endif %}
             </div>
         </div>
     {% endfor %}

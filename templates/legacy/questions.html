@@ -1,0 +1,1876 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Question Bank - Exam Control Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <style>
+        :root {
+            --primary: var(--theme-primary, #000000);
+            --primary-dark: var(--theme-sidebar-bg, #000000);
+            --primary-light: #e0e7ff;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #0f172a;
+            --dark-surface: #1e293b;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --radius-lg: 14px;
+            --radius-md: 8px;
+            --radius-sm: 5px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 14px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            line-height: 1.45;
+        }
+
+        /* ─── TOP BAR ─────────────────────────────────────────────────────── */
+        .topbar {
+            background: linear-gradient(135deg, var(--theme-sidebar-bg, #000000) 0%, var(--primary, #111827) 50%, var(--primary-dark, #000000) 100%);
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.2);
+            color: #fff;
+            flex-wrap: wrap;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .topbar .title-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .topbar .icon-pill {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            color: #818cf8;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+        }
+
+        .topbar h1 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+        }
+
+        .topbar h1 span {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #a5b4fc;
+            display: block;
+            margin-top: -2px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .topbar-nav {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .topbar a {
+            color: #f8fafc;
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .topbar a:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            color: #ffffff;
+        }
+
+        /* ─── CONTAINER ─────────────────────────────────────────────────── */
+        .container {
+            max-width: 1540px;
+            margin: 0 auto;
+            padding: 20px 24px;
+        }
+
+        /* ─── CARDS ──────────────────────────────────────────────────────── */
+        .card {
+            background: var(--card-bg);
+            padding: 16px 20px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+            transition: all 0.2s ease;
+            margin-bottom: 18px;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            color: var(--dark);
+            font-size: 0.98rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            border-bottom: 1.5px solid #f1f5f9;
+        }
+
+        .card-header i {
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        /* ─── FORM CONTROLS ──────────────────────────────────────────────── */
+        input, select, textarea {
+            padding: 8px 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: var(--radius-md);
+            font-size: 0.84rem;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            width: 100%;
+            background: #f8fafc;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.12);
+            outline: none;
+            background: #ffffff;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 50px;
+        }
+
+        .form-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 3px;
+            display: block;
+            letter-spacing: 0.02em;
+        }
+
+        .opt-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3px;
+        }
+
+        .opt-img-btn {
+            font-size: 0.70rem;
+            font-weight: 600;
+            color: var(--primary, #0d3b66);
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            padding: 2px 8px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s;
+        }
+
+        .opt-img-btn:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .opt-img-preview-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 5px;
+            padding: 4px 8px;
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 6px;
+        }
+
+        .opt-img-preview-box img {
+            max-width: 52px;
+            max-height: 40px;
+            border-radius: 4px;
+            border: 1px solid #cbd5e1;
+            object-fit: contain;
+            background: #ffffff;
+        }
+
+        .opt-img-remove-label {
+            font-size: 0.72rem;
+            color: #ef4444;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            margin-left: auto;
+        }
+
+        .btn {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 30px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 0.82rem;
+            font-family: inherit;
+            background: #64748b;
+            color: #ffffff;
+            box-shadow: var(--shadow-sm);
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 14px rgba(0, 0, 0, 0.12);
+        }
+
+        .btn-primary {
+            background: var(--theme-btn-bg, var(--primary, #000000));
+            color: #ffffff;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: #ffffff;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #ffffff;
+        }
+
+        .btn-info {
+            background: var(--theme-btn-bg, var(--primary, #1e293b));
+            color: #ffffff;
+        }
+
+        .btn-sm {
+            padding: 5px 12px;
+            font-size: 0.76rem;
+            border-radius: 18px;
+        }
+
+        .btn-outline {
+            background: #ffffff;
+            color: #475569;
+            border: 1.5px solid #cbd5e1;
+            box-shadow: none;
+        }
+
+        .btn-outline:hover {
+            background: #f1f5f9;
+            color: #1e293b;
+            transform: none;
+        }
+
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        /* ─── LAYOUT GRIDS ───────────────────────────────────────────────── */
+        .four-cols {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .two-cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .three-cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .form-row {
+            margin-bottom: 8px;
+        }
+
+        .action-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .hint {
+            color: var(--text-muted);
+            font-size: 0.76rem;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 500;
+        }
+
+        .edit-mode {
+            border-color: #818cf8 !important;
+            background: #eef2ff !important;
+        }
+
+        .remove-img-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+            margin-bottom: 8px;
+        }
+
+        .remove-img-row input[type="checkbox"] {
+            width: 14px;
+            height: 14px;
+            accent-color: #ef4444;
+            cursor: pointer;
+        }
+
+        /* ─── FILTER BAR ────────────────────────────────────────────────── */
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-bar select, .filter-bar input {
+            width: auto;
+            min-width: 120px;
+            padding: 7px 10px;
+            font-size: 0.8rem;
+        }
+
+        .filter-bar .filter-count {
+            margin-left: auto;
+            color: #4338ca;
+            font-size: 0.8rem;
+            font-weight: 700;
+            white-space: nowrap;
+            background: #e0e7ff;
+            padding: 4px 14px;
+            border-radius: 18px;
+            border: 1px solid #c7d2fe;
+        }
+
+        /* ─── BULK BAR ───────────────────────────────────────────────────── */
+        .bulk-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f1f5f9;
+            padding: 8px 14px;
+            border-radius: var(--radius-md);
+            margin-top: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #e2e8f0;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .bulk-bar .left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .select-all-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            color: var(--dark);
+        }
+
+        .select-all-wrap input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .bulk-bar .left span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* ─── TABLE ──────────────────────────────────────────────────────── */
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: #ffffff;
+            box-shadow: var(--shadow-sm);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.84rem;
+            text-align: left;
+        }
+
+        th {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f8fafc;
+            font-weight: 700;
+            padding: 10px 12px;
+            text-transform: uppercase;
+            font-size: 0.72rem;
+            letter-spacing: 0.04em;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+
+        th:first-child { width: 40px; text-align: center; }
+        th:nth-child(2) { width: 55px; }
+        th:nth-child(3) { width: 75px; }
+        th:nth-child(4) { width: 65px; }
+        th:nth-child(5) { width: 100px; }
+        th:nth-child(6) { width: 90px; }
+        th:nth-child(7) { min-width: 220px; }
+        th:nth-child(8) { width: 70px; text-align: center; }
+        th:nth-child(9) { width: 155px; min-width: 145px; text-align: center; }
+
+        td {
+            padding: 9px 12px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        .badge {
+            background: #e0e7ff;
+            color: #3730a3;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            display: inline-block;
+            border: 1px solid #c7d2fe;
+        }
+
+        .badge-sub {
+            background: #f3e8ff;
+            color: #6b21a8;
+            border-color: #e9d5ff;
+        }
+
+        .badge-test {
+            background: #e0f2fe;
+            color: #0369a1;
+            border-color: #bae6fd;
+        }
+
+        .action-cell {
+            white-space: nowrap;
+            text-align: center;
+            min-width: 145px;
+        }
+
+        .action-btns {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+        }
+
+        .action-btns .btn {
+            padding: 5px 12px !important;
+            font-size: 0.75rem !important;
+            font-weight: 700 !important;
+            border-radius: 8px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 5px !important;
+            white-space: nowrap !important;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08) !important;
+            cursor: pointer !important;
+        }
+
+        .action-btns .btn:hover {
+            transform: translateY(-1px) scale(1.04) !important;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16) !important;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 35px 20px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .empty-state i {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+        }
+
+        .image-preview {
+            display: inline-block;
+        }
+
+        .image-preview img {
+            max-width: 46px;
+            max-height: 38px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            object-fit: cover;
+        }
+
+        /* ─── RESPONSIVE ────────────────────────────────────────────────── */
+        @media (max-width: 1024px) {
+            .four-cols { grid-template-columns: 1fr 1fr; }
+            .action-row { grid-template-columns: 1fr; }
+            .container { padding: 14px; }
+        }
+
+        @media (max-width: 640px) {
+            .four-cols, .two-cols, .three-cols { grid-template-columns: 1fr; }
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .filter-bar select, .filter-bar input { width: 100%; }
+            .filter-bar .filter-count { margin-left: 0; text-align: center; }
+            .topbar { flex-direction: column; text-align: center; }
+            .topbar .title-group { justify-content: center; }
+            .topbar-nav { justify-content: center; width: 100%; }
+            .bulk-bar { flex-direction: column; align-items: stretch; }
+        }
+    </style>
+    {{ theme_style_tag|safe }}
+</head>
+<body>
+
+    <!-- ─── TOP BAR ─────────────────────────────────────────────────────── -->
+    <nav class="topbar">
+        <div class="title-group">
+            <div class="icon-pill">
+                <i class="fas fa-layer-group"></i>
+            </div>
+            <h1>Question Bank <span>{% if role == 'teacher' %}Faculty Control System{% else %}Exam Control System{% endif %}</span></h1>
+        </div>
+        <div class="topbar-nav">
+            <a href="javascript:void(0)" onclick="handleDashboardClick(event)"><i class="fas fa-arrow-left"></i> Dashboard</a>
+            <a href="javascript:void(0)" onclick="handleGeneratorClick(event)"><i class="fas fa-wand-magic-sparkles"></i> Test Generator</a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <!-- ═══ TOP ROW: Add/Edit Question Card ═══ -->
+        <div class="card" style="margin-bottom:18px;">
+            <div class="card-header" id="formTitle">
+                <i class="fas fa-circle-plus"></i> Add New Question
+            </div>
+            <form id="addQuestionForm" enctype="multipart/form-data">
+                <input type="hidden" id="editId" name="editId" value="">
+
+                <!-- Row 1: Question Metadata (Class, Section, Subject, Test No) -->
+                <div class="four-cols">
+                    <div>
+                        <label class="form-label">CLASS</label>
+                        <select id="class" name="class" required>
+                            <option value="">Select Class</option>
+                            <option value="1st">1st</option>
+                            <option value="2nd">2nd</option>
+                            <option value="3rd">3rd</option>
+                            <option value="4th">4th</option>
+                            <option value="5th">5th</option>
+                            <option value="6th">6th</option>
+                            <option value="7th">7th</option>
+                            <option value="8th">8th</option>
+                            <option value="9th">9th</option>
+                            <option value="10th">10th</option>
+                            <option value="11th">11th</option>
+                            <option value="12th">12th</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                            <option value="7">7</option>
+                            <option value="8">8</option>
+                            <option value="9">9</option>
+                            <option value="10">10</option>
+                            <option value="11">11</option>
+                            <option value="12">12</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">SECTION</label>
+                        <select id="section" name="section">
+                            <option value="">All / None</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">SUBJECT</label>
+                        <input type="text" id="subject" name="subject" placeholder="e.g. Mathematics" list="addSubjectList" required autocomplete="off">
+                        <datalist id="addSubjectList"></datalist>
+                    </div>
+                    <div>
+                        <label class="form-label">TEST NO / CHAPTER</label>
+                        <input type="text" id="test_no" name="test_no" placeholder="e.g. Test01" list="addTestNoList" autocomplete="off">
+                        <datalist id="addTestNoList"></datalist>
+                    </div>
+                </div>
+
+                <!-- Row 2: Question Statement -->
+                <div class="form-row">
+                    <label class="form-label">QUESTION TEXT</label>
+                    <textarea id="question" name="question" placeholder="Enter question statement..." required rows="2"></textarea>
+                </div>
+
+                <!-- Row 3 & 4: Options with Option Image Support -->
+                <div class="two-cols">
+                    <div>
+                        <div class="opt-header-row">
+                            <label class="form-label" style="margin-bottom:0;">OPTION A</label>
+                            <label for="opt_a_image_input" class="opt-img-btn" title="Attach image for Option A">
+                                <i class="fas fa-image"></i> <span>Option Image</span>
+                            </label>
+                            <input type="file" id="opt_a_image_input" name="option_a_image" accept="image/*" style="display:none;" onchange="previewOptionImage('a', this)">
+                        </div>
+                        <input type="text" id="opt_a" name="option_a" placeholder="Option A text">
+                        <div id="opt_a_preview_row" class="opt-img-preview-box" style="display:none;">
+                            <div id="opt_a_preview"></div>
+                            <label class="opt-img-remove-label">
+                                <input type="checkbox" id="remove_option_a_image" name="remove_option_a_image" value="true" onchange="toggleOptionImageRemove('a', this)"> Remove
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="opt-header-row">
+                            <label class="form-label" style="margin-bottom:0;">OPTION B</label>
+                            <label for="opt_b_image_input" class="opt-img-btn" title="Attach image for Option B">
+                                <i class="fas fa-image"></i> <span>Option Image</span>
+                            </label>
+                            <input type="file" id="opt_b_image_input" name="option_b_image" accept="image/*" style="display:none;" onchange="previewOptionImage('b', this)">
+                        </div>
+                        <input type="text" id="opt_b" name="option_b" placeholder="Option B text">
+                        <div id="opt_b_preview_row" class="opt-img-preview-box" style="display:none;">
+                            <div id="opt_b_preview"></div>
+                            <label class="opt-img-remove-label">
+                                <input type="checkbox" id="remove_option_b_image" name="remove_option_b_image" value="true" onchange="toggleOptionImageRemove('b', this)"> Remove
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="two-cols">
+                    <div>
+                        <div class="opt-header-row">
+                            <label class="form-label" style="margin-bottom:0;">OPTION C</label>
+                            <label for="opt_c_image_input" class="opt-img-btn" title="Attach image for Option C">
+                                <i class="fas fa-image"></i> <span>Option Image</span>
+                            </label>
+                            <input type="file" id="opt_c_image_input" name="option_c_image" accept="image/*" style="display:none;" onchange="previewOptionImage('c', this)">
+                        </div>
+                        <input type="text" id="opt_c" name="option_c" placeholder="Option C text">
+                        <div id="opt_c_preview_row" class="opt-img-preview-box" style="display:none;">
+                            <div id="opt_c_preview"></div>
+                            <label class="opt-img-remove-label">
+                                <input type="checkbox" id="remove_option_c_image" name="remove_option_c_image" value="true" onchange="toggleOptionImageRemove('c', this)"> Remove
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="opt-header-row">
+                            <label class="form-label" style="margin-bottom:0;">OPTION D</label>
+                            <label for="opt_d_image_input" class="opt-img-btn" title="Attach image for Option D">
+                                <i class="fas fa-image"></i> <span>Option Image</span>
+                            </label>
+                            <input type="file" id="opt_d_image_input" name="option_d_image" accept="image/*" style="display:none;" onchange="previewOptionImage('d', this)">
+                        </div>
+                        <input type="text" id="opt_d" name="option_d" placeholder="Option D text">
+                        <div id="opt_d_preview_row" class="opt-img-preview-box" style="display:none;">
+                            <div id="opt_d_preview"></div>
+                            <label class="opt-img-remove-label">
+                                <input type="checkbox" id="remove_option_d_image" name="remove_option_d_image" value="true" onchange="toggleOptionImageRemove('d', this)"> Remove
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 5: Correct Choice & Image Upload -->
+                <div class="two-cols">
+                    <div>
+                        <label class="form-label">CORRECT ANSWER</label>
+                        <select id="correct" name="correct_answer" required style="font-weight:700;">
+                            <option value="">Select Correct Option</option>
+                            <option value="A">Option A</option>
+                            <option value="B">Option B</option>
+                            <option value="C">Option C</option>
+                            <option value="D">Option D</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">ATTACH / CHANGE IMAGE (OPTIONAL)</label>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <input type="file" id="imageUpload" name="image" accept="image/*" style="padding:5px;flex:1;">
+                            <div id="imagePreview" class="image-preview"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="remove-img-row">
+                    <input type="checkbox" id="removeImage" name="remove_image" value="true">
+                    <label for="removeImage">Remove existing image attachment</label>
+                </div>
+
+                <div style="display:flex;gap:10px;margin-top:6px;">
+                    <button type="submit" id="submitBtn" class="btn btn-primary"><i class="fas fa-floppy-disk"></i> Save Question</button>
+                    <button type="button" id="cancelEditBtn" class="btn btn-outline" style="display:none;"><i class="fas fa-xmark"></i> Cancel Edit</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ═══ ACTION ROW: Generate Paper + Bulk Delete ═══ -->
+        <div class="action-row">
+
+            <!-- Generate Paper -->
+            <div class="card" style="margin-bottom:0;">
+                <div class="card-header"><i class="fas fa-print"></i> Generate Question Paper</div>
+                <div class="two-cols">
+                    <select id="paperClass"><option value="">Class</option></select>
+                    <select id="paperSection"><option value="">Section (All)</option></select>
+                </div>
+                <div class="two-cols" style="margin-top:4px;">
+                    <select id="paperSubject"><option value="">Subject</option></select>
+                    <select id="paperTestNo"><option value="">Test No (All)</option></select>
+                </div>
+                <div style="margin-top:4px;">
+                    <input type="text" id="paperChapter" placeholder="Chapter / Topic Name (Optional)" style="width:100%;">
+                </div>
+                <div style="display:flex;gap:8px;margin-top:10px;">
+                    <button id="generatePaperBtn" class="btn btn-info" style="width:100%;"><i class="fas fa-file-invoice"></i> Generate Printable Paper &amp; PDF</button>
+                </div>
+                <p class="hint"><i class="fas fa-circle-info"></i> Instantly creates printable HTML exam sheets &amp; downloadable PDFs</p>
+            </div>
+
+            <!-- Bulk Delete by Filter -->
+            <div class="card" style="margin-bottom:0;">
+                <div class="card-header"><i class="fas fa-trash-can"></i> Bulk Delete by Filter</div>
+                <div class="three-cols">
+                    <select id="bulkClass"><option value="">Class</option></select>
+                    <select id="bulkSection"><option value="">Section</option></select>
+                    <select id="bulkSubject"><option value="">Subject</option></select>
+                </div>
+                <div style="display:flex;gap:10px;margin-top:4px;">
+                    <input type="text" id="bulkTestNo" placeholder="Test No (optional)" style="flex:1;">
+                    <button id="bulkDeleteFilterBtn" class="btn btn-danger" disabled>
+                        <i class="fas fa-trash-can"></i> Delete All Matching
+                    </button>
+                </div>
+                <p class="hint" style="color:var(--danger);"><i class="fas fa-triangle-exclamation"></i> Permanently removes all matching questions in dataset</p>
+            </div>
+        </div>
+
+        <!-- ═══ FILTER BAR + TABLE ═══ -->
+        <div class="card" style="padding-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:10px;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <i class="fas fa-sliders" style="color:var(--primary);font-size:1.1rem;"></i>
+                    <span style="font-weight:800;color:var(--dark);font-size:0.98rem;">Question Dataset</span>
+                </div>
+                <div class="filter-bar">
+                    <select id="filterClass"><option value="">All Classes</option></select>
+                    <select id="filterSection"><option value="">All Sections</option></select>
+                    <select id="filterSubject"><option value="">All Subjects</option></select>
+                    <select id="filterType" style="min-width:130px;">
+                        <option value="">All Types</option>
+                        <option value="mcq">MCQ</option>
+                        <option value="true_false">True / False</option>
+                        <option value="fill_blank">Fill in Blank</option>
+                        <option value="one_word">One-Word</option>
+                    </select>
+                    <input type="text" id="filterTestNo" placeholder="Test No" style="width:110px;">
+                    <button id="applyFilterBtn" class="btn btn-primary btn-sm"><i class="fas fa-filter"></i> Apply</button>
+                    <button id="resetFilterBtn" class="btn btn-outline btn-sm"><i class="fas fa-rotate-left"></i> Reset</button>
+                    <span class="filter-count" id="filterCount">0 questions</span>
+                </div>
+            </div>
+
+            <!-- Bulk Selection Bar -->
+            <div class="bulk-bar">
+                <div class="left">
+                    <div class="select-all-wrap">
+                        <input type="checkbox" id="selectAllCheckbox">
+                        <label for="selectAllCheckbox">Select All</label>
+                    </div>
+                    <span id="selectedCount">0 selected</span>
+                </div>
+                <div>
+                    <button id="bulkDeleteSelectedBtn" class="btn btn-danger btn-sm" disabled>
+                        <i class="fas fa-trash-can"></i> Delete Selected
+                    </button>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="table-wrap">
+                <table id="questionsTable">
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox" id="selectAllHead" style="width:16px;height:16px;accent-color:var(--primary);cursor:pointer;"></th>
+                            <th>ID</th>
+                            <th>Type</th>
+                            <th>Class</th>
+                            <th>Sec</th>
+                            <th>Subject</th>
+                            <th>Test No</th>
+                            <th>Question</th>
+                            <th style="min-width:170px;">Answer / Key</th>
+                            <th style="text-align:center;">Image</th>
+                            <th style="text-align:center;">Status</th>
+                            <th style="text-align:center;min-width:190px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <footer style="width:100%; text-align:center; padding:20px 10px; font-size:0.8rem; color:var(--text-muted); opacity:0.85; margin-top:16px;">
+            {{ developer_credit }}
+        </footer>
+    </div>
+
+    <script>
+        // ─── UTILS ────────────────────────────────────────────────────────
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // ─── ROLE & API CONFIG ─────────────────────────────────────────────
+        const ROLE = '{{ role | default("admin") }}';
+        const API_BASE = '{{ api_base | default("/admin") }}';
+        const ASSIGNMENTS = {{ assignments | tojson if assignments else '[]' }};
+
+        // URL Query Parameters (for deep-linking from teacher dashboard or tables)
+        const urlParams = new URLSearchParams(window.location.search);
+        const initialClass = urlParams.get('class') || '';
+        const initialSection = urlParams.get('section') || '';
+        const initialSubject = urlParams.get('subject') || '';
+        const initialTestNo = urlParams.get('test_no') || '';
+
+        function handleDashboardClick(e) {
+            if (e) e.preventDefault();
+            if (window.parent && window.parent !== window && typeof window.parent.loadTab === 'function') {
+                window.parent.loadTab('dashboard');
+                return;
+            }
+            if (ROLE === 'teacher') {
+                window.location.href = '/teacher/dashboard';
+            } else {
+                window.location.href = '/admin/dashboard';
+            }
+        }
+
+        function handleGeneratorClick(e) {
+            if (e) e.preventDefault();
+            if (window.parent && window.parent !== window && typeof window.parent.loadTab === 'function') {
+                if (ROLE === 'teacher') {
+                    window.parent.loadTab('/teacher/create_test_v2');
+                } else {
+                    window.parent.loadTab('/admin/create_test');
+                }
+                return;
+            }
+            if (ROLE === 'teacher') {
+                window.location.href = '/teacher/create_test_v2';
+            } else {
+                window.location.href = '/admin/create_test';
+            }
+        }
+
+        // ─── STATE ─────────────────────────────────────────────────────────
+        let allQuestions = [];
+        let filteredQuestions = [];
+        let currentEditId = null;
+        let selectedIds = new Set();
+
+        // ─── DOM REFS ──────────────────────────────────────────────────────
+        const $ = id => document.getElementById(id);
+        const filterClass = $('filterClass');
+        const filterSection = $('filterSection');
+        const filterSubject = $('filterSubject');
+        const filterTestNo = $('filterTestNo');
+        const applyFilterBtn = $('applyFilterBtn');
+        const resetFilterBtn = $('resetFilterBtn');
+        const filterCount = $('filterCount');
+        const tbody = document.querySelector('#questionsTable tbody');
+        const selectAllHead = $('selectAllHead');
+        const selectAllCheckbox = $('selectAllCheckbox');
+        const selectedCount = $('selectedCount');
+        const bulkDeleteSelectedBtn = $('bulkDeleteSelectedBtn');
+
+        // ─── LOAD DATA ────────────────────────────────────────────────────
+        function loadQuestions() {
+            fetch(API_BASE + '/questions/data')
+                .then(res => res.json())
+                .then(data => {
+                    allQuestions = data;
+                    allQuestions.forEach(q => {
+                        q.section = (q.section || '').toString().trim();
+                        q.class = (q.class || '').toString().trim();
+                        q.subject = (q.subject || '').toString().trim();
+                        q.test_no = (q.test_no || q.chapter || '').toString().trim();
+                    });
+                    populateDropdowns(data);
+
+                    // Apply URL query parameters if provided on initial load
+                    if (initialClass && filterClass) filterClass.value = initialClass;
+                    if (initialSection && filterSection) filterSection.value = initialSection;
+                    if (initialSubject && filterSubject) filterSubject.value = initialSubject;
+                    if (initialTestNo && filterTestNo) filterTestNo.value = initialTestNo;
+
+                    // Also pre-populate Add Question form if parameters provided
+                    if (initialClass && $('class') && !$('class').value) $('class').value = initialClass;
+                    if (initialSection && $('section') && !$('section').value) $('section').value = initialSection;
+                    if (initialSubject && $('subject') && !$('subject').value) $('subject').value = initialSubject;
+                    if (initialTestNo && $('test_no') && !$('test_no').value) $('test_no').value = initialTestNo;
+
+                    updateAddFormDropdowns();
+                    applyFilters();
+                })
+                .catch(err => console.error(err));
+        }
+
+        // ─── POPULATE DROPDOWNS ──────────────────────────────────────────
+        function populateDropdowns(data) {
+            let classSet = new Set(data.map(q => q.class).filter(Boolean));
+            let subjSet = new Set(data.map(q => q.subject).filter(Boolean));
+            let secSet = new Set(data.map(q => q.section).filter(Boolean));
+
+            // Merge assigned classes and subjects for teachers
+            if (ASSIGNMENTS && ASSIGNMENTS.length) {
+                ASSIGNMENTS.forEach(a => {
+                    if (a.class) classSet.add(a.class.toString().trim());
+                    if (a.subject) subjSet.add(a.subject.toString().trim());
+                    if (a.section) secSet.add(a.section.toString().trim());
+                });
+            }
+
+            const classes = [...classSet].sort();
+            const subjects = [...subjSet].sort();
+            const sections = [...secSet].sort();
+
+            const dropdowns = [
+                { el: filterClass, vals: classes, all: 'All Classes' },
+                { el: filterSubject, vals: subjects, all: 'All Subjects' },
+                { el: filterSection, vals: sections, all: 'All Sections' },
+                { el: $('paperClass'), vals: classes, all: 'Class' },
+                { el: $('paperSubject'), vals: subjects, all: 'Subject' },
+                { el: $('paperSection'), vals: sections, all: 'Section (All)' },
+                { el: $('bulkClass'), vals: classes, all: 'Class' },
+                { el: $('bulkSubject'), vals: subjects, all: 'Subject' },
+                { el: $('bulkSection'), vals: sections, all: 'Section' },
+            ];
+            dropdowns.forEach(({ el, vals, all }) => {
+                if (!el) return;
+                const current = el.value;
+                el.innerHTML = `<option value="">${all}</option>`;
+                vals.forEach(v => el.innerHTML += `<option value="${v}">${v}</option>`);
+                if (current) el.value = current;
+            });
+            updatePaperFormDropdowns();
+        }
+
+        // ─── DYNAMIC DATALISTS FOR ADD/EDIT FORM ─────────────────────────
+        function updateAddFormDropdowns() {
+            const selectedCls = $('class').value;
+            const selectedSec = $('section').value;
+            const selectedSub = $('subject').value;
+
+            // Filter questions by selected class & section
+            let qs = allQuestions;
+            if (selectedCls) {
+                const cleanCls = selectedCls.replace(/\D/g, '');
+                qs = qs.filter(q => q.class === selectedCls || (cleanCls && q.class && q.class.replace(/\D/g, '') === cleanCls));
+            }
+            if (selectedSec) {
+                qs = qs.filter(q => (q.section || '') === selectedSec);
+            }
+
+            // Populate Subject datalist
+            let subjSet = new Set(qs.map(q => q.subject).filter(Boolean));
+            if (ASSIGNMENTS && ASSIGNMENTS.length && selectedCls) {
+                ASSIGNMENTS.filter(a => a.class === selectedCls || (selectedCls && a.class && a.class.replace(/\D/g, '') === selectedCls.replace(/\D/g, '')))
+                    .forEach(a => subjSet.add(a.subject));
+            }
+            const subjects = [...subjSet].sort();
+            const subList = $('addSubjectList');
+            if (subList) {
+                subList.innerHTML = '';
+                subjects.forEach(s => subList.innerHTML += `<option value="${s}">`);
+            }
+
+            // Filter for Test Numbers
+            if (selectedSub) {
+                qs = qs.filter(q => q.subject.toLowerCase() === selectedSub.toLowerCase());
+            }
+
+            // Populate Test No datalist
+            const testNos = [...new Set(qs.map(q => q.test_no || q.chapter).filter(Boolean))].sort();
+            const testList = $('addTestNoList');
+            if (testList) {
+                testList.innerHTML = '';
+                testNos.forEach(t => testList.innerHTML += `<option value="${t}">`);
+            }
+        }
+
+        $('class')?.addEventListener('change', updateAddFormDropdowns);
+        $('section')?.addEventListener('change', updateAddFormDropdowns);
+        $('subject')?.addEventListener('input', updateAddFormDropdowns);
+
+        // ─── FILTER LOGIC ──────────────────────────────────────────────────
+        function applyFilters() {
+            const cls = filterClass.value;
+            const sec = filterSection.value;
+            const sub = filterSubject.value;
+            const tno = filterTestNo.value.trim().toLowerCase();
+            const ftype = ($('filterType')?.value || '').toLowerCase();
+
+            filteredQuestions = allQuestions.filter(q => {
+                if (cls && q.class !== cls) return false;
+                if (sec && (q.section || '') !== sec) return false;
+                if (sub && q.subject !== sub) return false;
+                if (tno) {
+                    const qt = (q.test_no || q.chapter || '').toLowerCase();
+                    if (!qt.includes(tno)) return false;
+                }
+                if (ftype) {
+                    const rawType = (q.question_type || 'mcq').toLowerCase().replace('-', '_');
+                    if (ftype === 'mcq' && !rawType.includes('mcq') && !rawType.includes('choice')) return false;
+                    if (ftype === 'true_false' && !rawType.includes('true') && !rawType.includes('tf')) return false;
+                    if (ftype === 'fill_blank' && !rawType.includes('fill') && !rawType.includes('blank')) return false;
+                    if (ftype === 'one_word' && !rawType.includes('one') && !rawType.includes('word')) return false;
+                }
+                return true;
+            });
+
+            renderTable(filteredQuestions);
+            filterCount.textContent = `${filteredQuestions.length} of ${allQuestions.length} questions`;
+            selectedIds.clear();
+            updateSelectionUI();
+            selectAllHead.checked = false;
+            selectAllCheckbox.checked = false;
+        }
+
+        // ─── RENDER TABLE ──────────────────────────────────────────────────
+        function renderTable(questions) {
+            if (!questions || questions.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="12" class="empty-state"><i class="fas fa-folder-open"></i>No matching questions found in bank</td></tr>`;
+                return;
+            }
+            let html = '';
+            questions.forEach(q => {
+                const img = q.image_path ? `<a href="/static/${q.image_path}" target="_blank"><img src="/static/${q.image_path}" class="image-cell" style="max-width:44px;max-height:36px;border-radius:6px;object-fit:cover;border:1px solid #cbd5e1;cursor:zoom-in;" title="Click to view full image"></a>` : '<span style="color:#94a3b8;font-size:0.75rem;">None</span>';
+                const checked = selectedIds.has(q.id) ? 'checked' : '';
+                const secBadge = q.section ? `<span class="badge" style="background:#f1f5f9;color:#475569;border-color:#cbd5e1;">${escapeHtml(q.section)}</span>` : '<span style="color:#94a3b8;font-size:0.75rem;">All</span>';
+                const testBadge = q.test_no ? `<span class="badge badge-test">${escapeHtml(q.test_no)}</span>` : '<span style="color:#94a3b8;font-size:0.75rem;">—</span>';
+
+                const rawType = (q.question_type || 'mcq').toLowerCase().replace('-', '_');
+                let typeBadge = '<span class="badge" style="background:#e0e7ff;color:#3730a3;border:1px solid #c7d2fe;font-weight:700;">MCQ</span>';
+                if (rawType.includes('true') || rawType.includes('tf')) {
+                    typeBadge = '<span class="badge" style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;font-weight:700;">T/F</span>';
+                } else if (rawType.includes('fill') || rawType.includes('blank')) {
+                    typeBadge = '<span class="badge" style="background:#ccfbf1;color:#115e59;border:1px solid #99f6e4;font-weight:700;">Fill Blank</span>';
+                } else if (rawType.includes('one') || rawType.includes('word')) {
+                    typeBadge = '<span class="badge" style="background:#ffedd5;color:#9a3412;border:1px solid #fed7aa;font-weight:700;">One-Word</span>';
+                }
+
+                // Render answer column based on type
+                let ansHtml = '';
+                if (rawType.includes('true') || rawType.includes('tf')) {
+                    const isT = String(q.correct_answer || '').trim().toLowerCase() === 'true';
+                    ansHtml = `<span class="badge" style="background:${isT ? '#ecfdf5' : '#fef2f2'};color:${isT ? '#065f46' : '#991b1b'};border:1px solid ${isT ? '#a7f3d0' : '#fecaca'};font-weight:700;"><i class="fas fa-${isT ? 'check' : 'times'}"></i> ${escapeHtml(q.correct_answer || '')}</span>`;
+                } else if (rawType.includes('fill') || rawType.includes('blank')) {
+                    ansHtml = `<span class="badge" style="background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;font-weight:700;">${escapeHtml(q.correct_answer || '—')}</span>`;
+                    if (q.alternate_answers) {
+                        ansHtml += `<div style="font-size:0.71rem;color:#64748b;margin-top:2px;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="Alternates: ${escapeHtml(q.alternate_answers)}"><i class="fas fa-shuffle" style="font-size:0.65rem;color:#0d9488;"></i> Alt: ${escapeHtml(q.alternate_answers)}</div>`;
+                    }
+                } else if (rawType.includes('one') || rawType.includes('word')) {
+                    ansHtml = `<span class="badge" style="background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;font-weight:700;">${escapeHtml(q.correct_answer || '—')}</span>`;
+                    if (q.alternate_answers) {
+                        ansHtml += `<div style="font-size:0.71rem;color:#64748b;margin-top:2px;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="Synonyms: ${escapeHtml(q.alternate_answers)}"><i class="fas fa-tags" style="font-size:0.65rem;color:#ea580c;"></i> Syn: ${escapeHtml(q.alternate_answers)}</div>`;
+                    }
+                } else {
+                    let cor = (q.correct_answer || '').toUpperCase().trim();
+                    if (cor.startsWith('OPTION_')) cor = cor.replace('OPTION_', '');
+                    let optText = '';
+                    if (cor === 'A') optText = q.option_a;
+                    else if (cor === 'B') optText = q.option_b;
+                    else if (cor === 'C') optText = q.option_c;
+                    else if (cor === 'D') optText = q.option_d;
+                    
+                    ansHtml = `<span class="badge" style="background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;font-weight:700;">Opt ${escapeHtml(cor || '—')}</span>`;
+                    if (optText) {
+                        ansHtml += `<span style="font-size:0.77rem;color:#334155;margin-left:4px;" title="${escapeHtml(optText)}">${escapeHtml(optText.length > 22 ? optText.slice(0, 22) + '…' : optText)}</span>`;
+                    }
+                }
+
+                const isPending = (q.approved === 0 || q.approved === '0');
+                const statusBadge = isPending 
+                    ? `<span class="badge" style="background:#fef2f2;color:#991b1b;border:1px solid #fecaca;font-weight:600;"><i class="fas fa-clock"></i> Pending</span>` 
+                    : `<span class="badge" style="background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;font-weight:600;"><i class="fas fa-check"></i> Approved</span>`;
+
+                const approveBtn = isPending
+                    ? `<button class="btn btn-success" style="background:#059669;color:#fff;border:none;padding:5px 8px;border-radius:6px;font-size:0.75rem;cursor:pointer;display:inline-flex;align-items:center;gap:4px;" onclick="approveQuestion(${q.id})" title="Approve Question #${q.id}"><i class="fas fa-check"></i> Approve</button>`
+                    : '';
+
+                html += `<tr>
+                    <td style="text-align:center;"><input type="checkbox" class="row-checkbox" data-id="${q.id}" ${checked} style="width:16px;height:16px;accent-color:var(--primary);cursor:pointer;"></td>
+                    <td style="font-weight:700;color:var(--dark);">${q.id}</td>
+                    <td>${typeBadge}</td>
+                    <td><span class="badge">${escapeHtml(q.class || '')}</span></td>
+                    <td>${secBadge}</td>
+                    <td><span class="badge badge-sub">${escapeHtml(q.subject || '')}</span></td>
+                    <td>${testBadge}</td>
+                    <td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;cursor:pointer;" title="Click to view details" onclick="viewQuestionModal(${q.id})">${escapeHtml(q.question)}</td>
+                    <td style="max-width:220px;">${ansHtml}</td>
+                    <td style="text-align:center;">${img}</td>
+                    <td style="text-align:center;">${statusBadge}</td>
+                    <td class="action-cell">
+                        <div class="action-btns">
+                            <button class="btn btn-outline" style="padding:4px 8px;font-size:0.74rem;border:1px solid #cbd5e1;background:#f8fafc;color:#1e293b;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;" onclick="viewQuestionModal(${q.id})" title="View Complete Question & Answer Details"><i class="fas fa-eye" style="color:var(--primary);"></i> View</button>
+                            ${approveBtn}
+                            <button class="btn btn-warning" onclick="editQuestion(${q.id})" title="Edit Question #${q.id}"><i class="fas fa-pen-to-square"></i> Edit</button>
+                            <button class="btn btn-danger" onclick="deleteQuestion(${q.id})" title="Delete Question #${q.id}"><i class="fas fa-trash-can"></i> Delete</button>
+                        </div>
+                    </td>
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+
+            document.querySelectorAll('.row-checkbox').forEach(cb => {
+                cb.addEventListener('change', function() {
+                    const id = parseInt(this.dataset.id);
+                    if (this.checked) selectedIds.add(id);
+                    else selectedIds.delete(id);
+                    updateSelectionUI();
+                });
+            });
+            updateSelectionUI();
+
+            if (window.MathJax && MathJax.typesetPromise) {
+                MathJax.typesetPromise();
+            }
+        }
+
+        // ─── SELECTION UI ──────────────────────────────────────────────────
+        function updateSelectionUI() {
+            const count = selectedIds.size;
+            selectedCount.textContent = `${count} selected`;
+            bulkDeleteSelectedBtn.disabled = count === 0;
+            const rows = document.querySelectorAll('.row-checkbox');
+            const checkedRows = document.querySelectorAll('.row-checkbox:checked');
+            const allChecked = rows.length > 0 && rows.length === checkedRows.length;
+            selectAllHead.checked = allChecked;
+            selectAllCheckbox.checked = allChecked;
+        }
+
+        // ─── SELECT ALL ────────────────────────────────────────────────────
+        function toggleSelectAll(checked) {
+            document.querySelectorAll('.row-checkbox').forEach(cb => {
+                cb.checked = checked;
+                const id = parseInt(cb.dataset.id);
+                if (checked) selectedIds.add(id);
+                else selectedIds.delete(id);
+            });
+            updateSelectionUI();
+        }
+
+        selectAllHead.addEventListener('change', function() { toggleSelectAll(this.checked); });
+        selectAllCheckbox.addEventListener('change', function() { toggleSelectAll(this.checked); });
+
+        // ─── BULK DELETE SELECTED ────────────────────────────────────────
+        bulkDeleteSelectedBtn.addEventListener('click', function() {
+            const ids = Array.from(selectedIds);
+            if (ids.length === 0) return;
+            if (!confirm(`Delete ${ids.length} selected question(s)?`)) return;
+            let deleted = 0;
+            const promises = ids.map(id =>
+                fetch(`${API_BASE}/question/delete/${id}`, { method: 'DELETE' })
+                .then(() => { deleted++; })
+                .catch(() => {})
+            );
+            Promise.all(promises).then(() => {
+                alert(`Deleted ${deleted} question(s).`);
+                selectedIds.clear();
+                loadQuestions();
+            });
+        });
+
+        // ─── BULK DELETE BY FILTER ───────────────────────────────────────
+        const bulkDeleteFilterBtn = $('bulkDeleteFilterBtn');
+
+        function checkBulkFilterReady() {
+            const cls = $('bulkClass').value;
+            const sub = $('bulkSubject').value;
+            bulkDeleteFilterBtn.disabled = !(cls && sub);
+        }
+        $('bulkClass').addEventListener('change', checkBulkFilterReady);
+        $('bulkSubject').addEventListener('change', checkBulkFilterReady);
+        $('bulkSection').addEventListener('change', checkBulkFilterReady);
+        $('bulkTestNo').addEventListener('input', checkBulkFilterReady);
+
+        bulkDeleteFilterBtn.addEventListener('click', function() {
+            const cls = $('bulkClass').value;
+            const sec = $('bulkSection').value;
+            const sub = $('bulkSubject').value;
+            const tno = $('bulkTestNo').value.trim();
+            if (!cls || !sub) return;
+
+            const matches = allQuestions.filter(q => {
+                if (q.class !== cls) return false;
+                if (sec && (q.section || '') !== sec) return false;
+                if (q.subject !== sub) return false;
+                if (tno) {
+                    const qt = (q.test_no || q.chapter || '').toLowerCase();
+                    if (!qt.includes(tno.toLowerCase())) return false;
+                }
+                return true;
+            });
+            if (matches.length === 0) {
+                alert('No questions match this filter.');
+                return;
+            }
+            if (!confirm(`Delete ALL ${matches.length} questions matching this filter?`)) return;
+
+            const ids = matches.map(q => q.id);
+            let deleted = 0;
+            const promises = ids.map(id =>
+                fetch(`${API_BASE}/question/delete/${id}`, { method: 'DELETE' })
+                .then(() => { deleted++; })
+                .catch(() => {})
+            );
+            Promise.all(promises).then(() => {
+                alert(`Deleted ${deleted} question(s).`);
+                loadQuestions();
+            });
+        });
+
+        // ─── DELETE SINGLE ─────────────────────────────────────────────────
+        function approveQuestion(id) {
+            fetch('/api/question/' + id + '/approve', { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        const q = allQuestions.find(item => item.id === id);
+                        if (q) q.approved = 1;
+                        applyFilters();
+                    } else {
+                        alert(data.message || 'Error approving question');
+                    }
+                })
+                .catch(err => alert('Network error: ' + err.message));
+        }
+
+        function deleteQuestion(id) {
+            if (!confirm('Delete this question?')) return;
+            fetch(`${API_BASE}/question/delete/${id}`, { method: 'DELETE' })
+                .then(() => {
+                    if (currentEditId === id) resetForm();
+                    loadQuestions();
+                });
+        }
+
+        // ─── EDIT QUESTION (AUTO-FILL ALL INFORMATION) ─────────────────────
+        function editQuestion(id) {
+            const q = allQuestions.find(q => q.id === id);
+            if (!q) return;
+            $('editId').value = q.id;
+            $('class').value = q.class || '';
+            $('section').value = q.section || '';
+            $('subject').value = q.subject || '';
+            $('test_no').value = q.test_no || q.chapter || '';
+            $('question').value = q.question || '';
+            $('opt_a').value = q.option_a || '';
+            $('opt_b').value = q.option_b || '';
+            $('opt_c').value = q.option_c || '';
+            $('opt_d').value = q.option_d || '';
+            $('correct').value = (q.correct_answer || '').toUpperCase();
+            
+            const preview = $('imagePreview');
+            preview.innerHTML = q.image_path ? `<img src="/static/${q.image_path}" style="max-width:50px;max-height:40px;border-radius:6px;object-fit:cover;border:1px solid #cbd5e1;">` : '';
+            $('removeImage').checked = false;
+            $('imageUpload').value = '';
+
+            // Populate option images
+            ['a', 'b', 'c', 'd'].forEach(letter => {
+                const optImg = q[`option_${letter}_image`];
+                const row = $(`opt_${letter}_preview_row`);
+                const prev = $(`opt_${letter}_preview`);
+                const rem = $(`remove_option_${letter}_image`);
+                const fileInp = $(`opt_${letter}_image_input`);
+                if (fileInp) fileInp.value = '';
+                if (rem) rem.checked = false;
+                if (optImg) {
+                    prev.innerHTML = `<img src="/static/${optImg}" style="max-width:52px;max-height:40px;border-radius:4px;object-fit:contain;border:1px solid #cbd5e1;">`;
+                    prev.style.opacity = '1';
+                    row.style.display = 'flex';
+                } else {
+                    prev.innerHTML = '';
+                    row.style.display = 'none';
+                }
+            });
+            
+            currentEditId = id;
+            $('formTitle').innerHTML = '<i class="fas fa-pen-to-square" style="color:var(--warning);"></i> Edit Question (ID #' + q.id + ')';
+            $('submitBtn').innerHTML = '<i class="fas fa-rotate"></i> Update Question';
+            $('cancelEditBtn').style.display = 'inline-flex';
+            
+            document.querySelectorAll('#addQuestionForm input:not([type=file]):not([type=checkbox]), #addQuestionForm select, #addQuestionForm textarea')
+                .forEach(el => el.classList.add('edit-mode'));
+            $('addQuestionForm').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ─── RESET FORM ────────────────────────────────────────────────────
+        function resetForm() {
+            $('editId').value = '';
+            $('addQuestionForm').reset();
+            $('class').value = '';
+            $('section').value = '';
+            $('subject').value = '';
+            $('test_no').value = '';
+            $('imagePreview').innerHTML = '';
+            $('removeImage').checked = false;
+            ['a', 'b', 'c', 'd'].forEach(letter => {
+                const fileInp = $(`opt_${letter}_image_input`);
+                if (fileInp) fileInp.value = '';
+                const prev = $(`opt_${letter}_preview`);
+                if (prev) { prev.innerHTML = ''; prev.style.opacity = '1'; }
+                const row = $(`opt_${letter}_preview_row`);
+                if (row) row.style.display = 'none';
+                const rem = $(`remove_option_${letter}_image`);
+                if (rem) rem.checked = false;
+            });
+            currentEditId = null;
+            $('formTitle').innerHTML = '<i class="fas fa-circle-plus"></i> Add New Question';
+            $('submitBtn').innerHTML = '<i class="fas fa-floppy-disk"></i> Save Question';
+            $('cancelEditBtn').style.display = 'none';
+            document.querySelectorAll('#addQuestionForm input:not([type=file]):not([type=checkbox]), #addQuestionForm select, #addQuestionForm textarea')
+                .forEach(el => el.classList.remove('edit-mode'));
+        }
+        $('cancelEditBtn').addEventListener('click', resetForm);
+
+        // ─── ADD / UPDATE FORM SUBMIT ────────────────────────────────────
+        $('addQuestionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            formData.set('correct_answer', $('correct').value.toUpperCase());
+            const url = currentEditId ? `${API_BASE}/question/update/${currentEditId}` : `${API_BASE}/question/add`;
+            fetch(url, { method: 'POST', body: formData })
+                .then(res => res.json())
+                .then(result => {
+                    if (result.status === 'success' || result.status === 'updated') {
+                        resetForm();
+                        loadQuestions();
+                    } else alert('Error saving question');
+                })
+                .catch(() => alert('Error saving question'));
+        });
+
+
+        // ─── OPTION IMAGE HELPERS ───────────────────────────────────────────
+        function previewOptionImage(letter, input) {
+            const file = input.files[0];
+            const row = $(`opt_${letter}_preview_row`);
+            const prev = $(`opt_${letter}_preview`);
+            const rem = $(`remove_option_${letter}_image`);
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    prev.innerHTML = `<img src="${e.target.result}" style="max-width:52px;max-height:40px;border-radius:4px;object-fit:contain;">`;
+                    if (prev) prev.style.opacity = '1';
+                    row.style.display = 'flex';
+                    if (rem) rem.checked = false;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function toggleOptionImageRemove(letter, checkbox) {
+            const prev = $(`opt_${letter}_preview`);
+            if (checkbox.checked) {
+                if (prev) prev.style.opacity = '0.35';
+                const fileInp = $(`opt_${letter}_image_input`);
+                if (fileInp) fileInp.value = '';
+            } else {
+                if (prev) prev.style.opacity = '1';
+            }
+        }
+
+        // ─── IMAGE PREVIEW ─────────────────────────────────────────────────
+        $('imageUpload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            const preview = $('imagePreview');
+            preview.innerHTML = '';
+            if (file) {
+                const img = document.createElement('img');
+                img.src = URL.createObjectURL(file);
+                img.style.maxWidth = '50px';
+                img.style.maxHeight = '40px';
+                img.style.borderRadius = '6px';
+                img.style.objectFit = 'cover';
+                img.style.border = '1px solid #cbd5e1';
+                preview.appendChild(img);
+                $('removeImage').checked = false;
+            }
+        });
+
+        // ─── GENERATE PAPER ──────────────────────────────────────────────
+        $('generatePaperBtn').addEventListener('click', function() {
+            const cls = $('paperClass').value;
+            const sec = $('paperSection').value;
+            const sub = $('paperSubject').value;
+            const tno = $('paperTestNo').value.trim();
+            const chp = $('paperChapter') ? $('paperChapter').value.trim() : '';
+            if (!cls || !sub) {
+                alert('Please select Class and Subject.');
+                return;
+            }
+            let url = `${API_BASE}/generate_question_paper?class=${encodeURIComponent(cls)}&subject=${encodeURIComponent(sub)}`;
+            if (sec) url += `&section=${encodeURIComponent(sec)}`;
+            if (tno) url += `&test_no=${encodeURIComponent(tno)}`;
+            if (chp) url += `&chapter=${encodeURIComponent(chp)}`;
+            window.open(url, '_blank');
+        });
+
+        // ─── FILTER BUTTONS ──────────────────────────────────────────────
+        applyFilterBtn.addEventListener('click', applyFilters);
+        resetFilterBtn.addEventListener('click', function() {
+            filterClass.value = '';
+            filterSection.value = '';
+            filterSubject.value = '';
+            filterTestNo.value = '';
+            if ($('filterType')) $('filterType').value = '';
+            applyFilters();
+        });
+        $('filterType')?.addEventListener('change', applyFilters);
+
+        // ─── KEYBOARD SHORTCUT ────────────────────────────────────────────
+        filterTestNo.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') applyFilters();
+        });
+
+        // ─── DYNAMIC DROPDOWNS FOR GENERATE PAPER ────────────────────────
+        function updatePaperFormDropdowns(changedField) {
+            const paperClsEl = $('paperClass');
+            const paperSecEl = $('paperSection');
+            const paperSubEl = $('paperSubject');
+            const paperTestEl = $('paperTestNo');
+
+            if (!paperClsEl || !paperSecEl || !paperSubEl || !paperTestEl) return;
+
+            const selectedCls = paperClsEl.value;
+            const selectedSec = paperSecEl.value;
+            const selectedSub = paperSubEl.value;
+            const selectedTest = paperTestEl.value;
+
+            const cleanCls = selectedCls ? selectedCls.replace(/\D/g, '') : '';
+
+            // 1. Filter by Class
+            let qsCls = allQuestions;
+            if (selectedCls) {
+                qsCls = allQuestions.filter(q => {
+                    if (q.class === selectedCls) return true;
+                    if (cleanCls && q.class && q.class.replace(/\D/g, '') === cleanCls) return true;
+                    return false;
+                });
+            }
+
+            // 2. Update Sections
+            if (changedField === 'class' || !changedField) {
+                const secs = [...new Set(qsCls.map(q => q.section || '').filter(Boolean))].sort();
+                paperSecEl.innerHTML = '<option value="">Section (All)</option>';
+                secs.forEach(s => paperSecEl.innerHTML += `<option value="${s}">${s}</option>`);
+                if (secs.includes(selectedSec)) paperSecEl.value = selectedSec;
+            }
+
+            // 3. Filter by Section
+            const currentSec = paperSecEl.value;
+            let qsSec = qsCls;
+            if (currentSec) {
+                qsSec = qsCls.filter(q => (q.section || '') === currentSec);
+            }
+
+            // 4. Update Subjects
+            if (changedField === 'class' || changedField === 'section' || !changedField) {
+                const subs = [...new Set(qsSec.map(q => q.subject).filter(Boolean))].sort();
+                paperSubEl.innerHTML = '<option value="">Subject</option>';
+                subs.forEach(s => paperSubEl.innerHTML += `<option value="${s}">${s}</option>`);
+                if (subs.includes(selectedSub)) paperSubEl.value = selectedSub;
+            }
+
+            // 5. Filter by Subject
+            const currentSub = paperSubEl.value;
+            let qsSub = qsSec;
+            if (currentSub) {
+                qsSub = qsSec.filter(q => q.subject === currentSub);
+            }
+
+            // 6. Update Test No Dropdown (ONLY shows tests created for selected Class, Section & Subject)
+            const tests = [...new Set(qsSub.map(q => q.test_no || q.chapter).filter(Boolean))].sort();
+            paperTestEl.innerHTML = '<option value="">Test No (All)</option>';
+            tests.forEach(t => paperTestEl.innerHTML += `<option value="${t}">${t}</option>`);
+            if (tests.includes(selectedTest)) paperTestEl.value = selectedTest;
+        }
+
+        $('paperClass')?.addEventListener('change', () => updatePaperFormDropdowns('class'));
+        $('paperSection')?.addEventListener('change', () => updatePaperFormDropdowns('section'));
+        $('paperSubject')?.addEventListener('change', () => updatePaperFormDropdowns('subject'));
+
+        $('bulkClass').addEventListener('change', function() {
+            const cls = this.value;
+            const sec = $('bulkSection').value;
+            const target = $('bulkSubject');
+            target.innerHTML = '<option value="">Subject</option>';
+            const subs = [...new Set(allQuestions
+                .filter(q => q.class === cls && (!sec || (q.section || '') === sec))
+                .map(q => q.subject)
+                .filter(Boolean)
+            )].sort();
+            subs.forEach(s => target.innerHTML += `<option value="${s}">${s}</option>`);
+            checkBulkFilterReady();
+        });
+        $('bulkSection').addEventListener('change', function() {
+            const cls = $('bulkClass').value;
+            if (cls) {
+                const target = $('bulkSubject');
+                target.innerHTML = '<option value="">Subject</option>';
+                const sec = this.value;
+                const subs = [...new Set(allQuestions
+                    .filter(q => q.class === cls && (!sec || (q.section || '') === sec))
+                    .map(q => q.subject)
+                    .filter(Boolean)
+                )].sort();
+                subs.forEach(s => target.innerHTML += `<option value="${s}">${s}</option>`);
+            }
+            checkBulkFilterReady();
+        });
+
+        // ─── FILTER SECTION DEPENDENCY ──────────────────────────────────
+        filterClass.addEventListener('change', function() {
+            const cls = this.value;
+            const target = filterSubject;
+            target.innerHTML = '<option value="">All Subjects</option>';
+            const subs = [...new Set(allQuestions
+                .filter(q => q.class === cls)
+                .map(q => q.subject)
+                .filter(Boolean)
+            )].sort();
+            subs.forEach(s => target.innerHTML += `<option value="${s}">${s}</option>`);
+            // Also update section dropdown
+            const secTarget = filterSection;
+            secTarget.innerHTML = '<option value="">All Sections</option>';
+            const secs = [...new Set(allQuestions
+                .filter(q => q.class === cls)
+                .map(q => q.section || '')
+                .filter(s => s !== '')
+            )].sort();
+            secs.forEach(s => secTarget.innerHTML += `<option value="${s}">${s}</option>`);
+        });
+
+        // ─── INIT ─────────────────────────────────────────────────────────
+        loadQuestions();
+    </script>
+
+
+    <!-- Question Detail Preview Modal -->
+    <div id="questionViewModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);backdrop-filter:blur(4px);z-index:9999;align-items:center;justify-content:center;padding:20px;">
+        <div style="background:#ffffff;border-radius:16px;max-width:760px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 40px rgba(0,0,0,0.25);border:1px solid #e2e8f0;display:flex;flex-direction:column;">
+            <div style="padding:18px 24px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;background:#f8fafc;border-top-left-radius:16px;border-top-right-radius:16px;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <span id="modalTypeBadge" class="badge">MCQ</span>
+                    <h3 style="margin:0;font-size:1.1rem;color:#0f172a;font-weight:700;">Question Details <span id="modalQId" style="color:#64748b;font-weight:500;font-size:0.9rem;"></span></h3>
+                </div>
+                <button onclick="closeQuestionModal()" style="background:none;border:none;font-size:1.4rem;color:#64748b;cursor:pointer;line-height:1;padding:4px 8px;border-radius:6px;">&times;</button>
+            </div>
+            <div style="padding:24px;display:flex;flex-direction:column;gap:18px;" id="modalBody">
+            </div>
+            <div style="padding:14px 24px;border-top:1px solid #e2e8f0;background:#f8fafc;display:flex;justify-content:flex-end;gap:10px;border-bottom-left-radius:16px;border-bottom-right-radius:16px;">
+                <button class="btn btn-outline btn-sm" onclick="closeQuestionModal()">Close</button>
+                <button id="modalEditBtn" class="btn btn-warning btn-sm"><i class="fas fa-pen-to-square"></i> Edit This Question</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function viewQuestionModal(id) {
+            const q = allQuestions.find(item => item.id === id);
+            if (!q) return;
+
+            const rawType = (q.question_type || 'mcq').toLowerCase().replace('-', '_');
+            let typeLabel = 'MCQ';
+            let typeStyle = 'background:#e0e7ff;color:#3730a3;border:1px solid #c7d2fe;';
+            if (rawType.includes('true') || rawType.includes('tf')) {
+                typeLabel = 'True / False';
+                typeStyle = 'background:#fef3c7;color:#92400e;border:1px solid #fde68a;';
+            } else if (rawType.includes('fill') || rawType.includes('blank')) {
+                typeLabel = 'Fill in the Blank';
+                typeStyle = 'background:#ccfbf1;color:#115e59;border:1px solid #99f6e4;';
+            } else if (rawType.includes('one') || rawType.includes('word')) {
+                typeLabel = 'One-Word Answer';
+                typeStyle = 'background:#ffedd5;color:#9a3412;border:1px solid #fed7aa;';
+            }
+
+            const badgeEl = $('modalTypeBadge');
+            badgeEl.textContent = typeLabel;
+            badgeEl.style.cssText = typeStyle + 'font-weight:700;padding:4px 10px;border-radius:6px;';
+            $('modalQId').textContent = `(#${q.id})`;
+
+            const metaHtml = `
+                <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:0.84rem;color:#475569;background:#f8fafc;padding:10px 14px;border-radius:8px;border:1px solid #e2e8f0;">
+                    <div><strong>Class:</strong> ${escapeHtml(q.class || '—')} ${q.section ? '('+escapeHtml(q.section)+')' : ''}</div>
+                    <div>&bull;</div>
+                    <div><strong>Subject:</strong> ${escapeHtml(q.subject || '—')}</div>
+                    <div>&bull;</div>
+                    <div><strong>Test No:</strong> ${escapeHtml(q.test_no || q.chapter || '—')}</div>
+                </div>
+            `;
+
+            const questionHtml = `
+                <div>
+                    <div style="font-size:0.78rem;font-weight:700;color:#64748b;text-transform:uppercase;margin-bottom:6px;">Question Statement</div>
+                    <div style="font-size:1.05rem;font-weight:600;color:#0f172a;line-height:1.6;background:#ffffff;padding:14px 16px;border-radius:8px;border:1px solid #cbd5e1;">
+                        ${escapeHtml(q.question)}
+                    </div>
+                </div>
+            `;
+
+            let imgHtml = '';
+            if (q.image_path) {
+                imgHtml = `
+                    <div>
+                        <div style="font-size:0.78rem;font-weight:700;color:#64748b;text-transform:uppercase;margin-bottom:6px;">Attached Diagram / Image</div>
+                        <a href="/static/${q.image_path}" target="_blank">
+                            <img src="/static/${q.image_path}" style="max-height:220px;max-width:100%;border-radius:8px;border:1px solid #cbd5e1;box-shadow:0 2px 8px rgba(0,0,0,0.06);object-fit:contain;" alt="Diagram">
+                        </a>
+                    </div>
+                `;
+            }
+
+            let answersHtml = '';
+            if (rawType.includes('true') || rawType.includes('tf')) {
+                const isTrue = String(q.correct_answer || '').trim().toLowerCase() === 'true';
+                answersHtml = `
+                    <div>
+                        <div style="font-size:0.78rem;font-weight:700;color:#64748b;text-transform:uppercase;margin-bottom:8px;">Correct Answer</div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                            <div style="padding:14px;border-radius:8px;border:2px solid ${isTrue ? '#10b981' : '#e2e8f0'};background:${isTrue ? '#ecfdf5' : '#f8fafc'};display:flex;align-items:center;justify-content:space-between;">
+                                <span style="font-weight:700;color:${isTrue ? '#065f46' : '#64748b'};font-size:1rem;">True</span>
+                                ${isTrue ? '<span style="background:#10b981;color:#fff;font-size:0.75rem;padding:2px 8px;border-radius:12px;font-weight:700;"><i class="fas fa-check"></i> Correct</span>' : ''}
+                            </div>
+                            <div style="padding:14px;border-radius:8px;border:2px solid ${!isTrue ? '#ef4444' : '#e2e8f0'};background:${!isTrue ? '#fef2f2' : '#f8fafc'};display:flex;align-items:center;justify-content:space-between;">
+                                <span style="font-weight:700;color:${!isTrue ? '#991b1b' : '#64748b'};font-size:1rem;">False</span>
+                                ${!isTrue ? '<span style="background:#ef4444;color:#fff;font-size:0.75rem;padding:2px 8px;border-radius:12px;font-weight:700;"><i class="fas fa-check"></i> Correct</span>' : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (rawType.includes('fill') || rawType.includes('blank')) {
+                answersHtml = `
+                    <div>
+                        <div style="font-size:0.78rem;font-weight:700;color:#64748b;text-transform:uppercase;margin-bottom:8px;">Blank Answer(s)</div>
+                        <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:8px;padding:14px 18px;">
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <span style="font-size:0.8rem;background:#15803d;color:#ffffff;padding:2px 8px;border-radius:4px;font-weight:700;">Primary Answer</span>
+                                <span style="font-size:1.15rem;font-weight:700;color:#166534;">${escapeHtml(q.correct_answer || '—')}</span>
+                            </div>
+                            ${q.alternate_answers ? `
+                                <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #bbf7d0;font-size:0.85rem;color:#334155;">
+                                    <strong>Accepted Alternates / Synonyms:</strong>
+                                    <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;">
+                                        ${q.alternate_answers.split('|').map(a => `<span style="background:#dcfce7;color:#166534;padding:3px 8px;border-radius:4px;border:1px solid #bbf7d0;font-size:0.82rem;font-weight:600;">${escapeHtml(a.trim())}</span>`).join('')}
+                                    </div>
+                                </div>
+                            ` : '<div style="margin-top:8px;font-size:0.8rem;color:#64748b;">(Evaluated case-insensitively with flexible space trimming)</div>'}
+                        </div>
+                    </div>
+                `;
+            } else if (rawType.includes('one') || rawType.includes('word')) {
+                answersHtml = `
+                    <div>
+                        <div style="font-size:0.78rem;font-weight:700;color:#64748b;text-transform:uppercase;margin-bottom:8px;">One-Word Answer &amp; Synonyms</div>
+                        <div style="background:#fff7ed;border:1.5px solid #fed7aa;border-radius:8px;padding:14px 18px;">
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <span style="font-size:0.8rem;background:#ea580c;color:#ffffff;padding:2px 8px;border-radius:4px;font-weight:700;">Standard Word</span>
+                                <span style="font-size:1.15rem;font-weight:700;color:#9a3412;">${escapeHtml(q.correct_answer || '—')}</span>
+                            </div>
+                            ${q.alternate_answers ? `
+                                <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #fed7aa;font-size:0.85rem;color:#334155;">
+                                    <strong>Accepted Synonyms:</strong>
+                                    <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;">
+                                        ${q.alternate_answers.split('|').map(s => `<span style="background:#ffedd5;color:#9a3412;padding:3px 8px;border-radius:4px;border:1px solid #fed7aa;font-size:0.82rem;font-weight:600;">${escapeHtml(s.trim())}</span>`).join('')}
+                                    </div>
+                                </div>
+                            ` : '<div style="margin-top:8px;font-size:0.8rem;color:#64748b;">(Evaluated case-insensitively with punctuation trimming)</div>'}
+                        </div>
+                    </div>
+                `;
+            } else {
+                let cor = (q.correct_answer || '').toUpperCase().trim();
+                if (cor.startsWith('OPTION_')) cor = cor.replace('OPTION_', '');
+                
+                const opts = [
+                    { key: 'A', text: q.option_a, img: q.option_a_image },
+                    { key: 'B', text: q.option_b, img: q.option_b_image },
+                    { key: 'C', text: q.option_c, img: q.option_c_image },
+                    { key: 'D', text: q.option_d, img: q.option_d_image }
+                ];
+
+                answersHtml = `
+                    <div>
+                        <div style="font-size:0.78rem;font-weight:700;color:#64748b;text-transform:uppercase;margin-bottom:8px;">Multiple Choice Options</div>
+                        <div style="display:flex;flex-direction:column;gap:8px;">
+                            ${opts.map(o => {
+                                const isCor = (cor === o.key);
+                                return `
+                                    <div style="padding:10px 14px;border-radius:8px;border:1.5px solid ${isCor ? '#10b981' : '#e2e8f0'};background:${isCor ? '#ecfdf5' : '#ffffff'};display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                                        <div style="display:flex;align-items:center;gap:10px;flex:1;">
+                                            <span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:${isCor ? '#10b981' : '#f1f5f9'};color:${isCor ? '#ffffff' : '#475569'};font-weight:700;font-size:0.85rem;flex-shrink:0;">
+                                                ${o.key}
+                                            </span>
+                                            <div style="display:flex;flex-direction:column;gap:4px;">
+                                                ${o.text ? `<span style="font-size:0.95rem;color:${isCor ? '#065f46' : '#1e293b'};font-weight:${isCor ? '700' : '500'};">${escapeHtml(o.text)}</span>` : ''}
+                                                ${o.img ? `<a href="/static/${o.img}" target="_blank"><img src="/static/${o.img}" style="max-height:75px;max-width:140px;border-radius:6px;border:1px solid #cbd5e1;cursor:zoom-in;" title="Click to view full image"></a>` : ''}
+                                                ${!o.text && !o.img ? '<span style="color:#94a3b8;font-size:0.85rem;">—</span>' : ''}
+                                            </div>
+                                        </div>
+                                        ${isCor ? '<span style="background:#10b981;color:#ffffff;font-size:0.75rem;padding:3px 10px;border-radius:12px;font-weight:700;white-space:nowrap;"><i class="fas fa-check-circle"></i> Correct Option</span>' : ''}
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            $('modalBody').innerHTML = metaHtml + questionHtml + imgHtml + answersHtml;
+            $('modalEditBtn').onclick = () => {
+                closeQuestionModal();
+                editQuestion(q.id);
+            };
+
+            $('questionViewModal').style.display = 'flex';
+            if (window.MathJax && MathJax.typesetPromise) {
+                MathJax.typesetPromise([$('modalBody')]);
+            }
+        }
+
+        function closeQuestionModal() {
+            $('questionViewModal').style.display = 'none';
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeQuestionModal();
+        });
+    </script>
+
+</body>
+</html>

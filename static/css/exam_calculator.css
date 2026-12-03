@@ -1,0 +1,429 @@
+/* ─── GATE VIRTUAL SCIENTIFIC CALCULATOR STYLES ────────────────────────── */
+
+/* Header Topbar Calculator Launch Button */
+.btn-calculator-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    font-family: 'Poppins', sans-serif;
+}
+
+.btn-calculator-top:hover {
+    background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
+    transform: translateY(-1.5px);
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+}
+
+.btn-calculator-top .calc-badge {
+    background: rgba(255, 255, 255, 0.22);
+    font-size: 0.68rem;
+    padding: 2px 7px;
+    border-radius: 999px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+}
+
+/* Floating Draggable Calculator Window */
+.gate-calc-modal {
+    position: fixed;
+    top: 65px;
+    right: 30px;
+    width: 480px;
+    max-width: 95vw;
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.35), 0 0 0 1px rgba(15, 23, 42, 0.1);
+    z-index: 999999;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+    animation: calcFadeIn 0.22s ease-out;
+}
+
+@keyframes calcFadeIn {
+    from { opacity: 0; transform: scale(0.96) translateY(-8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Calculator Header Bar */
+.gate-calc-header {
+    background: linear-gradient(135deg, #0d3b66 0%, #1e3a8a 100%);
+    color: #ffffff;
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: move;
+    border-top-left-radius: 14px;
+    border-top-right-radius: 14px;
+}
+
+.gate-calc-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.gate-calc-title i {
+    color: #ffd54f;
+    font-size: 0.95rem;
+}
+
+.gate-calc-ai-tag {
+    background: rgba(16, 185, 129, 0.25);
+    border: 1px solid rgba(16, 185, 129, 0.5);
+    color: #a7f3d0;
+    font-size: 0.68rem;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.gate-calc-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.gate-calc-btn-ctrl {
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    color: #ffffff;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: background 0.15s;
+}
+
+.gate-calc-btn-ctrl:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.gate-calc-btn-ctrl.close:hover {
+    background: #ef4444;
+}
+
+/* Calculator Display */
+.gate-calc-screen {
+    background: #f8fafc;
+    padding: 10px 14px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: right;
+}
+
+.gate-calc-expr {
+    font-size: 0.82rem;
+    color: #64748b;
+    min-height: 18px;
+    word-break: break-all;
+    font-family: 'Courier New', monospace;
+}
+
+.gate-calc-result {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: #0f172a;
+    min-height: 34px;
+    font-variant-numeric: tabular-nums;
+    word-break: break-all;
+    overflow-x: auto;
+    font-family: 'Courier New', monospace;
+}
+
+/* Mode Bar (Deg/Rad + Memory indicator) */
+.gate-calc-mode-bar {
+    background: #f1f5f9;
+    padding: 6px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    color: #475569;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.gate-calc-angle-toggle {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.gate-calc-angle-toggle label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.gate-calc-mem-status {
+    font-weight: 700;
+    color: #2563eb;
+    font-size: 0.75rem;
+}
+
+/* Keypad Grid */
+.gate-calc-body {
+    padding: 12px;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.gate-calc-key-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+}
+
+.gate-calc-key {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 9px 4px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #1e293b;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.12s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    outline: none;
+    font-family: inherit;
+}
+
+.gate-calc-key:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+    transform: translateY(-1px);
+}
+
+.gate-calc-key:active {
+    transform: translateY(1px);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
+}
+
+/* Special button color variants */
+.gate-calc-key.fn {
+    background: #eef2ff;
+    color: #3730a3;
+    border-color: #c7d2fe;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.gate-calc-key.fn:hover {
+    background: #e0e7ff;
+    border-color: #a5b4fc;
+}
+
+.gate-calc-key.op {
+    background: #f0fdf4;
+    color: #166534;
+    border-color: #bbf7d0;
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.gate-calc-key.op:hover {
+    background: #dcfce7;
+    border-color: #86efac;
+}
+
+.gate-calc-key.clear {
+    background: #fef2f2;
+    color: #dc2626;
+    border-color: #fecaca;
+    font-weight: 700;
+}
+
+.gate-calc-key.clear:hover {
+    background: #fee2e2;
+    border-color: #fca5a5;
+}
+
+.gate-calc-key.equals {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #ffffff;
+    border-color: #1d4ed8;
+    font-size: 1.1rem;
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+}
+
+.gate-calc-key.equals:hover {
+    background: linear-gradient(135deg, #1d4ed8, #1e40af);
+}
+
+/* Minimized Floating Pill */
+.gate-calc-pill-mini {
+    position: fixed;
+    bottom: 70px;
+    right: 25px;
+    background: linear-gradient(135deg, #1e3a8a, #0d3b66);
+    color: #ffffff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.35);
+    border: 1.5px solid rgba(255, 255, 255, 0.3);
+    z-index: 999998;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    transition: all 0.2s ease;
+}
+
+.gate-calc-pill-mini:hover {
+    transform: scale(1.05);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.45);
+}
+
+
+/* ─── FORMULA & SYMBOL PALETTE FOR ONE-WORD / FILL-BLANK ─────────────────── */
+.formula-palette-wrap {
+    margin-top: 10px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.formula-palette-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed #e2e8f0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #334155;
+}
+
+.formula-palette-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.formula-palette-modes {
+    display: flex;
+    gap: 6px;
+}
+
+.formula-mode-btn {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #475569;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.formula-mode-btn:hover {
+    background: #e2e8f0;
+}
+
+.formula-mode-btn.active {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #1d4ed8;
+    box-shadow: 0 1px 4px rgba(37, 99, 235, 0.3);
+}
+
+.formula-palette-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.formula-palette-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.formula-row-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #64748b;
+    min-width: 65px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.symbol-chip {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #0f172a;
+    cursor: pointer;
+    transition: all 0.12s ease;
+    user-select: none;
+    min-width: 26px;
+    text-align: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.symbol-chip:hover {
+    background: #e0e7ff;
+    color: #3730a3;
+    border-color: #818cf8;
+    transform: translateY(-1.5px);
+}
+
+.symbol-chip:active {
+    transform: translateY(0.5px);
+}
+
+.symbol-chip.chem {
+    background: #f0fdf4;
+    color: #166534;
+    border-color: #bbf7d0;
+}
+
+.symbol-chip.chem:hover {
+    background: #dcfce7;
+    border-color: #4ade80;
+}

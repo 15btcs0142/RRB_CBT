@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+{% from "_datatable.html" import datatable_assets, datatable_scripts, page_header %}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -6,10 +7,11 @@
     <title>Manage Bulletins — Admin Portal</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    {{ datatable_assets() }}
     <style>
         :root {
-            --primary: #4f46e5;
-            --primary-dark: #3730a3;
+            --primary: var(--theme-primary, #000000);
+            --primary-dark: var(--theme-sidebar-bg, #000000);
             --primary-light: #e0e7ff;
             --accent: #06b6d4;
             --success: #10b981;
@@ -47,7 +49,7 @@
         
         /* ─── TOP BAR ────────────────────────────────────────────────────── */
         .topbar {
-            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+            background: linear-gradient(135deg, var(--theme-sidebar-bg, #000000) 0%, var(--primary, #111827) 50%, var(--primary-dark, #000000) 100%);
             padding: 16px 32px;
             display: flex;
             align-items: center;
@@ -212,7 +214,7 @@
 
         .btn-submit {
             padding: 14px 28px;
-            background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+            background: var(--theme-btn-bg, var(--primary, #000000));
             color: #ffffff;
             border: none;
             border-radius: 16px;
@@ -439,8 +441,9 @@
         }
     </style>
     {{ theme_style_tag|safe }}
+    {{ theme_vars_tag|safe }}
 </head>
-<body>
+<body class="shine-unified">
 
 <!-- ─── TOP BAR ─────────────────────────────────────────────────────── -->
 <div class="topbar">
@@ -454,9 +457,15 @@
     <a href="/admin/dashboard"><i class="fas fa-arrow-left"></i> Dashboard</a>
 </div>
 
-<div class="container">
-    
-    <div id="alertBox" class="alert"></div>
+<div class="container" style="max-width:1380px;margin:16px auto;padding:0 20px;">
+    {% call page_header(
+        title='Notice Board',
+        subtitle='Post announcements for classes and review active school bulletins',
+        refresh_id='bulletinsRefreshBtn'
+    ) %}
+        <a href="/admin/dashboard" class="shine-dt-sec-btn">← Dashboard</a>
+    {% endcall %}
+    <div id="alertBox" class="alert" style="margin-top:12px;"></div>
 
     <!-- ─── POST NEW BULLETIN CARD ────────────────────────────────────── -->
     <div class="card">
@@ -481,69 +490,8 @@
     </div>
 
     <!-- ─── ACTIVE BULLETINS LOG CARD ─────────────────────────────────── -->
-    <div class="card">
-        <div class="card-header"><i class="fas fa-list-alt"></i> Active Bulletins Log</div>
-        <div id="bulletinsList">
-            {% if bulletins %}
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th style="width:45px;text-align:center;">#</th>
-                            <th><i class="fas fa-bullhorn"></i> Announcement Title &amp; Details</th>
-                            <th><i class="fas fa-user-circle"></i> Posted By</th>
-                            <th><i class="fas fa-graduation-cap"></i> Target Class</th>
-                            <th><i class="fas fa-calendar-days"></i> Date Posted</th>
-                            <th style="text-align:center;width:200px;"><i class="fas fa-gears"></i> Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    {% for b in bulletins %}
-                    <tr id="bulletin-row-{{ b.id }}">
-                        <td style="font-weight:700;color:#64748b;text-align:center;">{{ loop.index }}</td>
-                        <td class="doc-cell">
-                            <div class="b-title-cell">{{ b.title }}</div>
-                            <div class="b-desc-cell">{{ b.content }}</div>
-                        </td>
-                        <td style="white-space:nowrap;">
-                            <span class="badge badge-poster">
-                                <i class="fas fa-user"></i> {{ b.poster_name }}
-                            </span>
-                        </td>
-                        <td style="white-space:nowrap;">
-                            {% if b.target_class %}
-                                <span class="badge badge-class"><i class="fas fa-graduation-cap"></i> Class {{ b.target_class }}</span>
-                            {% else %}
-                                <span class="badge badge-all"><i class="fas fa-globe"></i> All Classes</span>
-                            {% endif %}
-                        </td>
-                        <td style="font-size:0.78rem;color:#64748b;white-space:nowrap;">
-                            <i class="far fa-calendar-alt" style="margin-right:4px;color:#818cf8;"></i>
-                            {{ b.created_at[:10] if b.created_at else '—' }}
-                        </td>
-                        <td style="text-align:center;">
-                            <div class="btn-action-group">
-                                <a href="/announcement/{{ b.id }}" target="_blank" class="btn-link-action" title="Permanent link — copy and share">
-                                    <i class="fas fa-link"></i> Permalink
-                                </a>
-                                <button class="btn-delete-action" onclick="deleteBulletin({{ b.id }}, this)" title="Delete Announcement">
-                                    <i class="fas fa-trash-can"></i> Delete
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            {% else %}
-                <div class="empty-state">
-                    <i class="fas fa-bell-slash"></i>
-                    <h3>No Bulletins Posted Yet</h3>
-                    <p>Post announcements to keep students and teachers updated across classes.</p>
-                </div>
-            {% endif %}
-        </div>
+    <div id="bulletinsList">
+        <div id="bulletinsTableMount"></div>
     </div>
 
     <footer style="width:100%; text-align:center; padding:20px 10px; font-size:0.8rem; color:var(--text-muted); opacity:0.85; margin-top:24px;">
@@ -551,7 +499,125 @@
     </footer>
 </div>
 
+{{ datatable_scripts() }}
 <script>
+if (window.self !== window.top) document.body.classList.add('is-iframe');
+
+let bulletinsData = [
+    {% for b in bulletins %}
+    {
+        id: {{ b.id }},
+        title: {{ (b.title or '')|tojson }},
+        content: {{ (b.content or '')|tojson }},
+        poster_name: {{ (b.poster_name or 'Admin')|tojson }},
+        target_class: {{ (b.target_class or '')|tojson }},
+        created_at: {{ ((b.created_at|string)[:10] if b.created_at else '—')|tojson }}
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
+
+const { el, pill } = window.ShineDataTable;
+let bulletinsDt = null;
+
+function initBulletinsTable() {
+    const classOpts = Array.from(new Set(bulletinsData.map(x => x.target_class).filter(Boolean))).sort().map(c => ({ value: c, label: `Class ${c}` }));
+    bulletinsDt = window.ShineDataTable.create({
+        container: '#bulletinsTableMount',
+        listId: 'admin_bulletins',
+        mode: 'local',
+        cardClass: 'shine-embedded-dt-card',
+        rowPk: 'id',
+        localRows: bulletinsData,
+        countLabel: 'bulletins',
+        refreshButton: '#bulletinsRefreshBtn',
+        searchPlaceholder: 'Search bulletin title, details, poster, class...',
+        emptyTitle: 'No Bulletins Posted Yet',
+        emptyHint: 'Post an announcement above to share updates across classes.',
+        filters: [
+            {
+                key: 'target_class',
+                label: 'Target Class',
+                allLabel: 'All Classes',
+                options: [{ value: '__all__', label: 'All Classes (School-wide)' }, ...classOpts],
+            },
+        ],
+        localFilterFn: (r, q, filters) => {
+            if (filters.target_class) {
+                if (filters.target_class === '__all__' && r.target_class) return false;
+                if (filters.target_class !== '__all__' && r.target_class !== filters.target_class) return false;
+            }
+            if (q) {
+                const hay = `${r.title} ${r.content} ${r.poster_name} ${r.target_class}`.toLowerCase();
+                if (!hay.includes(q.toLowerCase())) return false;
+            }
+            return true;
+        },
+        columns: [
+            { key: 'id', label: '#', sortable: true, render: r => el('span', { class: 'shine-dt-mono', text: `#${r.id}` }) },
+            {
+                key: 'title',
+                label: 'Announcement Title & Details',
+                sortable: true,
+                hideable: false,
+                render: r => el('div', { class: 'shine-dt-wrap-cell', style: 'max-width:340px;' }, [
+                    el('span', { class: 'shine-dt-primary-text', text: r.title || 'Untitled Notice' }),
+                    el('span', { class: 'shine-dt-subtext', text: r.content || '' }),
+                ]),
+            },
+            { key: 'poster_name', label: 'Posted By', sortable: true, render: r => pill(r.poster_name || 'Admin', 'indigo') },
+            {
+                key: 'target_class',
+                label: 'Target Class',
+                sortable: true,
+                render: r => r.target_class ? pill(`Class ${r.target_class}`, 'amber') : pill('All Classes', 'teal'),
+            },
+            { key: 'created_at', label: 'Date Posted', sortable: true, render: r => el('span', { class: 'shine-dt-mono', text: r.created_at || '—' }) },
+            {
+                key: 'actions',
+                label: 'Action',
+                align: 'right',
+                hideable: false,
+                render: (r) => [
+                    el('a', {
+                        href: `/announcement/${r.id}`,
+                        target: '_blank',
+                        class: 'shine-dt-row-btn',
+                        title: 'Open permalink',
+                        text: 'Link',
+                        onClick: (e) => e.stopPropagation(),
+                    }),
+                    el('button', {
+                        type: 'button',
+                        class: 'shine-dt-row-btn danger',
+                        title: 'Delete Announcement',
+                        onClick: (e) => { e.stopPropagation(); deleteBulletin(r.id, e.currentTarget); },
+                    }, [window.ShineDataTable.ICONS.trash()]),
+                ],
+            },
+        ],
+        detailTitle: (r) => r && r.title ? r.title : 'Bulletin Details',
+        renderLocalDetail: (r, drawer) => {
+            drawer.titleEl.textContent = r.title || 'Announcement';
+            drawer.bodyEl.textContent = '';
+            drawer.footEl.textContent = '';
+            drawer.bodyEl.appendChild(window.ShineDataTable.kvGrid([
+                ['Bulletin ID', `#${r.id}`],
+                ['Posted By', r.poster_name || 'Admin'],
+                ['Target Class', r.target_class ? `Class ${r.target_class}` : 'All Classes'],
+                ['Date Posted', r.created_at || '—'],
+            ]));
+            drawer.bodyEl.appendChild(el('div', { class: 'shine-dt-section-box' }, [
+                el('h4', { class: 'shine-dt-section-title', text: 'Full Announcement Message' }),
+                el('div', { style: 'white-space:pre-wrap;font-size:0.85rem;color:#1e293b;line-height:1.55;', text: r.content || '' }),
+            ]));
+            drawer.footEl.appendChild(el('a', { href: `/announcement/${r.id}`, target: '_blank', class: 'shine-dt-cta-btn', text: 'Open Permalink' }));
+        },
+    });
+    const rb = document.getElementById('bulletinsRefreshBtn');
+    if (rb) rb.addEventListener('click', () => location.reload());
+}
+
+document.addEventListener('DOMContentLoaded', initBulletinsTable);
 function showAlert(msg, type) {
     const box = document.getElementById('alertBox');
     box.className = 'alert alert-' + type;
@@ -591,12 +657,8 @@ async function deleteBulletin(id, btn) {
         const res = await fetch('/api/bulletins/'+id+'/delete', {method:'DELETE'});
         const data = await res.json();
         if (data.status === 'success') {
-            const row = document.getElementById('bulletin-row-' + id) || btn.closest('tr');
-            if (row) {
-                row.style.transition = 'all 0.3s';
-                row.style.opacity = '0';
-                setTimeout(() => row.remove(), 300);
-            }
+            bulletinsData = bulletinsData.filter(x => Number(x.id) !== Number(id));
+            if (bulletinsDt) bulletinsDt.setLocalRows(bulletinsData, true);
             showAlert('Bulletin deleted successfully.', 'success');
         } else {
             showAlert(data.message || 'Delete failed', 'error');

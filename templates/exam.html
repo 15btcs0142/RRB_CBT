@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="gemini-key" content="{{ gemini_key }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/exam_calculator.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ui_states.css') }}">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
@@ -191,6 +193,53 @@
             font-weight: 600;
             border: 1px solid #bfdbfe;
         }
+        .btn-translate {
+            background: #f8fafc;
+            color: #1e293b;
+            border: 1.5px solid #cbd5e1;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-translate:hover {
+            background: #e2e8f0;
+            border-color: #94a3b8;
+            transform: translateY(-1px);
+        }
+
+        .btn-translate.active-hi {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #1d4ed8;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-translate.loading {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .translation-badge {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            font-size: 0.72rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 8px;
+            vertical-align: middle;
+            font-weight: 600;
+        }
+
 
         .question-text {
             font-size: 1.18rem;
@@ -233,6 +282,160 @@
             accent-color: #2563eb;
             cursor: pointer;
         }
+
+        /* ── TYPED QUESTION & FILL-IN-THE-BLANK STYLES ──────────────────── */
+        .typed-input-container {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border: 2px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 22px;
+            margin-top: 14px;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+            transition: all 0.25s ease;
+        }
+
+        .typed-input-container:focus-within {
+            border-color: #3b82f6;
+            box-shadow: 0 6px 22px rgba(59, 130, 246, 0.12);
+        }
+
+        .typed-input-header {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .exam-typed-text-box {
+            width: 100%;
+            max-width: 650px;
+            padding: 14px 18px;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #0f172a;
+            background: #ffffff;
+            outline: none;
+            transition: all 0.2s ease;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+            font-family: inherit;
+        }
+
+        .exam-typed-text-box:focus {
+            border-color: #2563eb;
+            background: #ffffff;
+            box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.18);
+        }
+
+        .fill-blank-container {
+            background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 100%);
+            border: 2px solid #99f6e4;
+            border-radius: 14px;
+            padding: 22px;
+            margin-top: 14px;
+            box-shadow: 0 4px 18px rgba(13, 148, 136, 0.06);
+            transition: all 0.25s ease;
+        }
+
+        .fill-blank-container:focus-within {
+            border-color: #0d9488;
+            box-shadow: 0 6px 22px rgba(13, 148, 136, 0.14);
+        }
+
+        .fill-blank-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #0f766e;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .fill-blank-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .fill-blank-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .fill-blank-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #0f766e;
+            color: #ffffff;
+            font-size: 0.88rem;
+            font-weight: 700;
+            padding: 8px 14px;
+            border-radius: 8px;
+            min-width: 95px;
+            box-shadow: 0 2px 6px rgba(15, 118, 110, 0.25);
+            letter-spacing: 0.02em;
+        }
+
+        .fill-blank-input {
+            flex: 1;
+            min-width: 220px;
+            max-width: 540px;
+            padding: 12px 18px;
+            border: 2px solid #a7f3d0;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #0f172a;
+            background: #ffffff;
+            outline: none;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .fill-blank-input:focus {
+            border-color: #0d9488;
+            box-shadow: 0 0 0 3.5px rgba(13, 148, 136, 0.2);
+            background: #ffffff;
+        }
+
+        .typed-help-text {
+            font-size: 0.82rem;
+            color: #64748b;
+            margin-top: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            line-height: 1.4;
+        }
+
+        .exam-blank-pill {
+            display: inline-block;
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1.5px dashed #0284c7;
+            border-radius: 6px;
+            padding: 2px 9px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            margin: 0 4px;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .tf-option-item {
+            font-size: 1.1rem;
+            font-weight: 700;
+            padding: 14px 20px;
+        }
+
 
         /* ── QUESTION PALETTE (DESKTOP) ──────────────────────────────────── */
         .palette-panel {
@@ -330,13 +533,13 @@
             flex-shrink: 0;
         }
 
-        /* ── SINGLE ROW FOOTER SECTION ───────────────────────────────────── */
+        /* ── FOOTER CONTROLS SECTION ───────────────────────────────────── */
         .exam-footer {
             position: sticky;
             bottom: 0;
             z-index: 18;
             background: #ffffff;
-            padding: 8px 16px;
+            padding: 9px 18px;
             box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
             border-top: 1px solid #e2e8f0;
             display: flex;
@@ -359,7 +562,7 @@
         .btn-exam {
             flex: 1 1 0px;
             min-width: 0;
-            padding: 9px 14px;
+            padding: 10px 14px;
             font-weight: 600;
             font-size: 0.86rem;
             border-radius: 10px;
@@ -377,11 +580,28 @@
 
         .btn-exam i {
             font-size: 0.88rem;
+            flex-shrink: 0;
         }
 
         .btn-exam:hover {
             transform: translateY(-1.5px);
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-exam:disabled {
+            opacity: 0.45;
+            cursor: not-allowed !important;
+            transform: none !important;
+            box-shadow: none !important;
+            pointer-events: none;
+        }
+
+        .btn-slate {
+            background: linear-gradient(135deg, #475569, #334155);
+            color: #ffffff;
+        }
+        .btn-slate:hover {
+            background: linear-gradient(135deg, #334155, #1e293b);
         }
 
         .btn-green {
@@ -541,25 +761,235 @@
             }
 
             .exam-footer {
-                padding: 6px 8px;
+                padding: 7px 10px;
+                background: #ffffff;
+                box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.12);
+                border-top: 1px solid #e2e8f0;
             }
 
             .footer-row {
-                gap: 4px;
+                display: grid;
+                grid-template-columns: repeat(6, 1fr);
+                gap: 6px;
+                width: 100%;
+            }
+
+            /* Row 1: Back (50%) & Next (50%) - prominent primary navigation */
+            #prevBtn {
+                grid-column: span 3;
+            }
+            #saveNextBtn {
+                grid-column: span 3;
+            }
+
+            /* Row 2: Mark for Review, Clear Response, Submit Exam (each 33.3%) */
+            #markReviewBtn {
+                grid-column: span 2;
+            }
+            #clearBtn {
+                grid-column: span 2;
+            }
+            #submitBtn {
+                grid-column: span 2;
             }
 
             .btn-exam {
-                padding: 8px 4px;
-                font-size: 0.75rem;
+                padding: 8px 6px;
+                font-size: 0.76rem;
                 border-radius: 8px;
-                gap: 3px;
+                gap: 4px;
+                min-height: 38px;
+                white-space: normal;
+                line-height: 1.15;
+                text-align: center;
             }
 
             .btn-exam i {
-                font-size: 0.78rem;
+                font-size: 0.8rem;
+                flex-shrink: 0;
+            }
+
+            /* Floating palette button positioned cleanly above the 2-row footer */
+            .palette-toggle-btn {
+                bottom: 102px !important;
             }
         }
-    </style>
+
+        @media (max-width: 380px) {
+            .btn-exam {
+                padding: 7px 3px;
+                font-size: 0.70rem;
+                gap: 3px;
+            }
+            .btn-exam i {
+                font-size: 0.74rem;
+            }
+            .footer-row {
+                gap: 4px;
+            }
+            .exam-footer {
+                padding: 6px 6px;
+            }
+            .palette-toggle-btn {
+                bottom: 98px !important;
+            }
+        }
+    
+        /* ── Student Pause Button & Lifecycle Overlays ── */
+        .btn-pause-top {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(217, 119, 6, 0.3));
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.5);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-pause-top:hover:not(:disabled) {
+            background: rgba(245, 158, 11, 0.4);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+        .btn-pause-top:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .exam-lifecycle-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 9999999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .exam-lifecycle-card {
+            background: #ffffff;
+            color: #0f172a;
+            border-radius: 16px;
+            max-width: 440px;
+            width: 100%;
+            padding: 26px 28px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+            text-align: center;
+        }
+        .exam-lifecycle-card h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin: 12px 0 8px 0;
+            color: #1e293b;
+        }
+        .exam-lifecycle-card p {
+            font-size: 0.9rem;
+            color: #64748b;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+        .exam-modal-select {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 8px;
+            border: 1.5px solid #cbd5e1;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            color: #1e293b;
+            background: #f8fafc;
+        }
+        .exam-modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+        .btn-lifecycle-cancel {
+            padding: 9px 20px;
+            border-radius: 8px;
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+        .btn-lifecycle-confirm {
+            padding: 9px 22px;
+            border-radius: 8px;
+            border: none;
+            background: #d97706;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+        .btn-lifecycle-confirm:hover {
+            background: #b45309;
+        }
+
+        /* Locked Pause Screen */
+        .locked-pause-screen {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(12px);
+            z-index: 9999999;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            color: #ffffff;
+        }
+        .locked-pause-box {
+            background: #1e293b;
+            border: 2px solid #f59e0b;
+            border-radius: 20px;
+            max-width: 480px;
+            width: 100%;
+            padding: 36px 30px;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+        }
+        .locked-pause-icon {
+            width: 64px;
+            height: 64px;
+            background: rgba(245, 158, 11, 0.15);
+            color: #f59e0b;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 18px auto;
+        }
+        .locked-pause-box h2 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #f8fafc;
+        }
+        .locked-pause-box p {
+            font-size: 0.92rem;
+            color: #94a3b8;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+        .pause-spinner {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.88rem;
+            color: #f59e0b;
+            background: rgba(245, 158, 11, 0.1);
+            padding: 8px 18px;
+            border-radius: 20px;
+        }
+</style>
     {{ theme_style_tag|safe }}
 </head>
 <body class="exam-body">
@@ -599,6 +1029,19 @@
                     <option value="kn" style="color:#1e293b;" {% if active_language=='kn' %}selected{% endif %}>ಕನ್ನಡ (Kannada)</option>
                 </select>
             </div>
+            {% if exam_tools and exam_tools.calculator != 'none' %}
+            <button type="button" id="btnExamCalculator" class="btn-calculator-top" onclick="toggleExamCalculator()" title="{{ exam_tools.ai_reason or 'GATE Virtual Calculator' }}">
+                <i class="fas fa-calculator" style="color:#ffd54f;"></i>
+                <span>Calculator</span>
+                <span class="calc-badge">{% if exam_tools.calculator == 'scientific' %}GATE Scientific{% else %}Basic{% endif %}</span>
+            </button>
+            {% endif %}
+            {% if allow_student_pause %}
+            <button type="button" id="btnStudentPause" class="btn-pause-top" onclick="openStudentPauseModal()" title="Request Exam Pause">
+                <i class="fas fa-pause-circle"></i>
+                <span class="pause-btn-text">Pause</span>
+            </button>
+            {% endif %}
             <div class="timer-box" id="timer">
                 <i class="far fa-clock" style="color:#ffd54f;"></i>
                 <span class="timer-time">00:00</span>
@@ -659,7 +1102,13 @@
             
             <div class="question-header">
                 <div class="question-count">{{ t('question_label', 'Question Number') }} <strong><span id="questionNumberPanel">1</span>/<span id="questionTotalPanel">0</span></strong></div>
-                <div class="question-status"><span class="status-pill" id="currentStatus">Not Answered</span></div>
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <button type="button" id="translateBtn" class="btn-translate" onclick="toggleTranslation()" title="Switch Question Language">
+                        <i class="fas fa-language" style="font-size:1.05rem;"></i>
+                        <span id="translateLabel" class="translate-btn-label">हिंदी</span>
+                    </button>
+                    <div class="question-status"><span class="status-pill" id="currentStatus">Not Answered</span></div>
+                </div>
             </div>
             <div id="questionText" class="question-text"></div>
             <div id="optionsContainer" class="options"></div>
@@ -678,20 +1127,23 @@
         </div>
     </div>
 
-    <!-- ── COMPACT SINGLE ROW FOOTER SECTION ── -->
+    <!-- ── EXAM FOOTER CONTROLS ── -->
     <div class="exam-footer">
         <div class="footer-row">
-            <button id="saveNextBtn" class="btn-green btn-exam">
-                <i class="fas fa-save"></i> {{ t('btn_next', 'Save & Next') }}
+            <button id="prevBtn" class="btn-slate btn-exam" title="Previous Question">
+                <i class="fas fa-arrow-left"></i> <span class="btn-label">{{ t('btn_back', 'Back') }}</span>
             </button>
-            <button id="markReviewBtn" class="btn-purple btn-exam">
-                <i class="fas fa-bookmark"></i> {{ t('btn_mark_review', 'Mark & Next') }}
+            <button id="saveNextBtn" class="btn-green btn-exam" title="Next Question">
+                <i class="fas fa-arrow-right"></i> <span class="btn-label">{{ t('btn_next', 'Next') }}</span>
             </button>
-            <button id="clearBtn" class="btn-orange btn-exam">
-                <i class="fas fa-undo-alt"></i> {{ t('btn_clear', 'Clear Response') }}
+            <button id="markReviewBtn" class="btn-purple btn-exam" title="Mark for Review">
+                <i class="fas fa-bookmark"></i> <span class="btn-label">{{ t('btn_mark_review', 'Mark for Review') }}</span>
             </button>
-            <button id="submitBtn" class="btn-red btn-exam">
-                <i class="fas fa-check-circle"></i> {{ t('btn_submit_exam', 'Submit') }}
+            <button id="clearBtn" class="btn-orange btn-exam" title="Clear Response">
+                <i class="fas fa-undo-alt"></i> <span class="btn-label">{{ t('btn_clear', 'Clear Response') }}</span>
+            </button>
+            <button id="submitBtn" class="btn-red btn-exam" title="Submit Exam">
+                <i class="fas fa-check-circle"></i> <span class="btn-label">{{ t('btn_submit_exam', 'Submit Exam') }}</span>
             </button>
         </div>
     </div>
@@ -1153,13 +1605,14 @@
         const secId = q.section_id || 0;
         const isLocked = msLockedSections.has(secId);
 
-        const opts = document.querySelectorAll('.option-item');
+const opts = document.querySelectorAll('.option-item, .exam-typed-text-box, .fill-blank-input, .typed-input-container, .fill-blank-container');
         opts.forEach(el => {
             el.style.pointerEvents = isLocked ? 'none' : 'auto';
             el.style.opacity = isLocked ? '0.6' : '1';
+            if (el.tagName === 'INPUT') el.disabled = isLocked;
         });
 
-        ['saveNextBtn', 'markReviewBtn', 'clearBtn'].forEach(id => {
+        ['prevBtn', 'saveNextBtn', 'markReviewBtn', 'clearBtn'].forEach(id => {
             const b = document.getElementById(id);
             if (b) b.disabled = isLocked;
         });
@@ -1209,5 +1662,76 @@
             </div>
         </div>
     </div>
+    <!-- GATE Virtual Calculator & Formula Assistant Script -->
+    <script src="{{ url_for('static', filename='js/exam_calculator.js') }}"></script>
+    <script>
+        const EXAM_TOOLS = {{ exam_tools|tojson|safe if exam_tools else '{"calculator":"none","symbol_palette":true}' }};
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.ExamTools && window.ExamTools.initExamCalculator) {
+                window.ExamTools.initExamCalculator(EXAM_TOOLS);
+            }
+        });
+    </script>
+
+    <!-- ── STUDENT PAUSE MODAL ── -->
+    <div id="studentPauseModal" class="exam-lifecycle-overlay">
+        <div class="exam-lifecycle-card">
+            <div style="width:52px;height:52px;background:#fef3c7;color:#d97706;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px auto;font-size:1.6rem;">
+                <i class="fas fa-pause"></i>
+            </div>
+            <h3>Request Exam Pause</h3>
+            <p>You can request your teacher or admin to temporarily pause your exam. Your test stays active and usable until approved.</p>
+            <div style="text-align:left;margin-bottom:8px;font-size:0.85rem;font-weight:600;color:#475569;">
+                <label for="pauseReasonSelect">Select Reason:</label>
+            </div>
+            <select id="pauseReasonSelect" class="exam-modal-select">
+                <option value="Personal / Restroom Break">Personal / Restroom Break</option>
+                <option value="Technical / Hardware Glitch">Technical / Hardware Glitch</option>
+                <option value="Medical Emergency">Medical Emergency</option>
+                <option value="Other / Proctored Issue">Other / Proctored Issue</option>
+            </select>
+            <div class="exam-modal-actions">
+                <button type="button" class="btn-lifecycle-cancel" onclick="closeStudentPauseModal()">Cancel</button>
+                <button type="button" class="btn-lifecycle-confirm" id="btnSubmitPauseRequest" onclick="sendPauseRequest()">Send Request</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── FULLSCREEN LOCKED PAUSE OVERLAY ── -->
+    <div id="lockedPauseOverlay" class="locked-pause-screen">
+        <div class="locked-pause-box">
+            <div class="locked-pause-icon"><i class="fas fa-pause"></i></div>
+            <h2>Exam Paused by Proctor</h2>
+            <p>Your exam timer and question responses are safely frozen. Please wait quietly for the faculty or supervisor to resume your test.</p>
+            <div class="pause-spinner"><i class="fas fa-circle-notch fa-spin"></i> Awaiting proctor resume...</div>
+        </div>
+    </div>
+
+    <!-- ── SINGLE DEVICE INVALIDATION OVERLAY ── -->
+    <div id="sessionInvalidatedOverlay" class="locked-pause-screen" style="background:rgba(15,23,42,0.97);">
+        <div class="locked-pause-box" style="border-color:#ef4444;">
+            <div class="locked-pause-icon" style="background:#fee2e2;color:#ef4444;"><i class="fas fa-desktop"></i></div>
+            <h2 style="color:#ef4444;">Test Active on Another Device</h2>
+            <p>You have logged into this exam from another device or browser tab. This window has been locked to prevent multiple concurrent sessions.</p>
+            <button type="button" class="btn-lifecycle-cancel" style="border-color:#ef4444;color:#ef4444;font-weight:700;" onclick="window.location.href='/'">
+                <i class="fas fa-home"></i> Return to Home
+            </button>
+        </div>
+    </div>
+
+    <!-- ── EXAM LIFECYCLE CONFIG ── -->
+    <script>
+        window.EXAM_LIFECYCLE = {
+            studentId: {{ session.get('student_id')|default('')|tojson }},
+            sessionToken: {{ session_token|tojson }},
+            allowStudentPause: {{ (allow_student_pause or false)|tojson }},
+            initialIndex: {{ initial_question_index|default(0)|tojson }},
+            initialMarkedReview: {{ initial_marked_review|default('[]')|safe }},
+            pauseStatus: {{ pause_status|default('none')|tojson }}
+        };
+    </script>
+
+    <!-- ── UI STATES LIB ── -->
+    <script src="{{ url_for('static', filename='js/ui_states.js') }}"></script>
 </body>
 </html>

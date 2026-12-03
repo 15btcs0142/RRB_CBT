@@ -5,6 +5,7 @@
     <title>Teacher Login - RRB CBT</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ui_states.css') }}">
     <style>
         *{margin:0;padding:0;box-sizing:border-box;}
         body{
@@ -100,7 +101,7 @@
             top:0;left:0;
             width:100%;
             height:4px;
-            background:linear-gradient(90deg, #1a237e, #667eea, #1a237e);
+            background:linear-gradient(90deg, var(--theme-sidebar-bg, #000000), var(--primary, #000000), var(--theme-sidebar-bg, #000000));
             background-size:200% auto;
             animation:shimmer 2.5s linear infinite;
         }
@@ -115,7 +116,7 @@
             width:76px;
             height:76px;
             border-radius:50%;
-            background:linear-gradient(135deg,#1a237e,#3949ab);
+            background:var(--theme-btn-bg, var(--primary, #000000));
             display:flex;
             align-items:center;
             justify-content:center;
@@ -141,7 +142,7 @@
         .school-name{
             font-size:1.4rem;
             font-weight:700;
-            color:#1a237e;
+            color:var(--theme-heading-color, #000000);
             margin-top:8px;
             margin-bottom:2px;
         }
@@ -176,7 +177,7 @@
             color:#333;
             font-size:0.85rem;
         }
-        .fg label i{color:#3949ab;margin-right:6px;width:18px;}
+        .fg label i{color:var(--primary, #000000);margin-right:6px;width:18px;}
         .fg input{
             width:100%;
             padding:12px 16px;
@@ -189,8 +190,8 @@
         }
         .fg input:focus{
             outline:none;
-            border-color:#3949ab;
-            box-shadow:0 0 0 3px rgba(57,73,171,0.12);
+            border-color:var(--primary, #000000);
+            box-shadow:0 0 0 3px rgba(0,0,0,0.12);
             background:#fff;
         }
         .fg input::placeholder{color:#bbb;}
@@ -198,7 +199,7 @@
         /* ─── Login Button ───────────────────────────────────────────── */
         .login-btn{
             width:100%;
-            background:linear-gradient(135deg,#1a237e,#3949ab);
+            background:var(--theme-btn-bg, var(--primary, #000000));
             color:white;
             border:none;
             padding:14px;
@@ -269,7 +270,7 @@
             padding-top:15px;
             text-align:center;
         }
-        .footer-note i{color:#1a237e;margin-right:5px;}
+        .footer-note i{color:var(--theme-heading-color, #000000);margin-right:5px;}
 
         /* ─── Responsive ────────────────────────────────────────────────── */
         @media(max-width:480px){
@@ -352,5 +353,42 @@
         </div>
     </div>
 
+    <script src="{{ url_for('static', filename='js/ui_states.js') }}"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        {% if error %}
+        if (typeof usToast === 'function') usToast('error', 'Teacher Login Failed', {{ error|tojson }}, 5000);
+        {% endif %}
+        const form = document.querySelector('form[action="/teacher"]');
+        const mobileInput = form ? form.querySelector('input[name="mobile"]') : null;
+        const btn = form ? form.querySelector('button[type="submit"]') : null;
+        if (mobileInput && typeof usValidateField === 'function') {
+            mobileInput.addEventListener('blur', function() {
+                const v = this.value.trim();
+                if (!v) return;
+                if (/^[0-9]{10}$/.test(v)) {
+                    usValidateField(this, true, 'Valid 10-digit mobile number');
+                } else {
+                    usValidateField(this, false, 'Enter a valid 10-digit mobile number');
+                }
+            });
+            mobileInput.addEventListener('input', function() {
+                if (this.classList.contains('us-invalid') && /^[0-9]{10}$/.test(this.value.trim())) {
+                    usValidateField(this, true, 'Valid 10-digit mobile number');
+                }
+            });
+        }
+        if (form && btn) {
+            form.addEventListener('submit', function() {
+                if (typeof usBtnLoading === 'function') {
+                    usBtnLoading(btn, true, '<i class="fas fa-circle-notch fa-spin"></i> Signing in...');
+                }
+            });
+            window.addEventListener('pageshow', function(ev) {
+                if (ev.persisted && typeof usBtnLoading === 'function') usBtnLoading(btn, false);
+            });
+        }
+    });
+    </script>
 </body>
 </html>

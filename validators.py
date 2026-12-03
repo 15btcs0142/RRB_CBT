@@ -119,7 +119,8 @@ STUDENT_LOGIN_SCHEMA = {
     'class': {'type': str, 'required': True, 'min_length': 1, 'max_length': 20, 'regex': r'^[a-zA-Z0-9\s\-_]+$'},
     'section': {'type': str, 'required': True, 'min_length': 1, 'max_length': 10, 'regex': r'^[a-zA-Z0-9\s\-_]+$'},
     'subject': {'type': str, 'required': True, 'min_length': 1, 'max_length': 100, 'regex': r"^[a-zA-Z0-9\s\.\-_'’\u0900-\u097F]+$"},
-    'test_no': {'type': str, 'required': False, 'max_length': 50, 'regex': r'^[a-zA-Z0-9\s\-_]*$'}
+    'test_no': {'type': str, 'required': False, 'max_length': 50, 'regex': r'^[a-zA-Z0-9\s\-_]*$'},
+    'terms_agreed': {'type': str, 'required': False, 'max_length': 10}
 }
 
 ADMIN_LOGIN_SCHEMA = {
@@ -129,7 +130,7 @@ ADMIN_LOGIN_SCHEMA = {
 
 SAVE_ANSWER_SCHEMA = {
     'question_id': {'type': int, 'required': True, 'min_value': 1},
-    'selected_option': {'type': str, 'required': False, 'max_length': 5, 'regex': r'^[A-Z]*$'}
+    'selected_option': {'type': str, 'required': False, 'max_length': 2000}
 }
 
 REATTEMPT_REQUEST_SCHEMA = {

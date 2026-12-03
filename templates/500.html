@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>500 — Server Error | RRB CBT Examination System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ui_states.css') }}">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at 50% 20%, #450a0a 0%, #0f172a 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow-x: hidden;
+      position: relative;
+    }
+    .error-card {
+      position: relative;
+      z-index: 10;
+      max-width: 580px;
+      width: 100%;
+      background: rgba(30, 41, 59, 0.75);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 48px 36px;
+      text-align: center;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+    .icon-err {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: rgba(220, 38, 38, 0.15);
+      border: 2px solid #dc2626;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.2rem;
+      color: #f87171;
+      margin: 0 auto 24px;
+    }
+    h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 8px; color: #fff; }
+    .badge-code {
+      display: inline-block;
+      padding: 4px 14px;
+      background: rgba(220, 38, 38, 0.2);
+      border: 1px solid rgba(220, 38, 38, 0.4);
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fca5a5;
+      margin-bottom: 16px;
+      letter-spacing: 1px;
+    }
+    p { font-size: 0.95rem; color: #cbd5e1; line-height: 1.6; margin-bottom: 28px; }
+    .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 12px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: #dc2626;
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: #b91c1c;
+      transform: translateY(-2px);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+  <div class="error-card">
+    <div class="icon-err"><i class="fas fa-exclamation-triangle"></i></div>
+    <div class="badge-code">SERVER ERROR &bull; ERROR 500</div>
+    <h1>Unexpected Glitch</h1>
+    <p>Something went wrong on our server. Your test responses are securely stored. Please try refreshing or return to login to resume your session.</p>
+    <div class="btn-row">
+      <a href="javascript:location.reload()" class="btn btn-primary"><i class="fas fa-redo"></i> Retry</a>
+      <a href="/" class="btn btn-secondary"><i class="fas fa-home"></i> Home</a>
+    </div>
+  </div>
+</body>
+</html>

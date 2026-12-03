@@ -1,0 +1,251 @@
+{% if request.args.get('legacy') == '1' %}
+{% include 'legacy/admin_test_settings.html' %}
+{% else %}
+{% from "_datatable.html" import datatable_assets, datatable_scripts, page_header %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Settings - {{ school_name|default('RRB CBT') }}</title>
+    {{ datatable_assets() }}
+    {{ theme_vars_tag|safe }}
+    <style>
+        .workspace-grid {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: 1.35fr 0.95fr;
+            gap: 16px;
+        }
+        .workspace-grid > * { min-width: 0; }
+        #tsPapersMount .shine-dt-table th,
+        #tsPapersMount .shine-dt-table td { padding: 6px 8px; }
+        #tsPapersMount .shine-dt-wrap-cell { max-width: 210px; min-width: 120px; }
+        body.is-iframe { padding: 12px 16px; }
+        .ts-config-card {
+            background: var(--dt-card);
+            border: 1px solid var(--dt-border);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+            padding: 18px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            overflow-y: auto;
+            overflow-x: auto;
+        }
+        .ts-head {
+            display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid var(--dt-border); padding-bottom: 10px;
+        }
+        .ts-head h2 { margin: 0; font-family: var(--dt-font-serif); font-size: 1.12rem; color: var(--dt-heading); }
+        .ts-setting-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 14px;
+            padding: 13px 14px; border: 1px solid var(--dt-border); border-radius: 10px; background: #fff;
+        }
+        .ts-switch { position: relative; display: inline-block; width: 46px; height: 24px; flex-shrink: 0; }
+        .ts-switch input { opacity: 0; width: 0; height: 0; }
+        .ts-slider {
+            position: absolute; cursor: pointer; inset: 0; background: #cbd5e1; border-radius: 99px; transition: 0.2s;
+        }
+        .ts-slider:before {
+            position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
+            background: #fff; border-radius: 50%; transition: 0.2s;
+        }
+        .ts-switch input:checked + .ts-slider { background: #16a34a; }
+        .ts-switch input:checked + .ts-slider:before { transform: translateX(22px); }
+        @media (max-width: 960px) { .workspace-grid { grid-template-columns: 1fr; overflow-y: auto; } }
+    </style>
+</head>
+<body class="shine-dt-page">
+
+    {% call page_header(
+        title='Test Settings',
+        subtitle='Select any CBT test paper on the left to toggle post-exam analysis and student pause permissions',
+        refresh_id='dtRefreshBtn',
+        legacy_url=request.path ~ '?legacy=1'
+    ) %}{% endcall %}
+
+    <div class="workspace-grid" style="overflow-x: auto;">
+        <div id="tsPapersMount" style="min-height:0;display:flex;flex-direction:column;"></div>
+
+        <div class="ts-config-card" id="configCard">
+            <div class="ts-head">
+                <h2>Paper Configuration</h2>
+                <span id="configStatusChip" class="shine-dt-pill shine-dt-pill-indigo" style="display:none;"></span>
+            </div>
+
+            <div id="configEmptyState" style="padding:36px 14px;text-align:center;color:var(--dt-muted);" {% if selected_paper %}style="display:none;"{% endif %}>
+                <div style="font-weight:700;color:var(--dt-heading);margin-bottom:6px;">No Test Paper Selected</div>
+                <div style="font-size:0.82rem;">Click any row in the test list to configure its student settings.</div>
+            </div>
+
+            <div id="configActivePanel" {% if not selected_paper %}style="display:none;"{% endif %}>
+                <div class="shine-dt-kv-grid" style="margin-bottom:14px;">
+                    <div class="shine-dt-kv-item"><span class="shine-dt-kv-label">Class &amp; Sec</span><span class="shine-dt-kv-val" id="metaClass">—</span></div>
+                    <div class="shine-dt-kv-item"><span class="shine-dt-kv-label">Subject</span><span class="shine-dt-kv-val" id="metaSubject">—</span></div>
+                    <div class="shine-dt-kv-item"><span class="shine-dt-kv-label">Test Number</span><span class="shine-dt-kv-val" id="metaTestNo">—</span></div>
+                    <div class="shine-dt-kv-item"><span class="shine-dt-kv-label">Teacher &amp; Date</span><span class="shine-dt-kv-val" id="metaTeacherDate">—</span></div>
+                    <div class="shine-dt-kv-item"><span class="shine-dt-kv-label">Questions</span><span class="shine-dt-kv-val" id="metaQCount">—</span></div>
+                    <div class="shine-dt-kv-item"><span class="shine-dt-kv-label">Paper Status</span><span class="shine-dt-kv-val" id="metaActive">—</span></div>
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;">
+                    <div class="ts-setting-row">
+                        <div>
+                            <div style="font-weight:700;font-size:0.86rem;">Show Student Response &amp; Analysis</div>
+                            <div style="font-size:0.76rem;color:var(--dt-muted);">Allow students to open answer explanations after submission.</div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+                            <label class="ts-switch">
+                                <input type="checkbox" id="showAnalysisToggle" onchange="syncBadge('showAnalysisToggle', 'toggleBadge')">
+                                <span class="ts-slider"></span>
+                            </label>
+                            <span id="toggleBadge" class="shine-dt-pill shine-dt-pill-slate">Disabled</span>
+                        </div>
+                    </div>
+                    <div class="ts-setting-row">
+                        <div>
+                            <div style="font-weight:700;font-size:0.86rem;">Allow Student Exam Pause</div>
+                            <div style="font-size:0.76rem;color:var(--dt-muted);">Permit students to request an invigilator-approved pause.</div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+                            <label class="ts-switch">
+                                <input type="checkbox" id="allowPauseToggle" onchange="syncBadge('allowPauseToggle', 'pauseBadge')">
+                                <span class="ts-slider"></span>
+                            </label>
+                            <span id="pauseBadge" class="shine-dt-pill shine-dt-pill-slate">Disabled</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="shine-dt-cta-btn" style="width:100%;justify-content:center;height:40px;" id="btnSaveSettings" onclick="saveSettings()">
+                    Save Settings
+                </button>
+            </div>
+        </div>
+    </div>
+
+    {{ datatable_scripts() }}
+    <script>
+        const { el, pill } = window.ShineDataTable;
+        let currentSelectedId = {{ selected_paper.id if selected_paper else 'null' }};
+        const initialPaper = {{ selected_paper|tojson if selected_paper else 'null' }};
+
+        function syncBadge(cbId, badgeId) {
+            const cb = document.getElementById(cbId);
+            const b = document.getElementById(badgeId);
+            b.textContent = cb.checked ? 'Enabled' : 'Disabled';
+            b.className = `shine-dt-pill ${cb.checked ? 'shine-dt-pill-green' : 'shine-dt-pill-slate'}`;
+        }
+
+        function renderSelectedPaper(paper) {
+            const emptyEl = document.getElementById('configEmptyState');
+            const activeEl = document.getElementById('configActivePanel');
+            const chip = document.getElementById('configStatusChip');
+            if (!paper) {
+                emptyEl.style.display = 'block';
+                activeEl.style.display = 'none';
+                chip.style.display = 'none';
+                return;
+            }
+            emptyEl.style.display = 'none';
+            activeEl.style.display = 'block';
+            chip.textContent = `Paper #${paper.id}`;
+            chip.style.display = 'inline-flex';
+            document.getElementById('metaClass').textContent = `Class ${paper.class || '—'}${paper.section ? ' (' + paper.section + ')' : ''}`;
+            document.getElementById('metaSubject').textContent = paper.subject || '—';
+            document.getElementById('metaTestNo').textContent = paper.test_no || '—';
+            const dt = (paper.created_date || String(paper.created_at || '').slice(0, 10)) || '—';
+            document.getElementById('metaTeacherDate').textContent = `${paper.created_by_display || paper.teacher_name || 'Admin'} (${dt})`;
+            document.getElementById('metaQCount').textContent = `${paper.question_count || 0} Qs`;
+            document.getElementById('metaActive').textContent = paper.is_active ? 'Active' : 'Inactive';
+            document.getElementById('showAnalysisToggle').checked = Boolean(paper.show_analysis);
+            document.getElementById('allowPauseToggle').checked = Boolean(paper.allow_student_pause);
+            syncBadge('showAnalysisToggle', 'toggleBadge');
+            syncBadge('allowPauseToggle', 'pauseBadge');
+        }
+
+        if (window.self !== window.top) document.body.classList.add('is-iframe');
+
+        function selectPaperInPlace(paper) {
+            currentSelectedId = Number(paper.id);
+            renderSelectedPaper(paper);
+            const nextUrl = `/admin/test_settings/${currentSelectedId}`;
+            if (window.location.pathname !== nextUrl) window.history.replaceState(null, '', nextUrl);
+        }
+
+        const tsDt = window.ShineDataTable.create({
+            container: '#tsPapersMount',
+            listId: 'test_settings_papers',
+            mode: 'server',
+            apiUrl: '/admin/api/lists/test_papers',
+            rowPk: 'id',
+            countLabel: 'papers',
+            searchPlaceholder: 'Search test no, subject, chapter, teacher...',
+            refreshButton: '#dtRefreshBtn',
+            defaultSort: 'created_at',
+            defaultDir: 'desc',
+            syncUrl: false,
+            enableDetailDrawer: false,
+            filters: [
+                { key: 'class', label: 'Classes', allLabel: 'All classes', facetKey: 'classes', optionPrefix: 'Class ' },
+                { key: 'subject', label: 'Subjects', allLabel: 'All subjects', facetKey: 'subjects' },
+            ],
+            onRowClick: (row) => selectPaperInPlace(row),
+            columns: [
+                { key: 'class', label: 'Class / Test', sortable: true, render: r => pill(`C${r.class || '—'}${r.section ? '-' + r.section : ''} · ${r.test_no || '—'}`, 'indigo') },
+                { key: 'subject', label: 'Subject / Chapter', sortable: true, hideable: false, render: r => el('div', { class: 'shine-dt-wrap-cell', title: [r.subject, r.chapter].filter(Boolean).join(' · ') }, [
+                    el('div', { style: 'font-weight:700;', text: r.subject || '—' }),
+                    el('div', { class: 'shine-dt-subtext', text: r.chapter || '—' }),
+                ]) },
+                { key: 'show_analysis', label: 'Flags', render: r => el('div', { style: 'display:flex;gap:4px;flex-wrap:wrap;' }, [
+                    pill(r.show_analysis ? 'Analysis ON' : 'Analysis OFF', r.show_analysis ? 'green' : 'slate'),
+                    r.allow_student_pause ? pill('Pause ON', 'amber') : null,
+                ]) },
+                {
+                    key: 'actions',
+                    label: 'Select',
+                    align: 'right',
+                    hideable: false,
+                    showEye: false,
+                    render: (r) => [
+                        el('button', {
+                            type: 'button',
+                            class: `shine-dt-row-btn ${Number(r.id) === Number(currentSelectedId) ? 'success' : ''}`,
+                            text: Number(r.id) === Number(currentSelectedId) ? 'Selected' : 'Edit',
+                            onClick: (e) => { e.stopPropagation(); selectPaperInPlace(r); },
+                        }),
+                    ],
+                },
+            ],
+        });
+
+        async function saveSettings() {
+            if (!currentSelectedId) return;
+            const payload = {
+                show_analysis: document.getElementById('showAnalysisToggle').checked ? 1 : 0,
+                allow_student_pause: document.getElementById('allowPauseToggle').checked ? 1 : 0,
+            };
+            const btn = document.getElementById('btnSaveSettings');
+            btn.disabled = true;
+            try {
+                const res = await fetch(`/api/admin/test_settings/${currentSelectedId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    body: JSON.stringify(payload),
+                });
+                const d = await res.json();
+                window.ShineDataTable.toast(d.message || 'Settings saved.', res.ok && d.status === 'success' ? 'success' : 'error');
+                tsDt.reload();
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        if (initialPaper) renderSelectedPaper(initialPaper);
+    </script>
+</body>
+</html>
+{% endif %}

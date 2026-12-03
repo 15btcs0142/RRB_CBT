@@ -35638,10 +35638,42 @@ def get_available_boards():
     return ["CBSE", "ICSE / ISC", "State / Other Board"]
 
 
+def _clean_curriculum_class(cls="10"):
+    import re
+    m = re.search(r'\d+', str(cls or '10'))
+    return m.group(0) if m else str(cls or '10').strip()
+
+
+def _get_curriculum_db_conn():
+    import os
+    import sqlite3
+    try:
+        from core.extensions import DB_PATH
+        db_file = DB_PATH
+    except Exception:
+        db_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rrb_cbt.db')
+    if not os.path.exists(db_file):
+        return None
+    conn = sqlite3.connect(db_file, timeout=15.0)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
 def get_classes_for_board(board="CBSE"):
     """Return sorted list of supported classes (1-12) for a board."""
-    b_data = CURRICULUM.get(board) or CURRICULUM.get("CBSE", {})
-    return sorted(list(b_data.keys()), key=lambda x: int(x) if x.isdigit() else 99)
+    norm_board = normalize_curriculum_board(board)
+    b_data = CURRICULUM.get(norm_board) or CURRICULUM.get("CBSE", {})
+    cls_set = set(b_data.keys())
+    try:
+        conn = _get_curriculum_db_conn()
+        if conn:
+            for r in conn.execute("SELECT DISTINCT class FROM curriculum_chapters WHERE is_active=1 AND LOWER(board)=LOWER(?)", (norm_board,)).fetchall():
+                if r['class']:
+                    cls_set.add(str(r['class']).strip())
+            conn.close()
+    except Exception:
+        pass
+    return sorted(list(cls_set), key=lambda x: int(x) if str(x).isdigit() else 99)
 
 
 SUBJECT_ALIASES = {
@@ -35708,43 +35740,65 @@ def normalize_curriculum_board(board="CBSE"):
 
 
 def get_subjects_for_class(cls="10", board="CBSE"):
-    """Return available subjects for a specific class and board."""
+    """Return available subjects for a specific class and board (built-in + DB customizations)."""
     norm_board = normalize_curriculum_board(board)
+    clean_cls = _clean_curriculum_class(cls)
     b_data = CURRICULUM.get(norm_board) or CURRICULUM.get("CBSE", {})
-    cls_data = b_data.get(str(cls), {})
-    return list(cls_data.keys())
+    cls_data = b_data.get(clean_cls, {})
+    subjs = list(cls_data.keys())
+    seen = {s.strip().lower() for s in subjs}
+    try:
+        conn = _get_curriculum_db_conn()
+        if conn:
+            for r in conn.execute(
+                """SELECT DISTINCT subject FROM curriculum_chapters
+                   WHERE is_active=1 AND class=? AND LOWER(board) IN (?, LOWER(?))""",
+                (clean_cls, norm_board.lower(), str(board or '').strip().lower())
+            ).fetchall():
+                sv = str(r['subject'] or '').strip()
+                if sv and sv.lower() not in seen:
+                    seen.add(sv.lower())
+                    subjs.append(sv)
+            for r in conn.execute(
+                """SELECT DISTINCT subject FROM board_blueprints
+                   WHERE is_active=1 AND class_level IN (?, ?) AND LOWER(board) IN (?, LOWER(?))""",
+                (clean_cls, '12' if (clean_cls.isdigit() and int(clean_cls) >= 11) else ('10' if (clean_cls.isdigit() and int(clean_cls) >= 9) else clean_cls),
+                 norm_board.lower(), str(board or '').strip().lower())
+            ).fetchall():
+                sv = str(r['subject'] or '').strip()
+                if sv and sv.lower() not in seen:
+                    seen.add(sv.lower())
+                    subjs.append(sv)
+            conn.close()
+    except Exception:
+        pass
+    return subjs
 
 
-def get_chapters_and_topics(cls="10", subj="Science", board="CBSE"):
-    """Return chapters and their topic breakdowns for class, subject and board with alias matching."""
+def _lookup_builtin_chapters(cls="10", subj="Science", board="CBSE"):
+    """Find built-in static chapters from CURRICULUM using alias & board fallbacks."""
     norm_board = normalize_curriculum_board(board)
+    clean_cls = _clean_curriculum_class(cls)
     b_data = CURRICULUM.get(norm_board) or CURRICULUM.get("CBSE", {})
-    cls_data = b_data.get(str(cls), {})
+    cls_data = b_data.get(clean_cls, {})
 
     subj_raw = str(subj or '').strip()
     s_lower = subj_raw.lower()
     canonical_alias = SUBJECT_ALIASES.get(s_lower, s_lower)
 
-    # 1. Exact match
     if subj_raw in cls_data:
         return cls_data[subj_raw]
-
-    # 2. Case-insensitive or substring in current board
     for s, chapters in cls_data.items():
         sl = s.lower()
         if sl == s_lower or s_lower in sl or sl in s_lower:
             return chapters
-
-    # 3. Alias match in current board
     for s, chapters in cls_data.items():
         sl = s.lower()
         alias_target = SUBJECT_ALIASES.get(sl, sl)
         if alias_target == canonical_alias or canonical_alias in sl or sl in canonical_alias:
             return chapters
-
-    # 4. Fallback to CBSE if board was different
     if norm_board != "CBSE":
-        cbse_data = CURRICULUM.get("CBSE", {}).get(str(cls), {})
+        cbse_data = CURRICULUM.get("CBSE", {}).get(clean_cls, {})
         if subj_raw in cbse_data:
             return cbse_data[subj_raw]
         for s, chapters in cbse_data.items():
@@ -35756,32 +35810,91 @@ def get_chapters_and_topics(cls="10", subj="Science", board="CBSE"):
             alias_target = SUBJECT_ALIASES.get(sl, sl)
             if alias_target == canonical_alias or canonical_alias in sl or sl in canonical_alias:
                 return chapters
-
-    # 5. Check if sub-science (Physics/Chemistry/Biology) in Classes 6-10
-    cls_num = int(cls) if str(cls).isdigit() else 0
+    cls_num = int(clean_cls) if clean_cls.isdigit() else 0
     if canonical_alias in ('physics', 'chemistry', 'biology') and cls_num <= 10:
         for s in ('Science', 'General Science'):
             if s in cls_data:
                 return cls_data[s]
+    return []
 
-    # 6. Database fallback for custom school subjects (e.g. from questions table)
+
+def get_chapters_and_topics(cls="10", subj="Science", board="CBSE"):
+    """Return effective chapters & topics merging built-in CURRICULUM, DB overrides, and questions DB."""
+    import json
+    norm_board = normalize_curriculum_board(board)
+    clean_cls = _clean_curriculum_class(cls)
+    subj_raw = str(subj or '').strip()
+    s_lower = subj_raw.lower()
+    canonical_alias = SUBJECT_ALIASES.get(s_lower, s_lower)
+
+    builtin_chs = _lookup_builtin_chapters(clean_cls, subj_raw, board)
+    merged = [
+        {'chapter': ch.get('chapter', ''), 'topics': list(ch.get('topics', [])), 'source': 'builtin'}
+        for ch in builtin_chs if ch.get('chapter')
+    ]
+
     try:
-        import sqlite3
-        conn = sqlite3.connect('database.db')
-        c = conn.cursor()
-        c.execute("""
-            SELECT DISTINCT chapter FROM questions 
-            WHERE class = ? AND (LOWER(TRIM(subject)) = ? OR LOWER(TRIM(subject)) LIKE ?) 
-            AND chapter IS NOT NULL AND TRIM(chapter) != ''
-        """, (str(cls), s_lower, f"%{canonical_alias}%"))
-        db_chs = [r[0] for r in c.fetchall()]
-        conn.close()
-        if db_chs:
-            return [{'chapter': ch, 'topics': []} for ch in db_chs]
+        conn = _get_curriculum_db_conn()
+        if conn:
+            b_cands = [norm_board.lower(), str(board or '').strip().lower()]
+            if norm_board in ('ICSE', 'ICSE / ISC'):
+                b_cands.extend(['icse', 'isc', 'icse / isc'])
+            db_rows = conn.execute(
+                """SELECT id, chapter, topics_json, sort_order, is_active
+                   FROM curriculum_chapters
+                   WHERE class=? AND LOWER(TRIM(subject)) IN (?, ?)
+                   ORDER BY sort_order ASC, id ASC""",
+                (clean_cls, s_lower, canonical_alias)
+            ).fetchall()
+            # Filter matching board if exact board entries exist
+            filtered_rows = []
+            for r in db_rows:
+                # Re-query board safely without changing schema: read full row
+                pass
+            full_rows = conn.execute(
+                """SELECT id, board, chapter, topics_json, sort_order, is_active
+                   FROM curriculum_chapters
+                   WHERE class=? AND (LOWER(TRIM(subject)) = ? OR LOWER(TRIM(subject)) = ?)
+                   ORDER BY sort_order ASC, id ASC""",
+                (clean_cls, s_lower, canonical_alias)
+            ).fetchall()
+            for r in full_rows:
+                if str(r['board'] or '').strip().lower() in b_cands:
+                    filtered_rows.append(r)
+            by_name = {m['chapter'].strip().lower(): i for i, m in enumerate(merged)}
+            for r in filtered_rows:
+                cname = str(r['chapter'] or '').strip()
+                key = cname.lower()
+                try:
+                    tlist = json.loads(r['topics_json'] or '[]')
+                except Exception:
+                    tlist = []
+                if not r['is_active']:
+                    if key in by_name:
+                        merged[by_name[key]] = None
+                else:
+                    item = {'id': r['id'], 'chapter': cname, 'topics': tlist, 'source': 'custom'}
+                    if key in by_name and by_name[key] is not None:
+                        merged[by_name[key]] = item
+                    else:
+                        by_name[key] = len(merged)
+                        merged.append(item)
+            merged = [m for m in merged if m is not None]
+
+            if not merged:
+                q_rows = conn.execute(
+                    """SELECT DISTINCT chapter FROM questions
+                       WHERE (class = ? OR class LIKE ?)
+                         AND (LOWER(TRIM(subject)) = ? OR LOWER(TRIM(subject)) LIKE ?)
+                         AND chapter IS NOT NULL AND TRIM(chapter) != ''""",
+                    (clean_cls, f"%{clean_cls}%", s_lower, f"%{canonical_alias}%")
+                ).fetchall()
+                merged = [{'chapter': r['chapter'], 'topics': [], 'source': 'questions'} for r in q_rows]
+            conn.close()
     except Exception:
         pass
 
-    return []
+    return [{'chapter': m['chapter'], 'topics': m.get('topics', [])} for m in merged]
 
 
 def search_curriculum(query=""):

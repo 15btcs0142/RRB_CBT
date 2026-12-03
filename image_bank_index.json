@@ -1048,18 +1048,7 @@
     "subject": "Chemistry",
     "source": "Wikimedia Commons"
   },
-  {
-    "file": "scratch/test_output/test_heart.png",
-    "keywords": [
-      "human",
-      "heart",
-      "diagram"
-    ],
-    "topic": "Human Heart Diagram",
-    "class": "General",
-    "subject": "General",
-    "source": "Wikimedia Commons"
-  },
+
   {
     "file": "static/images/ncert/bio_reflex_arc.png",
     "keywords": [

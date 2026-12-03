@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>403 — Access Denied | RRB CBT Examination System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ui_states.css') }}">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at 50% 20%, #311b92 0%, #0f172a 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow-x: hidden;
+      position: relative;
+    }
+    .error-card {
+      position: relative;
+      z-index: 10;
+      max-width: 580px;
+      width: 100%;
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 48px 36px;
+      text-align: center;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+    .icon-lock {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, 0.15);
+      border: 2px solid #ef4444;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.2rem;
+      color: #ef4444;
+      margin: 0 auto 24px;
+    }
+    h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 8px; color: #fff; }
+    .badge-code {
+      display: inline-block;
+      padding: 4px 14px;
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fca5a5;
+      margin-bottom: 16px;
+      letter-spacing: 1px;
+    }
+    p { font-size: 0.95rem; color: #cbd5e1; line-height: 1.6; margin-bottom: 28px; }
+    .btn-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 28px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border-radius: 12px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .btn-home:hover {
+      background: #dc2626;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(239, 68, 68, 0.35);
+    }
+  </style>
+</head>
+<body>
+  <div class="error-card">
+    <div class="icon-lock"><i class="fas fa-shield-alt"></i></div>
+    <div class="badge-code">PERMISSION DENIED &bull; ERROR 403</div>
+    <h1>Access Restricted</h1>
+    <p>You do not have permission to view this resource or perform this action. If you believe this is an error, please contact your exam administrator or teacher.</p>
+    <a href="/" class="btn-home"><i class="fas fa-home"></i> Return to Safety</a>
+  </div>
+</body>
+</html>

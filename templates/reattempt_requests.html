@@ -1,678 +1,360 @@
+{% if request.args.get('legacy') == '1' %}
+{% include 'legacy/reattempt_requests.html' %}
+{% else %}
+{% from "_datatable.html" import datatable_assets, datatable_scripts, page_header %}
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Reattempt Requests - RRB CBT</title>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <title>Reattempt Requests - {{ school_name|default('RRB CBT') }}</title>
+    {{ datatable_assets() }}
+    {{ theme_vars_tag|safe }}
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        .ra-modal-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+            z-index: 9500; align-items: center; justify-content: center; padding: 16px;
         }
-        body {
-            font-family: 'Poppins', sans-serif;
-            background: #f0f4f8;
-            min-height: 100vh;
+        .ra-modal-overlay.active { display: flex; }
+        .ra-modal-card {
+            background: #ffffff; width: 100%; max-width: 470px; border-radius: 14px;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25); border: 1px solid #e2e8f0; overflow: hidden;
         }
-
-        /* ─── TOP BAR ────────────────────────────────────────────────────── */
-        .topbar {
-            background: linear-gradient(90deg, #1a237e, #3949ab);
-            padding: 14px 28px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-            color: #fff;
-            flex-wrap: wrap;
-            gap: 10px;
-            position: sticky;
-            top: 0;
-            z-index: 100;
+        .ra-modal-head {
+            padding: 15px 20px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+            display: flex; align-items: center; justify-content: space-between;
         }
-        .topbar h1 {
-            font-size: 1.3rem;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 10px;
+        .ra-modal-head h3 { margin: 0; font-family: var(--dt-font-serif); font-size: 1.15rem; color: var(--dt-heading); }
+        .ra-modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; font-size: 0.84rem; }
+        .ra-mode-opt {
+            display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px;
+            border: 1.5px solid #e2e8f0; border-radius: 10px; cursor: pointer;
         }
-        .topbar h1 i {
-            color: #667eea;
+        .ra-mode-opt.selected { border-color: #16a34a; background: #f0fdf4; }
+        .ra-fg { display: flex; flex-direction: column; gap: 4px; }
+        .ra-fg label { font-size: 0.75rem; font-weight: 600; color: #475569; }
+        .ra-fg input {
+            height: 36px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit;
         }
-        .topbar a {
-            color: #fff;
-            text-decoration: none;
-            background: rgba(255, 255, 255, 0.15);
-            padding: 8px 20px;
-            border-radius: 25px;
-            font-size: 0.85rem;
-            transition: 0.3s;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        .topbar a:hover {
-            background: rgba(255, 255, 255, 0.25);
-            transform: translateY(-2px);
-        }
-
-        .container {
-            max-width: 1300px;
-            margin: 24px auto;
-            padding: 0 20px;
-        }
-
-        /* ─── FILTER BAR ────────────────────────────────────────────────── */
-        .filter-bar {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            padding: 14px 22px;
-            border-radius: 16px;
-            margin-bottom: 24px;
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            flex-wrap: wrap;
-            border: 1px solid rgba(26, 35, 126, 0.08);
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-        }
-        .filter-bar label {
-            font-weight: 600;
-            color: #1a237e;
-            font-size: 0.85rem;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .filter-bar label i {
-            color: #3949ab;
-        }
-        .filter-bar select {
-            padding: 8px 16px;
-            border-radius: 30px;
-            border: 2px solid #e0e0e0;
-            font-family: 'Poppins', sans-serif;
-            font-size: 0.85rem;
-            background: #fafafa;
-            transition: 0.3s;
-            min-width: 140px;
-            cursor: pointer;
-        }
-        .filter-bar select:focus {
-            border-color: #3949ab;
-            outline: none;
-            box-shadow: 0 0 0 3px rgba(57, 73, 171, 0.12);
-        }
-        .btn {
-            padding: 8px 20px;
-            border: none;
-            border-radius: 30px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: 0.3s;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 0.82rem;
-            font-family: 'Poppins', sans-serif;
-        }
-        .btn-primary {
-            background: linear-gradient(135deg, #1a237e, #3949ab);
-            color: #fff;
-        }
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(26, 35, 126, 0.3);
-        }
-        .btn-outline {
-            background: transparent;
-            color: #555;
-            border: 2px solid #ddd;
-        }
-        .btn-outline:hover {
-            background: #f5f5f5;
-            transform: none;
-        }
-        .exam-status {
-            margin-left: auto;
-            padding: 6px 18px;
-            border-radius: 30px;
-            font-weight: 500;
-            font-size: 0.8rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            border: 1px solid #e0e0e0;
-        }
-        .exam-status.active {
-            background: #e8f5e9;
-            color: #1b5e20;
-            border-color: #a5d6a7;
-        }
-        .exam-status.inactive {
-            background: #ffebee;
-            color: #c62828;
-            border-color: #ef9a9a;
-        }
-        .exam-status i {
-            font-size: 0.6rem;
-        }
-
-        /* ─── TABLE ──────────────────────────────────────────────────────── */
-        .table-wrap {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 16px;
-            overflow: hidden;
-            border: 1px solid rgba(26, 35, 126, 0.08);
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.85rem;
-        }
-        th {
-            background: linear-gradient(135deg, #1a237e, #3949ab);
-            color: #fff;
-            font-weight: 600;
-            padding: 14px 16px;
-            text-align: left;
-            white-space: nowrap;
-        }
-        th i {
-            margin-right: 8px;
-            opacity: 0.7;
-        }
-        td {
-            padding: 12px 16px;
-            border-bottom: 1px solid #f0f0f0;
-            vertical-align: middle;
-        }
-        tr:hover td {
-            background: #e8eaf6;
-        }
-        tr:last-child td {
-            border-bottom: none;
-        }
-
-        /* ─── STATUS BADGES ────────────────────────────────────────────── */
-        .status-badge {
-            padding: 4px 14px;
-            border-radius: 30px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .status-pending {
-            background: #fff3e0;
-            color: #e65100;
-        }
-        .status-approved {
-            background: #e8f5e9;
-            color: #1b5e20;
-        }
-        .status-rejected {
-            background: #fce4ec;
-            color: #c62828;
-        }
-
-        /* ─── ACTION BUTTONS ────────────────────────────────────────────── */
-        .action-btns {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-        .btn-sm {
-            padding: 5px 14px;
-            font-size: 0.72rem;
-            border: none;
-            border-radius: 20px;
-            cursor: pointer;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            transition: 0.3s;
-            font-family: 'Poppins', sans-serif;
-        }
-        .btn-sm:hover {
-            transform: translateY(-2px);
-        }
-        .btn-approve {
-            background: linear-gradient(135deg, #1b5e20, #2e7d32);
-            color: #fff;
-        }
-        .btn-approve:hover {
-            box-shadow: 0 4px 12px rgba(27, 94, 32, 0.3);
-        }
-        .btn-reject {
-            background: linear-gradient(135deg, #b71c1c, #c62828);
-            color: #fff;
-        }
-        .btn-reject:hover {
-            box-shadow: 0 4px 12px rgba(198, 40, 40, 0.3);
-        }
-        .btn-sm:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none !important;
-        }
-
-        /* ─── EMPTY STATE ────────────────────────────────────────────────── */
-        .empty-state {
-            text-align: center;
-            padding: 50px 20px;
-            color: #999;
-        }
-        .empty-state i {
-            font-size: 3rem;
-            color: #ddd;
-            display: block;
-            margin-bottom: 12px;
-        }
-
-        /* ─── TOAST ──────────────────────────────────────────────────────── */
-        .toast-message {
-            position: fixed;
-            bottom: 30px;
-            right: 30px;
-            color: #fff;
-            padding: 14px 28px;
-            border-radius: 30px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-            z-index: 9999;
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-family: 'Poppins', sans-serif;
-            animation: slideIn 0.4s ease;
-        }
-        .toast-message.success {
-            background: linear-gradient(135deg, #1b5e20, #2e7d32);
-        }
-        .toast-message.error {
-            background: linear-gradient(135deg, #b71c1c, #c62828);
-        }
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* ─── RESPONSIVE ────────────────────────────────────────────────── */
-        @media (max-width: 820px) {
-            .filter-bar {
-                flex-direction: column;
-                align-items: stretch;
-            }
-            .filter-bar select {
-                width: 100%;
-            }
-            .exam-status {
-                margin-left: 0;
-                justify-content: center;
-            }
-            .topbar {
-                flex-direction: column;
-                text-align: center;
-                padding: 12px 16px;
-            }
-            .topbar a {
-                font-size: 0.75rem;
-                padding: 6px 14px;
-            }
-            .container {
-                padding: 0 12px;
-                margin: 16px auto;
-            }
-        }
-        @media (max-width: 600px) {
-            table {
-                font-size: 0.75rem;
-            }
-            th, td {
-                padding: 8px 10px;
-            }
-            .action-btns {
-                flex-direction: column;
-                gap: 4px;
-            }
-            .btn-sm {
-                font-size: 0.65rem;
-                padding: 4px 10px;
-            }
-            .toast-message {
-                left: 20px;
-                right: 20px;
-                bottom: 20px;
-                font-size: 0.85rem;
-                padding: 12px 18px;
-            }
+        .ra-modal-foot {
+            padding: 12px 20px; background: #f8fafc; border-top: 1px solid #e2e8f0;
+            display: flex; justify-content: flex-end; gap: 8px;
         }
     </style>
-    {{ theme_style_tag|safe }}
 </head>
-<body>
+<body class="shine-dt-page">
 
-    <!-- ─── TOP BAR ─────────────────────────────────────────────────────── -->
-    <nav class="topbar">
-        <h1><i class="fas fa-redo-alt"></i> Reattempt Requests</h1>
-        <a href="javascript:void(0)" onclick="handleDashboardClick(event)"><i class="fas fa-arrow-left"></i> Dashboard</a>
-    </nav>
+    {% call page_header(
+        title='Reattempt Requests',
+        subtitle='Review resume/fresh retake requests and inspect student attempt timelines',
+        refresh_id='dtRefreshBtn',
+        legacy_url=request.path ~ '?legacy=1'
+    ) %}
+        <span id="examActiveBadge" class="shine-dt-pill shine-dt-pill-slate">Exam Status: Checking...</span>
+    {% endcall %}
 
-    <div class="container">
+    <div id="reattemptTableMount" style="flex:1 1 auto;min-height:0;display:flex;flex-direction:column;"></div>
 
-        <!-- ─── FILTER BAR & BULK ACTIONS ─────────────────────────────────── -->
-        <div class="filter-bar">
-            <label><i class="fas fa-filter"></i> Status:</label>
-            <select id="statusFilter">
-                <option value="">All</option>
-                <option value="pending" selected>Pending</option>
-                <option value="approved">Approved</option>
-                <option value="rejected">Rejected</option>
-            </select>
-            <button class="btn btn-primary" id="applyFilterBtn"><i class="fas fa-check"></i> Apply</button>
-            <button class="btn btn-outline" id="refreshBtn"><i class="fas fa-sync-alt"></i> Refresh</button>
-
-            <!-- Bulk Accept All & Reject All Options -->
-            <div class="bulk-actions" style="display:flex; align-items:center; gap:10px; margin-left:auto; flex-wrap:wrap;">
-                <button type="button" class="btn btn-approve" id="acceptAllBtn" style="padding:8px 18px; border-radius:30px; font-weight:600; font-size:0.85rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow: 0 4px 12px rgba(27,94,32,0.25); transition:all 0.3s;">
-                    <i class="fas fa-check-double"></i> Accept All (<span id="pendingCountAccept">0</span>)
-                </button>
-                <button type="button" class="btn btn-reject" id="rejectAllBtn" style="padding:8px 18px; border-radius:30px; font-weight:600; font-size:0.85rem; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow: 0 4px 12px rgba(198,40,40,0.25); transition:all 0.3s;">
-                    <i class="fas fa-ban"></i> Reject All (<span id="pendingCountReject">0</span>)
-                </button>
-                <div class="exam-status" id="examStatusDisplay">
-                    <i class="fas fa-circle"></i> Checking...
+    <!-- Single / Bulk Approval Mode Modal -->
+    <div class="ra-modal-overlay" id="approveModal">
+        <div class="ra-modal-card">
+            <div class="ra-modal-head">
+                <h3 id="approveModalTitle">Approve Reattempt</h3>
+                <button type="button" class="shine-dt-drawer-close" onclick="closeApproveModal()">&times;</button>
+            </div>
+            <div class="ra-modal-body">
+                <div id="approveStudentBanner" style="background:#f8fafc;padding:10px 12px;border-radius:8px;border:1px solid #e2e8f0;font-weight:600;"></div>
+                <label class="ra-mode-opt selected" id="optResume" onclick="setApprovalMode('resume')">
+                    <input type="radio" name="raMode" value="resume" checked>
+                    <div>
+                        <div style="font-weight:700;color:#0f172a;">Resume Exam (Keep Responses)</div>
+                        <div style="font-size:0.75rem;color:#64748b;">Continues same attempt with previous answers and frozen timer.</div>
+                    </div>
+                </label>
+                <label class="ra-mode-opt" id="optFresh" onclick="setApprovalMode('fresh')">
+                    <input type="radio" name="raMode" value="fresh">
+                    <div>
+                        <div style="font-weight:700;color:#0f172a;">Fresh Attempt (Archive Old &amp; Restart)</div>
+                        <div style="font-size:0.75rem;color:#64748b;">Archives current attempt, increments attempt #, starts clean timer.</div>
+                    </div>
+                </label>
+                <div class="ra-fg">
+                    <label>Extra Minutes (Optional)</label>
+                    <input type="number" id="raExtraMinutes" min="0" max="180" value="0">
+                </div>
+                <div class="ra-fg">
+                    <label>Note (Optional)</label>
+                    <input type="text" id="raNote" placeholder="e.g. Lab power outage">
                 </div>
             </div>
+            <div class="ra-modal-foot">
+                <button type="button" class="shine-dt-sec-btn" onclick="closeApproveModal()">Cancel</button>
+                <button type="button" class="shine-dt-cta-btn" id="confirmApproveBtn">Confirm Approval</button>
+            </div>
         </div>
+    </div>
 
-        <!-- ─── TABLE ────────────────────────────────────────────────────── -->
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th><i class="fas fa-id-card"></i> Student ID</th>
-                        <th><i class="fas fa-user"></i> Name</th>
-                        <th><i class="fas fa-graduation-cap"></i> Class</th>
-                        <th><i class="fas fa-book"></i> Subject</th>
-                        <th><i class="fas fa-calendar-alt"></i> Requested</th>
-                        <th><i class="fas fa-flag"></i> Status</th>
-                        <th><i class="fas fa-cog"></i> Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="requestsBody"></tbody>
-            </table>
-        </div>
-
-    
-<footer class="app-global-footer" style="width:100%; text-align:center; padding:20px 10px; font-size:0.85rem; color:#666; opacity:0.85; margin-top:30px; border-top:1px solid rgba(0,0,0,0.08); box-sizing:border-box; clear:both;">
-    {{ developer_credit }}
-</footer>
-</div>
-
+    {{ datatable_scripts() }}
     <script>
-        const ROLE = '{{ role | default("admin") }}';
         const API_BASE = '{{ api_base | default("/admin") }}';
-        let examActive = false;
+        const { el, pill, avatarCell, kvGrid, ICONS } = window.ShineDataTable;
+        let selectedMode = 'resume';
+        let modalResolve = null;
 
-        function handleDashboardClick(e) {
-            if (e) e.preventDefault();
-            if (window.parent && window.parent !== window && typeof window.parent.loadTab === 'function') {
-                window.parent.loadTab('dashboard');
-                return;
-            }
-            if (ROLE === 'teacher') {
-                window.location.href = '/teacher/dashboard';
-            } else {
-                window.location.href = '/admin/dashboard';
-            }
+        function setApprovalMode(m) {
+            selectedMode = m;
+            document.getElementById('optResume').classList.toggle('selected', m === 'resume');
+            document.getElementById('optFresh').classList.toggle('selected', m === 'fresh');
+            document.querySelectorAll('input[name="raMode"]').forEach(r => { r.checked = (r.value === m); });
         }
 
-        // ─── TOAST ────────────────────────────────────────────────────────
-        function showToast(message, type = 'success') {
-            const existing = document.querySelector('.toast-message');
-            if (existing) existing.remove();
-
-            const toast = document.createElement('div');
-            toast.className = `toast-message ${type}`;
-            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
-            toast.innerHTML = `<i class="fas ${icon}"></i> ${message}`;
-            document.body.appendChild(toast);
-            setTimeout(() => toast.remove(), 3500);
+        function openApproveDialog(title, bannerText) {
+            document.getElementById('approveModalTitle').textContent = title;
+            document.getElementById('approveStudentBanner').textContent = bannerText;
+            document.getElementById('raExtraMinutes').value = '0';
+            document.getElementById('raNote').value = '';
+            setApprovalMode('resume');
+            document.getElementById('approveModal').classList.add('active');
+            return new Promise(resolve => { modalResolve = resolve; });
         }
 
-        // ─── UPDATE EXAM STATUS ──────────────────────────────────────────
-        function updateExamStatus(active) {
-            const el = document.getElementById('examStatusDisplay');
-            if (active) {
-                el.className = 'exam-status active';
-                el.innerHTML = '<i class="fas fa-circle"></i> Exam: Active';
-            } else {
-                el.className = 'exam-status inactive';
-                el.innerHTML = '<i class="fas fa-circle"></i> Exam: Inactive';
-            }
+        function closeApproveModal() {
+            document.getElementById('approveModal').classList.remove('active');
+            if (modalResolve) { modalResolve(null); modalResolve = null; }
         }
 
-        // ─── FETCH REQUESTS ──────────────────────────────────────────────
-        function fetchRequests() {
-            const status = document.getElementById('statusFilter').value;
-            fetch(`${API_BASE}/reattempt_requests/data?status=${status}`)
-                .then(res => res.json())
-                .then(data => {
-                    examActive = data.exam_is_active;
-                    updateExamStatus(examActive);
-                    renderTable(data.requests);
-                })
-                .catch(err => {
-                    console.error(err);
-                    showToast('Failed to load requests', 'error');
-                });
+        document.getElementById('confirmApproveBtn').addEventListener('click', () => {
+            const payload = {
+                mode: selectedMode,
+                extra_minutes: parseInt(document.getElementById('raExtraMinutes').value || '0', 10) || 0,
+                note: document.getElementById('raNote').value.trim(),
+            };
+            document.getElementById('approveModal').classList.remove('active');
+            if (modalResolve) { modalResolve(payload); modalResolve = null; }
+        });
+
+        function statusTone(st) {
+            const s = String(st || '').toLowerCase();
+            if (s === 'approved') return 'green';
+            if (s === 'rejected') return 'red';
+            return 'amber';
         }
 
-        // ─── RENDER TABLE ────────────────────────────────────────────────
-        let currentPendingRequests = [];
-
-        function updateBulkButtonStates() {
-            const pendingCount = currentPendingRequests.length;
-            const acceptBtn = document.getElementById('acceptAllBtn');
-            const rejectBtn = document.getElementById('rejectAllBtn');
-            const countAccept = document.getElementById('pendingCountAccept');
-            const countReject = document.getElementById('pendingCountReject');
-
-            if (countAccept) countAccept.textContent = pendingCount;
-            if (countReject) countReject.textContent = pendingCount;
-
-            if (acceptBtn) {
-                acceptBtn.disabled = (pendingCount === 0);
-                acceptBtn.style.opacity = (pendingCount === 0) ? '0.45' : '1';
-                acceptBtn.style.cursor = (pendingCount === 0) ? 'not-allowed' : 'pointer';
-            }
-            if (rejectBtn) {
-                rejectBtn.disabled = (pendingCount === 0);
-                rejectBtn.style.opacity = (pendingCount === 0) ? '0.45' : '1';
-                rejectBtn.style.cursor = (pendingCount === 0) ? 'not-allowed' : 'pointer';
-            }
-        }
-
-        function renderTable(requests) {
-            currentPendingRequests = (requests || []).filter(r => r.status === 'pending');
-            updateBulkButtonStates();
-
-            const tbody = document.getElementById('requestsBody');
-            if (!requests || requests.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="7" class="empty-state">
-                            <i class="fas fa-inbox"></i>
-                            No requests found
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
-
-            let html = '';
-            requests.forEach(req => {
-                const requestedDate = req.requested_at ? req.requested_at.split(' ')[0] : 'N/A';
-
-                let statusClass = '';
-                if (req.status === 'pending') statusClass = 'status-pending';
-                else if (req.status === 'approved') statusClass = 'status-approved';
-                else if (req.status === 'rejected') statusClass = 'status-rejected';
-
-                let actionsHtml = '';
-                if (req.status === 'pending') {
-                    actionsHtml = `
-                        <div class="action-btns">
-                            <button class="btn-sm btn-approve" data-req-id="${req.id}" data-action="approve">
-                                <i class="fas fa-check"></i> Approve
-                            </button>
-                            <button class="btn-sm btn-reject" data-req-id="${req.id}" data-action="reject">
-                                <i class="fas fa-times"></i> Reject
-                            </button>
-                        </div>
-                    `;
-                } else {
-                    actionsHtml = `<span style="color:#999;">—</span>`;
+        const raTable = window.ShineDataTable.create({
+            container: '#reattemptTableMount',
+            listId: 'reattempts',
+            mode: 'server',
+            apiUrl: '/admin/api/lists/reattempts',
+            rowPk: 'id',
+            countLabel: 'requests',
+            searchPlaceholder: 'Search student ID, name, subject, reason...',
+            refreshButton: '#dtRefreshBtn',
+            defaultSort: 'requested_at',
+            defaultDir: 'desc',
+            pollIntervalMs: 30000,
+            selectable: true,
+            filters: [
+                { key: 'status', label: 'Statuses', allLabel: 'All statuses', defaultValue: 'pending', options: [
+                    { value: 'pending', label: 'Pending' },
+                    { value: 'approved', label: 'Approved' },
+                    { value: 'rejected', label: 'Rejected' },
+                ]},
+                { key: 'class', label: 'Classes', allLabel: 'All classes', facetKey: 'classes', optionPrefix: 'Class ' },
+                { key: 'subject', label: 'Subjects', allLabel: 'All subjects', facetKey: 'subjects' },
+            ],
+            onFacets: (facets) => {
+                const badge = document.getElementById('examActiveBadge');
+                if (badge && facets.exam_is_active !== undefined) {
+                    badge.className = `shine-dt-pill ${facets.exam_is_active ? 'shine-dt-pill-green' : 'shine-dt-pill-slate'}`;
+                    badge.textContent = facets.exam_is_active ? 'Global Exam: Active' : 'Global Exam: Inactive';
                 }
+            },
+            bulkActions: [
+                {
+                    action: 'approve',
+                    label: 'Approve Selected',
+                    variant: 'success',
+                    collectParams: (cnt) => openApproveDialog(
+                        `Approve ${cnt} Request(s)`,
+                        `Choose Resume or Fresh attempt mode for all ${cnt} pending selected request(s).`
+                    ),
+                },
+                {
+                    action: 'reject',
+                    label: 'Reject Selected',
+                    variant: 'danger',
+                    confirmText: 'Reject all {count} selected pending reattempt request(s)?',
+                },
+            ],
+            columns: [
+                {
+                    key: 'student_id',
+                    label: 'Student ID',
+                    render: r => el('span', { class: 'shine-dt-mono', text: r.admission_no || r.student_id }),
+                },
+                {
+                    key: 'name',
+                    label: 'Student',
+                    sortable: true,
+                    hideable: false,
+                    render: r => avatarCell(r.name || r.student_id, `Attempt #${r.current_attempt_number || 1}`),
+                },
+                {
+                    key: 'class',
+                    label: 'Class & Subject',
+                    sortable: true,
+                    render: r => el('div', { class: 'shine-dt-wrap-cell', style: 'max-width:165px;' }, [
+                        pill(`Class ${r.class || '—'}${r.section ? ' · ' + r.section : ''}`, 'indigo'),
+                        el('span', { class: 'shine-dt-subtext', text: r.subject || '—' }),
+                    ]),
+                },
+                {
+                    key: 'submission_reason',
+                    label: 'Reason',
+                    render: r => el('div', { class: 'shine-dt-wrap-cell', style: 'max-width:165px;', text: r.submission_reason || 'manual' }),
+                },
+                {
+                    key: 'answered_count',
+                    label: 'Saved Qs',
+                    sortable: true,
+                    render: r => pill(`${r.answered_count || 0} saved`, 'teal'),
+                },
+                {
+                    key: 'requested_at',
+                    label: 'Requested',
+                    sortable: true,
+                    render: r => el('span', { class: 'shine-dt-subtext', text: String(r.requested_at || '—').slice(0, 16) }),
+                },
+                {
+                    key: 'status',
+                    label: 'Status',
+                    sortable: true,
+                    render: r => pill(String(r.status || 'pending').toUpperCase(), statusTone(r.status)),
+                },
+                {
+                    key: 'actions',
+                    label: 'Action',
+                    align: 'right',
+                    hideable: false,
+                    render: (r) => {
+                        if ((r.status || '').toLowerCase() !== 'pending') return [];
+                        return [
+                            el('button', {
+                                type: 'button',
+                                class: 'shine-dt-row-btn success',
+                                title: 'Approve request',
+                                onClick: (e) => { e.stopPropagation(); approveSingle(r); },
+                            }, [ICONS.check(), 'Approve']),
+                            el('button', {
+                                type: 'button',
+                                class: 'shine-dt-row-btn danger',
+                                title: 'Reject request',
+                                onClick: (e) => { e.stopPropagation(); rejectSingle(r); },
+                            }, [ICONS.close(), 'Reject']),
+                        ];
+                    },
+                },
+            ],
+            detailTitle: (r) => r ? `${r.name || r.student_id} — History` : 'Attempt History',
+            renderDetail: (data, drawer) => {
+                const req = data.record || {};
+                drawer.titleEl.textContent = `${req.name || req.student_id} — Reattempt`;
+                drawer.bodyEl.appendChild(kvGrid([
+                    ['Student ID', req.student_id],
+                    ['Class & Subject', `${req.class || '—'} · ${req.subject || '—'}`],
+                    ['Status', String(req.status || '').toUpperCase()],
+                    ['Reason', req.submission_reason || 'manual'],
+                    ['Saved Answers', req.answered_count || 0],
+                    ['Frozen Time (s)', req.frozen_remaining_seconds],
+                    ['Approval Mode', req.approval_mode],
+                    ['Note', req.admin_note],
+                ]));
 
-                html += `
-                    <tr data-request-id="${req.id}">
-                        <td><strong>${req.student_id}</strong></td>
-                        <td>${req.name}</td>
-                        <td>${req.class}</td>
-                        <td>${req.subject}</td>
-                        <td>${requestedDate}</td>
-                        <td><span class="status-badge ${statusClass}">${req.status}</span></td>
-                        <td>${actionsHtml}</td>
-                    </tr>
-                `;
+                const events = data.events || [];
+                const evBox = el('div', { class: 'shine-dt-section-box' }, [
+                    el('h4', { class: 'shine-dt-section-title', text: `Lifecycle Events (${events.length})` }),
+                    events.length
+                        ? el('div', { class: 'shine-dt-drawer-list' }, events.slice(0, 12).map(ev =>
+                            el('div', { class: 'shine-dt-drawer-item' }, [
+                                el('div', null, [
+                                    el('div', { style: 'font-weight:600;', text: ev.event_type }),
+                                    el('div', { class: 'shine-dt-subtext', text: ev.details || ev.actor || '' }),
+                                ]),
+                                el('span', { class: 'shine-dt-subtext', text: String(ev.created_at || '').slice(0, 16) }),
+                            ])
+                        ))
+                        : el('div', { style: 'color:#94a3b8;', text: 'No lifecycle events recorded.' }),
+                ]);
+                drawer.bodyEl.appendChild(evBox);
+
+                const archives = data.archives || [];
+                const arcBox = el('div', { class: 'shine-dt-section-box' }, [
+                    el('h4', { class: 'shine-dt-section-title', text: `Archived Attempts (${archives.length})` }),
+                    archives.length
+                        ? el('div', { class: 'shine-dt-drawer-list' }, archives.map(a =>
+                            el('div', { class: 'shine-dt-drawer-item' }, [
+                                el('div', null, [
+                                    el('div', { style: 'font-weight:600;', text: `Attempt #${a.attempt_number}` }),
+                                    el('div', { class: 'shine-dt-subtext', text: `${a.archived_at || ''} · ${a.submission_reason || ''}` }),
+                                ]),
+                                pill(`${a.score || 0}/${a.total_questions || 0}`, 'slate'),
+                            ])
+                        ))
+                        : el('div', { style: 'color:#94a3b8;', text: 'No prior archived attempts.' }),
+                ]);
+                drawer.bodyEl.appendChild(arcBox);
+
+                if ((req.status || '').toLowerCase() === 'pending') {
+                    drawer.footEl.appendChild(el('button', {
+                        type: 'button',
+                        class: 'shine-dt-sec-btn',
+                        text: 'Reject',
+                        onClick: async () => { drawer.close(); await rejectSingle(req); },
+                    }));
+                    drawer.footEl.appendChild(el('button', {
+                        type: 'button',
+                        class: 'shine-dt-cta-btn',
+                        text: 'Approve',
+                        onClick: async () => { drawer.close(); await approveSingle(req); },
+                    }));
+                }
+            },
+        });
+
+        async function approveSingle(r) {
+            const params = await openApproveDialog(
+                'Approve Reattempt',
+                `${r.name || r.student_id} · Class ${r.class} · ${r.subject} (${r.answered_count || 0} saved)`
+            );
+            if (!params) return;
+            const res = await fetch(`${API_BASE}/reattempt_request/${r.id}/approve`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(params),
             });
+            const data = await res.json();
+            window.ShineDataTable.toast(data.message || 'Approved.', res.ok ? 'success' : 'error');
+            raTable.reload();
+        }
 
-            tbody.innerHTML = html;
-
-            // Attach event listeners
-            document.querySelectorAll('.btn-approve, .btn-reject').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const reqId = this.dataset.reqId;
-                    const action = this.dataset.action;
-                    handleAction(reqId, action, this.closest('tr'));
-                });
+        async function rejectSingle(r) {
+            const ok = await window.ShineDataTable.confirm({
+                title: 'Reject Reattempt?',
+                message: `Reject reattempt request from ${r.name || r.student_id}?`,
+                confirmLabel: 'Reject Request',
+                variant: 'danger',
             });
+            if (!ok) return;
+            const res = await fetch(`${API_BASE}/reattempt_request/${r.id}/reject`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ note: '' }),
+            });
+            const data = await res.json();
+            window.ShineDataTable.toast(data.message || 'Rejected.', res.ok ? 'success' : 'error');
+            raTable.reload();
         }
-
-        // ─── HANDLE ACTION ───────────────────────────────────────────────
-        async function handleAction(reqId, action, rowElement) {
-            if (!examActive && action === 'approve') {
-                showToast('Cannot approve while exam is inactive. Start the exam first.', 'error');
-                return;
-            }
-
-            const note = prompt(`Add a note (optional) for ${action}:`);
-            try {
-                const res = await fetch(`${API_BASE}/reattempt_request/${reqId}/${action}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ note: note || '' })
-                });
-                const data = await res.json();
-
-                if (data.status === 'success') {
-                    showToast(`Request ${action}ed successfully`, 'success');
-
-                    if (rowElement) {
-                        rowElement.remove();
-                        const tbody = document.getElementById('requestsBody');
-                        if (tbody.children.length === 0) {
-                            tbody.innerHTML = `
-                                <tr>
-                                    <td colspan="7" class="empty-state">
-                                        <i class="fas fa-inbox"></i>
-                                        No requests found
-                                    </td>
-                                </tr>
-                            `;
-                        }
-                    }
-
-                    // Refresh data
-                    fetchRequests();
-                } else {
-                    showToast(data.message || 'Action failed', 'error');
-                }
-            } catch (err) {
-                showToast('Network error. Please try again.', 'error');
-            }
-        }
-
-        // ─── HANDLE BULK ACTION ─────────────────────────────────────────
-        async function handleBulkAction(action) {
-            if (!currentPendingRequests || currentPendingRequests.length === 0) {
-                showToast('No pending requests to process.', 'error');
-                return;
-            }
-
-            if (!examActive && action === 'approve') {
-                showToast('Cannot approve while exam is inactive. Start the exam first.', 'error');
-                return;
-            }
-
-            const count = currentPendingRequests.length;
-            const actionLabel = action === 'approve' ? 'ACCEPT (Approve)' : 'REJECT';
-            if (!confirm(`Are you sure you want to ${actionLabel} all ${count} pending reattempt request(s)?`)) {
-                return;
-            }
-
-            const note = prompt(`Add a note for all requests (optional):`);
-            const reqIds = currentPendingRequests.map(r => r.id);
-
-            const acceptBtn = document.getElementById('acceptAllBtn');
-            const rejectBtn = document.getElementById('rejectAllBtn');
-            if (acceptBtn) acceptBtn.disabled = true;
-            if (rejectBtn) rejectBtn.disabled = true;
-
-            try {
-                const res = await fetch(`${API_BASE}/reattempt_requests/bulk_action`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: action, note: note || '', request_ids: reqIds })
-                });
-                const data = await res.json();
-                if (data.status === 'success') {
-                    showToast(data.message || `Successfully ${action}ed ${count} requests`, 'success');
-                    fetchRequests();
-                } else {
-                    showToast(data.message || 'Bulk action failed', 'error');
-                    updateBulkButtonStates();
-                }
-            } catch (e) {
-                showToast('Network error during bulk action. Please try again.', 'error');
-                updateBulkButtonStates();
-            }
-        }
-
-        // ─── EVENT LISTENERS ─────────────────────────────────────────────
-        document.getElementById('applyFilterBtn').addEventListener('click', fetchRequests);
-        document.getElementById('refreshBtn').addEventListener('click', fetchRequests);
-        document.getElementById('acceptAllBtn').addEventListener('click', () => handleBulkAction('approve'));
-        document.getElementById('rejectAllBtn').addEventListener('click', () => handleBulkAction('reject'));
-
-        // Auto-refresh every 30 seconds
-        setInterval(fetchRequests, 30000);
-
-        // Initial load
-        fetchRequests();
     </script>
-
 </body>
 </html>
+{% endif %}

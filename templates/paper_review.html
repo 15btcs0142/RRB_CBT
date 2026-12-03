@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ paper.filename }} — Review &amp; Print Question Paper</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- MathJax for TeX/LaTeX formulas -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #3730a3;
+            --primary-light: #e0e7ff;
+            --secondary: #0d9488;
+            --dark: #0f172a;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --radius-lg: 14px;
+            --radius-md: 8px;
+            --radius-sm: 6px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #f1f5f9;
+            color: var(--text-main);
+            line-height: 1.5;
+            font-size: 14px;
+            padding-bottom: 60px;
+        }
+
+        /* ─── STICKY ACTION TOOLBAR (SCREEN ONLY) ────────────────────────── */
+        .action-toolbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(12px);
+            color: #ffffff;
+            padding: 10px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.22);
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-title {
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #fff;
+        }
+
+        .pill-badge {
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: #a5b4fc;
+        }
+
+        .toolbar-center {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.08);
+            padding: 4px 14px;
+            border-radius: 30px;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .switch-label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            user-select: none;
+        }
+
+        .switch-toggle {
+            position: relative;
+            display: inline-block;
+            width: 42px;
+            height: 22px;
+        }
+        .switch-toggle input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; inset: 0;
+            background-color: #64748b;
+            transition: .25s;
+            border-radius: 24px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 16px; width: 16px;
+            left: 3px; bottom: 3px;
+            background-color: white;
+            transition: .25s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: #10b981; }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        .toolbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-tb {
+            border: none;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+        .btn-tb:hover { transform: translateY(-1px); }
+
+        .btn-print-qp {
+            background: #ffffff;
+            color: #0f172a;
+        }
+        .btn-print-qp:hover { background: #f8fafc; color: #4f46e5; }
+
+        .btn-print-key {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #ffffff;
+        }
+        .btn-print-key:hover { box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4); }
+
+        .btn-pdf {
+            background: rgba(255,255,255,0.15);
+            color: #ffffff;
+            border: 1px solid rgba(255,255,255,0.25);
+        }
+        .btn-pdf:hover { background: rgba(255,255,255,0.25); }
+
+        /* ─── PAPER SHEET CONTAINER (A4 LOOK ON SCREEN) ──────────────────── */
+        .paper-wrapper {
+            max-width: 900px;
+            margin: 20px auto 0 auto;
+            padding: 0 14px;
+        }
+
+        .paper-sheet {
+            background: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+            border: 1px solid var(--border);
+            padding: 32px 38px;
+            position: relative;
+        }
+
+        /* ─── SCHOOL HEADER ──────────────────────────────────────────────── */
+        .school-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            border-bottom: 2px solid #1e293b;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .school-logo {
+            max-height: 55px;
+            max-width: 140px;
+            object-fit: contain;
+        }
+
+        .school-header-text {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .school-name {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: -0.01em;
+            line-height: 1.2;
+        }
+
+        .exam-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #334155;
+            margin-top: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        /* ─── META INFO GRID ─────────────────────────────────────────────── */
+        .meta-grid {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 12px;
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 6px;
+            overflow: hidden;
+            font-size: 0.85rem;
+        }
+        .meta-grid td {
+            padding: 5px 12px;
+            border: 1px solid #cbd5e1;
+        }
+        .meta-grid strong {
+            color: #0f172a;
+        }
+
+        .instructions-box {
+            font-size: 0.8rem;
+            color: #475569;
+            background: #fff;
+            padding: 8px 12px;
+            border-left: 3px solid var(--primary);
+            border-radius: 4px;
+            margin-bottom: 16px;
+            line-height: 1.4;
+        }
+
+        /* ─── SECTION STYLING ────────────────────────────────────────────── */
+        .section-header {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            color: #ffffff;
+            padding: 6px 14px;
+            border-radius: 5px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 20px 0 10px 0;
+            letter-spacing: 0.02em;
+        }
+        .section-header .sec-marks {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+
+        /* ─── QUESTION CARDS (SCREEN VIEW) ───────────────────────────────── */
+        .q-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            background: #ffffff;
+            transition: all 0.2s ease;
+            position: relative;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+        .q-card:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+        }
+
+        .q-top-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        .q-number-pill {
+            font-weight: 800;
+            color: #0f172a;
+            font-size: 0.92rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .q-type-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+        .badge-mcq { background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; }
+        .badge-tf { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+        .badge-fb { background: #ccfbf1; color: #115e59; border: 1px solid #99f6e4; }
+        .badge-ow { background: #ffedd5; color: #9a3412; border: 1px solid #fed7aa; }
+
+        .btn-edit-q {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            padding: 3px 9px;
+            border-radius: 5px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+        .btn-edit-q:hover {
+            background: #4f46e5;
+            color: #ffffff;
+            border-color: #4f46e5;
+        }
+
+        .q-statement {
+            font-size: 0.94rem;
+            font-weight: 600;
+            color: #0f172a;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .q-image-box {
+            text-align: left;
+            margin: 6px 0;
+        }
+        .q-image-box img {
+            max-height: 140px;
+            max-width: 100%;
+            border-radius: 5px;
+            border: 1px solid #cbd5e1;
+            object-fit: contain;
+        }
+
+        /* ─── MCQ OPTIONS LIST (SCREEN) ─────────────────────────────────── */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 12px;
+            margin-top: 6px;
+        }
+        @media(max-width: 640px) {
+            .options-grid { grid-template-columns: 1fr; }
+        }
+
+        .opt-box {
+            padding: 6px 10px;
+            border-radius: 5px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.88rem;
+            color: #334155;
+            transition: all 0.15s;
+        }
+
+        .opt-letter {
+            font-weight: 700;
+            color: #64748b;
+            margin-right: 6px;
+        }
+
+        /* Highlight correct option ONLY in Answer Mode */
+        body.show-answers .opt-box.is-correct {
+            border-color: #10b981;
+            background: #ecfdf5;
+            color: #065f46;
+            font-weight: 700;
+        }
+        body.show-answers .opt-box.is-correct .opt-letter {
+            color: #059669;
+        }
+        .correct-check {
+            display: none;
+            color: #059669;
+            font-size: 0.82rem;
+        }
+        body.show-answers .opt-box.is-correct .correct-check {
+            display: inline-block;
+        }
+
+        /* When show-answers is OFF (Student View) on screen */
+        body:not(.show-answers) .opt-box {
+            border-color: #e2e8f0;
+            background: #ffffff;
+            color: #1e293b;
+            font-weight: normal;
+        }
+        body:not(.show-answers) .correct-check {
+            display: none !important;
+        }
+
+        /* ─── ANSWER DISPLAY BOXES ───────────────────────────────────────── */
+        .ans-reveal-box {
+            display: none;
+            margin-top: 8px;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            line-height: 1.45;
+        }
+        body.show-answers .ans-reveal-box {
+            display: block;
+        }
+
+        .ans-box-mcq {
+            background: #ecfdf5;
+            border: 1.5px solid #a7f3d0;
+            color: #065f46;
+        }
+
+        .ans-box-tf {
+            background: #fefce8;
+            border: 1.5px solid #fef08a;
+            color: #854d0e;
+        }
+
+        .ans-box-fb {
+            background: #f0fdf4;
+            border: 1.5px solid #bbf7d0;
+            color: #166534;
+        }
+
+        .ans-box-ow {
+            background: #fff7ed;
+            border: 1.5px solid #fed7aa;
+            color: #9a3412;
+        }
+
+        .ans-highlight {
+            font-weight: 800;
+            font-size: 0.95rem;
+            margin-left: 4px;
+        }
+
+        .alt-list {
+            margin-top: 4px;
+            font-size: 0.78rem;
+            color: #475569;
+            padding-top: 4px;
+            border-top: 1px dashed rgba(0,0,0,0.1);
+        }
+        .alt-chip {
+            display: inline-block;
+            background: rgba(255,255,255,0.85);
+            border: 1px solid rgba(0,0,0,0.15);
+            padding: 1px 6px;
+            border-radius: 4px;
+            margin: 2px 4px 2px 0;
+            font-weight: 600;
+        }
+
+        /* Student Answer Line when NOT in Answer Mode */
+        .student-write-line {
+            display: block;
+            margin-top: 8px;
+            border-bottom: 1px dotted #94a3b8;
+            height: 20px;
+            width: 100%;
+            font-size: 0.82rem;
+            color: #64748b;
+        }
+        body.show-answers .student-write-line {
+            display: none !important;
+        }
+
+        /* ─── QUICK EDIT MODAL (POPUP) ───────────────────────────────────── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 99999;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #ffffff;
+            border-radius: 12px;
+            max-width: 650px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            padding: 14px 20px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+        }
+        .modal-header h3 {
+            font-size: 1rem;
+            color: #0f172a;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-modal-close {
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            color: #64748b;
+            cursor: pointer;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+        .btn-modal-close:hover { color: #ef4444; }
+
+        .modal-body {
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .fg {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .fg label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #475569;
+            text-transform: uppercase;
+        }
+        .fg input, .fg select, .fg textarea {
+            padding: 7px 10px;
+            border-radius: 6px;
+            border: 1.5px solid #cbd5e1;
+            font-family: inherit;
+            font-size: 0.9rem;
+            color: #0f172a;
+            transition: border-color 0.2s;
+        }
+        .fg input:focus, .fg select:focus, .fg textarea:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .modal-footer {
+            padding: 12px 20px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+        }
+
+        .btn-m-save {
+            background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+            color: #fff;
+            padding: 7px 18px;
+            border-radius: 20px;
+            border: none;
+            font-weight: 700;
+            font-size: 0.82rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-m-save:hover { opacity: 0.95; transform: translateY(-1px); }
+
+        .btn-m-cancel {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #475569;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.82rem;
+            cursor: pointer;
+        }
+
+        /* ─── TOAST NOTIFICATION ─────────────────────────────────────────── */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 10px 18px;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+            font-size: 0.85rem;
+            font-weight: 600;
+            z-index: 100000;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+        .toast.success { background: #065f46; border-left: 4px solid #10b981; }
+        .toast.error { background: #991b1b; border-left: 4px solid #ef4444; }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           PRINT MEDIA STYLES (A4 SHEET MAX SPACE UTILIZATION)
+           ═══════════════════════════════════════════════════════════════════ */
+        @page {
+            size: A4 portrait;
+            margin: 10mm 11mm 12mm 11mm;
+            @bottom-center {
+                content: "Page " counter(page) " of " counter(pages);
+                font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+                font-size: 7.5pt;
+                color: #64748b;
+            }
+        }
+
+        @media print {
+            html, body {
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif !important;
+                font-size: 8.8pt !important;
+                line-height: 1.32 !important;
+                color: #1e293b !important;
+                width: 100% !important;
+            }
+
+            .action-toolbar, .no-print, .btn-edit-q, .modal-overlay, .toast {
+                display: none !important;
+            }
+
+            .paper-wrapper {
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+            }
+
+            .paper-sheet {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+                background: #ffffff !important;
+            }
+
+            /* Header matching Image 2 */
+            .school-header {
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                gap: 12px !important;
+                border-bottom: 1.8pt solid #1e293b !important;
+                padding-bottom: 6px !important;
+                margin-bottom: 8px !important;
+                text-align: center !important;
+            }
+
+            .school-logo {
+                max-height: 44px !important;
+                max-width: 120px !important;
+                margin-bottom: 0 !important;
+                object-fit: contain !important;
+            }
+
+            .school-header-text {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+            }
+
+            .school-name {
+                font-size: 13.5pt !important;
+                font-weight: 800 !important;
+                color: #0f172a !important;
+                line-height: 1.18 !important;
+                margin: 0 !important;
+                letter-spacing: -0.01em !important;
+            }
+
+            .exam-title {
+                font-size: 8.2pt !important;
+                font-weight: 700 !important;
+                color: #334155 !important;
+                margin-top: 2px !important;
+                text-transform: uppercase !important;
+                letter-spacing: 0.04em !important;
+            }
+
+            /* Meta Info Grid matching Image 2 */
+            .meta-grid {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                margin-bottom: 8px !important;
+                background: #f8fafc !important;
+                border: 0.9pt solid #cbd5e1 !important;
+                border-radius: 4px !important;
+                font-size: 7.8pt !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .meta-grid td {
+                padding: 3.5px 8px !important;
+                border: 0.6pt solid #cbd5e1 !important;
+                line-height: 1.25 !important;
+                color: #1e293b !important;
+            }
+
+            .meta-grid strong {
+                color: #0f172a !important;
+                font-weight: 700 !important;
+            }
+
+            /* Instructions */
+            .instructions-box {
+                font-size: 7.5pt !important;
+                line-height: 1.3 !important;
+                color: #475569 !important;
+                background: #ffffff !important;
+                padding: 4px 9px !important;
+                border-left: 2.5pt solid #4f46e5 !important;
+                border-radius: 2px !important;
+                margin-bottom: 9px !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            /* Dark Navy Section Headers matching Image 2 */
+            .section-header {
+                background: #1e293b !important;
+                color: #ffffff !important;
+                padding: 4.5px 10px !important;
+                border-radius: 4px !important;
+                font-weight: 800 !important;
+                font-size: 8.4pt !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                margin: 10px 0 6px 0 !important;
+                letter-spacing: 0.02em !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                page-break-after: avoid !important;
+                break-after: avoid !important;
+            }
+
+            .section-header .sec-marks {
+                font-size: 7.4pt !important;
+                font-weight: 600 !important;
+                color: #cbd5e1 !important;
+            }
+
+            /* Crisp Rounded Question Cards matching Image 2 */
+            .q-card {
+                border: 0.75pt solid #cbd5e1 !important;
+                border-radius: 6px !important;
+                padding: 7px 11px !important;
+                margin-bottom: 6px !important;
+                background: #ffffff !important;
+                box-shadow: none !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .q-top-row {
+                display: flex !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                gap: 6px !important;
+                margin-bottom: 3px !important;
+            }
+
+            .q-number-pill {
+                font-weight: 800 !important;
+                color: #0f172a !important;
+                font-size: 8.8pt !important;
+            }
+
+            .q-type-badge {
+                font-size: 6.6pt !important;
+                font-weight: 700 !important;
+                padding: 1px 5px !important;
+                border-radius: 3px !important;
+                text-transform: uppercase !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .q-statement {
+                font-size: 8.8pt !important;
+                font-weight: 600 !important;
+                color: #0f172a !important;
+                line-height: 1.35 !important;
+                margin-bottom: 5px !important;
+            }
+
+            .q-image-box {
+                margin: 4px 0 !important;
+                text-align: left !important;
+            }
+
+            .q-image-box img {
+                max-height: 95px !important;
+                max-width: 220px !important;
+                border-radius: 4px !important;
+                border: 0.6pt solid #cbd5e1 !important;
+                object-fit: contain !important;
+            }
+
+            /* Compact 2x2 Options Grid matching Image 2 */
+            .options-grid {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr !important;
+                gap: 4px 10px !important;
+                margin-top: 4px !important;
+            }
+
+            .opt-box {
+                padding: 4px 8px !important;
+                border-radius: 4px !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                gap: 5px !important;
+                font-size: 8.2pt !important;
+                line-height: 1.25 !important;
+                min-height: 22px !important;
+                box-sizing: border-box !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .opt-letter {
+                font-weight: 700 !important;
+                color: #64748b !important;
+                margin-right: 4px !important;
+                font-size: 8.2pt !important;
+            }
+
+            /* ─── 1. STUDENT PRINT MODE (Neutral options, ZERO GREEN, NO ANSWERS) ─── */
+            body:not(.show-answers) .opt-box,
+            body.print-student-copy .opt-box,
+            body:not(.show-answers) .opt-box.is-correct,
+            body.print-student-copy .opt-box.is-correct {
+                background: #f8fafc !important;
+                border: 0.6pt solid #cbd5e1 !important;
+                color: #1e293b !important;
+                font-weight: normal !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            body:not(.show-answers) .opt-box .opt-letter,
+            body.print-student-copy .opt-box .opt-letter,
+            body:not(.show-answers) .opt-box.is-correct .opt-letter,
+            body.print-student-copy .opt-box.is-correct .opt-letter {
+                color: #475569 !important;
+                font-weight: 700 !important;
+            }
+
+            body:not(.show-answers) .correct-check,
+            body.print-student-copy .correct-check {
+                display: none !important;
+            }
+
+            body:not(.show-answers) .ans-reveal-box,
+            body.print-student-copy .ans-reveal-box {
+                display: none !important;
+            }
+
+            body:not(.show-answers) .student-write-line,
+            body.print-student-copy .student-write-line {
+                display: block !important;
+                height: 14px !important;
+                margin-top: 2px !important;
+                border-bottom: 0.5pt dotted #64748b !important;
+                font-size: 7.5pt !important;
+                line-height: 14px !important;
+                color: #475569 !important;
+            }
+
+            /* ─── 2. TEACHER KEY PRINT MODE (ONLY when show-answers & NOT print-student-copy) ─── */
+            body.show-answers:not(.print-student-copy) .opt-box.is-correct {
+                background: #ecfdf5 !important;
+                border: 1pt solid #10b981 !important;
+                color: #065f46 !important;
+                font-weight: 700 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            body.show-answers:not(.print-student-copy) .opt-box.is-correct .opt-letter {
+                color: #059669 !important;
+                font-weight: 800 !important;
+            }
+
+            body.show-answers:not(.print-student-copy) .opt-box.is-correct .correct-check {
+                display: inline-block !important;
+                color: #059669 !important;
+                font-size: 7.5pt !important;
+                margin-left: auto !important;
+            }
+
+            body.show-answers:not(.print-student-copy) .ans-reveal-box {
+                display: block !important;
+                margin-top: 5px !important;
+                padding: 4px 8px !important;
+                border-radius: 4px !important;
+                font-size: 8pt !important;
+                line-height: 1.3 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            body.show-answers:not(.print-student-copy) .ans-highlight {
+                font-size: 8pt !important;
+                font-weight: 800 !important;
+            }
+
+            body.show-answers:not(.print-student-copy) .alt-list {
+                margin-top: 2px !important;
+                font-size: 7pt !important;
+                padding-top: 1px !important;
+            }
+
+            body.show-answers:not(.print-student-copy) .alt-chip {
+                display: inline-block !important;
+                padding: 0 4px !important;
+                font-size: 7pt !important;
+                margin: 1px 2px 1px 0 !important;
+            }
+
+            body.show-answers:not(.print-student-copy) .student-write-line {
+                display: none !important;
+            }
+        }
+    </style>
+    {{ theme_style_tag|safe }}
+</head>
+<body class="{% if with_answers is defined and not with_answers %}print-student-copy{% else %}show-answers{% endif %}">
+
+    <!-- ═══ TOP STICKY TOOLBAR (ACTION BAR) ═══ -->
+    {% set _qp_default = url_for('paper_download_pdf_route', paper_id=paper.id) ~ '?with_answers=0' if paper.id else url_for('paper_download_pdf_route_params', **{'class': paper.class, 'section': paper.section or '', 'subject': paper.subject, 'test_no': paper.test_no or '', 'chapter': paper_chapter or '', 'board': paper.board or 'CBSE', 'with_answers': '0'}) %}
+    {% set _key_default = url_for('paper_download_pdf_route', paper_id=paper.id) ~ '?with_answers=1' if paper.id else url_for('paper_download_pdf_route_params', **{'class': paper.class, 'section': paper.section or '', 'subject': paper.subject, 'test_no': paper.test_no or '', 'chapter': paper_chapter or '', 'board': paper.board or 'CBSE', 'with_answers': '1'}) %}
+    {% set qp_href = pdf_qp_url if pdf_qp_url is defined and pdf_qp_url else _qp_default %}
+    {% set key_href = pdf_key_url if pdf_key_url is defined and pdf_key_url else _key_default %}
+    <div class="action-toolbar no-print">
+        <div class="toolbar-left">
+            <a href="#" onclick="if(window.opener || window.history.length<=1){window.close();}else{window.history.back();}return false;" class="btn-tb" style="background:rgba(255,255,255,0.1);color:#fff;" title="Back / Close Tab">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+            <div class="toolbar-title">
+                <i class="fas fa-file-invoice"></i> {{ paper.filename or (paper.class ~ '_' ~ paper.subject ~ '_' ~ (paper.test_no or 'Paper')) }}
+            </div>
+            <span class="pill-badge"><i class="fas fa-graduation-cap"></i> Class {{ paper.class }}{{ paper.section }}</span>
+            <span class="pill-badge"><i class="fas fa-book"></i> {{ paper.subject }}</span>
+            <span class="pill-badge"><i class="fas fa-hashtag"></i> {{ paper.test_no or 'All' }}</span>
+            <span class="pill-badge" style="background:#10b981;color:#fff;"><i class="fas fa-circle-question"></i> {{ questions | length }} Questions</span>
+        </div>
+
+        <div class="toolbar-center">
+            <label class="switch-label">
+                <i class="fas fa-eye"></i> Show Answers &amp; Solutions:
+                <div class="switch-toggle">
+                    <input type="checkbox" id="toggleAnswers" {% if with_answers is not defined or with_answers %}checked{% endif %} onchange="toggleAnswersMode(this.checked)">
+                    <span class="slider"></span>
+                </div>
+            </label>
+        </div>
+
+        <div class="toolbar-actions">
+            <button class="btn-tb btn-print-qp" onclick="printStudentQP()" title="Print student copy (questions only, zero green, no answers)">
+                <i class="fas fa-print"></i> Print QP (Student)
+            </button>
+            <button class="btn-tb btn-print-key" onclick="printTeacherKey()" title="Print complete solution key with all answers">
+                <i class="fas fa-key"></i> Print with Answers
+            </button>
+            <a href="{{ qp_href }}" class="btn-tb btn-pdf" title="Download Student Question Paper PDF">
+                <i class="fas fa-file-pdf"></i> PDF (QP)
+            </a>
+            <a href="{{ key_href }}" class="btn-tb btn-pdf" style="background:#0d9488;" title="Download Teacher Solution Key PDF">
+                <i class="fas fa-file-pdf"></i> PDF (Key)
+            </a>
+        </div>
+    </div>
+
+    <!-- ═══ PAPER SHEET (PRINTABLE CONTAINER) ═══ -->
+    <div class="paper-wrapper">
+        <div class="paper-sheet" id="paperPrintArea">
+            
+            <!-- School Header -->
+            <div class="school-header">
+                {% if logo_base64 %}
+                <img src="{{ logo_base64 }}" class="school-logo" alt="School Logo">
+                {% elif logo_path %}
+                <img src="{{ url_for('static', filename=logo_path) }}" class="school-logo" alt="School Logo">
+                {% endif %}
+                <div class="school-header-text">
+                    <h1 class="school-name">{{ school_name }}</h1>
+                    <div class="exam-title">Computer Based Test / Periodic Assessment &bull; {{ paper.board or 'CBSE' }}</div>
+                </div>
+            </div>
+
+            <!-- Meta Grid -->
+            <table class="meta-grid">
+                <tr>
+                    <td><strong>Class &amp; Section:</strong> Class {{ paper.class }}{{ paper.section }}</td>
+                    <td><strong>Subject:</strong> {{ paper.subject }}</td>
+                    <td><strong>Test No / Paper:</strong> {{ paper.test_no }}</td>
+                </tr>
+                <tr>
+                    <td><strong>Chapter / Topic:</strong> {{ paper_chapter }}</td>
+                    <td><strong>Total Questions:</strong> {{ questions | length }}</td>
+                    <td><strong>Total Marks:</strong> {{ total_marks }} M</td>
+                </tr>
+                <tr>
+                    <td><strong>Date:</strong> {{ exam_date }}</td>
+                    <td><strong>Time Allowed:</strong> {{ time_allowed or '60 Minutes' }}</td>
+                    <td><strong>Teacher / Evaluator:</strong> {{ paper.teacher_name or 'Faculty' }}</td>
+                </tr>
+            </table>
+
+            <!-- General Instructions -->
+            <div class="instructions-box">
+                <strong>General Instructions:</strong><br>
+                1. Read all questions carefully before answering.<br>
+                2. All questions are compulsory. Marks for each question are indicated against it.<br>
+                3. For objective and one-word questions, write clear, legible responses in the spaces provided.
+            </div>
+
+            <!-- ─── SECTIONS & QUESTIONS ─── -->
+
+            {# 1. SECTION A : MULTIPLE CHOICE QUESTIONS #}
+            {% if grouped_questions.mcq %}
+            <div class="section-header">
+                <span><i class="fas fa-list-check"></i> SECTION A — MULTIPLE CHOICE QUESTIONS</span>
+                <span class="sec-marks">{{ grouped_questions.mcq | length }} Questions &bull; 1 Mark Each</span>
+            </div>
+            {% for q in grouped_questions.mcq %}
+            <div class="q-card" id="q-card-{{ q.id }}">
+                <div class="q-top-row">
+                    <span class="q-number-pill">
+                        Q{{ loop.index }}.
+                        <span class="q-type-badge badge-mcq">MCQ</span>
+                    </span>
+                    <button class="btn-edit-q no-print" onclick="openEditModal({{ q.id }})">
+                        <i class="fas fa-pen-to-square"></i> Edit
+                    </button>
+                </div>
+
+                <div class="q-statement" id="q-text-{{ q.id }}">{{ q.question }}</div>
+
+                {% if q.image_path %}
+                <div class="q-image-box" id="q-img-box-{{ q.id }}">
+                    <img src="{{ url_for('static', filename=q.image_path) }}" alt="Diagram">
+                </div>
+                {% else %}
+                <div class="q-image-box" id="q-img-box-{{ q.id }}" style="display:none;"></div>
+                {% endif %}
+
+                <!-- Options -->
+                {% set cor_raw = (q.correct_answer or '').strip() %}
+                {% set cor_upper = cor_raw.upper().replace('OPTION_', '').replace('OPTION ', '').strip() %}
+                {% set is_a = cor_upper == 'A' or (q.option_a and cor_raw|lower == q.option_a.strip()|lower) %}
+                {% set is_b = cor_upper == 'B' or (q.option_b and cor_raw|lower == q.option_b.strip()|lower) %}
+                {% set is_c = cor_upper == 'C' or (q.option_c and cor_raw|lower == q.option_c.strip()|lower) %}
+                {% set is_d = cor_upper == 'D' or (q.option_d and cor_raw|lower == q.option_d.strip()|lower) %}
+
+                <div class="options-grid" id="q-options-{{ q.id }}">
+                    <div class="opt-box {% if is_a %}is-correct{% endif %}">
+                        <div style="display:flex;flex-direction:column;gap:3px;flex:1;">
+                            <span><span class="opt-letter">(a)</span> <span id="opt-a-text-{{ q.id }}">{{ q.option_a or '—' }}</span></span>
+                            <div class="opt-img-thumb" id="opt-a-img-{{ q.id }}" style="margin-top:3px;{% if not q.option_a_image %}display:none;{% endif %}">
+                                {% if q.option_a_image %}
+                                <a href="{{ url_for('static', filename=q.option_a_image) }}" target="_blank">
+                                    <img src="{{ url_for('static', filename=q.option_a_image) }}" alt="Option A" style="max-height:80px;max-width:100%;border-radius:4px;border:1px solid #cbd5e1;object-fit:contain;background:#fff;">
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <span class="correct-check" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.2 14.2L6.5 11.9l1.4-1.4 2.9 2.9 5.9-5.9 1.4 1.4-7.3 7.3z"/></svg></span>
+                    </div>
+                    <div class="opt-box {% if is_b %}is-correct{% endif %}">
+                        <div style="display:flex;flex-direction:column;gap:3px;flex:1;">
+                            <span><span class="opt-letter">(b)</span> <span id="opt-b-text-{{ q.id }}">{{ q.option_b or '—' }}</span></span>
+                            <div class="opt-img-thumb" id="opt-b-img-{{ q.id }}" style="margin-top:3px;{% if not q.option_b_image %}display:none;{% endif %}">
+                                {% if q.option_b_image %}
+                                <a href="{{ url_for('static', filename=q.option_b_image) }}" target="_blank">
+                                    <img src="{{ url_for('static', filename=q.option_b_image) }}" alt="Option B" style="max-height:80px;max-width:100%;border-radius:4px;border:1px solid #cbd5e1;object-fit:contain;background:#fff;">
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <span class="correct-check" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.2 14.2L6.5 11.9l1.4-1.4 2.9 2.9 5.9-5.9 1.4 1.4-7.3 7.3z"/></svg></span>
+                    </div>
+                    <div class="opt-box {% if is_c %}is-correct{% endif %}">
+                        <div style="display:flex;flex-direction:column;gap:3px;flex:1;">
+                            <span><span class="opt-letter">(c)</span> <span id="opt-c-text-{{ q.id }}">{{ q.option_c or '—' }}</span></span>
+                            <div class="opt-img-thumb" id="opt-c-img-{{ q.id }}" style="margin-top:3px;{% if not q.option_c_image %}display:none;{% endif %}">
+                                {% if q.option_c_image %}
+                                <a href="{{ url_for('static', filename=q.option_c_image) }}" target="_blank">
+                                    <img src="{{ url_for('static', filename=q.option_c_image) }}" alt="Option C" style="max-height:80px;max-width:100%;border-radius:4px;border:1px solid #cbd5e1;object-fit:contain;background:#fff;">
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <span class="correct-check" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.2 14.2L6.5 11.9l1.4-1.4 2.9 2.9 5.9-5.9 1.4 1.4-7.3 7.3z"/></svg></span>
+                    </div>
+                    <div class="opt-box {% if is_d %}is-correct{% endif %}">
+                        <div style="display:flex;flex-direction:column;gap:3px;flex:1;">
+                            <span><span class="opt-letter">(d)</span> <span id="opt-d-text-{{ q.id }}">{{ q.option_d or '—' }}</span></span>
+                            <div class="opt-img-thumb" id="opt-d-img-{{ q.id }}" style="margin-top:3px;{% if not q.option_d_image %}display:none;{% endif %}">
+                                {% if q.option_d_image %}
+                                <a href="{{ url_for('static', filename=q.option_d_image) }}" target="_blank">
+                                    <img src="{{ url_for('static', filename=q.option_d_image) }}" alt="Option D" style="max-height:80px;max-width:100%;border-radius:4px;border:1px solid #cbd5e1;object-fit:contain;background:#fff;">
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <span class="correct-check" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.2 14.2L6.5 11.9l1.4-1.4 2.9 2.9 5.9-5.9 1.4 1.4-7.3 7.3z"/></svg></span>
+                    </div>
+                </div>
+
+                <div class="ans-reveal-box ans-box-mcq" id="q-ans-box-{{ q.id }}">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px;margin-right:3px;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.2 14.2L6.5 11.9l1.4-1.4 2.9 2.9 5.9-5.9 1.4 1.4-7.3 7.3z"/></svg> <strong>Correct Answer:</strong>
+                    {% if is_a %}Option (A): {{ q.option_a }}
+                    {% elif is_b %}Option (B): {{ q.option_b }}
+                    {% elif is_c %}Option (C): {{ q.option_c }}
+                    {% elif is_d %}Option (D): {{ q.option_d }}
+                    {% else %}{{ q.correct_answer or '—' }}
+                    {% endif %}
+                    {% if q.explanation %}
+                    <div class="q-explanation-box" style="margin-top:5px; padding-top:4px; border-top:1px dashed rgba(0,0,0,0.15); font-size:0.82rem; font-style:italic; color:#334155;">
+                        <i class="fas fa-lightbulb" style="color:#f59e0b;"></i> <strong>Explanation:</strong> {{ q.explanation }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            {# 2. SECTION B : TRUE / FALSE QUESTIONS #}
+            {% if grouped_questions.true_false %}
+            <div class="section-header">
+                <span><i class="fas fa-toggle-on"></i> SECTION B — TRUE / FALSE QUESTIONS</span>
+                <span class="sec-marks">{{ grouped_questions.true_false | length }} Questions &bull; 1 Mark Each</span>
+            </div>
+            {% for q in grouped_questions.true_false %}
+            <div class="q-card" id="q-card-{{ q.id }}">
+                <div class="q-top-row">
+                    <span class="q-number-pill">
+                        Q{{ loop.index }}.
+                        <span class="q-type-badge badge-tf">T/F</span>
+                    </span>
+                    <button class="btn-edit-q no-print" onclick="openEditModal({{ q.id }})">
+                        <i class="fas fa-pen-to-square"></i> Edit
+                    </button>
+                </div>
+
+                <div class="q-statement" id="q-text-{{ q.id }}">{{ q.question }}</div>
+
+                {% if q.image_path %}
+                <div class="q-image-box" id="q-img-box-{{ q.id }}">
+                    <img src="{{ url_for('static', filename=q.image_path) }}" alt="Diagram">
+                </div>
+                {% else %}
+                <div class="q-image-box" id="q-img-box-{{ q.id }}" style="display:none;"></div>
+                {% endif %}
+
+                {% set is_true = (q.correct_answer|string|lower) == 'true' %}
+                <div class="options-grid" style="grid-template-columns: 1fr 1fr; max-width: 360px;">
+                    <div class="opt-box {% if is_true %}is-correct{% endif %}">
+                        <span><span class="opt-letter">(a)</span> True</span>
+                        <span class="correct-check" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.2 14.2L6.5 11.9l1.4-1.4 2.9 2.9 5.9-5.9 1.4 1.4-7.3 7.3z"/></svg></span>
+                    </div>
+                    <div class="opt-box {% if not is_true %}is-correct{% endif %}">
+                        <span><span class="opt-letter">(b)</span> False</span>
+                        <span class="correct-check" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.2 14.2L6.5 11.9l1.4-1.4 2.9 2.9 5.9-5.9 1.4 1.4-7.3 7.3z"/></svg></span>
+                    </div>
+                </div>
+
+                <div class="ans-reveal-box ans-box-tf" id="q-ans-box-{{ q.id }}">
+                    <i class="fas fa-lightbulb"></i> <strong>Correct Answer:</strong>
+                    <span class="ans-highlight">{{ q.correct_answer }}</span>
+                    {% if q.explanation %}
+                    <div class="q-explanation-box" style="margin-top:5px; padding-top:4px; border-top:1px dashed rgba(0,0,0,0.15); font-size:0.82rem; font-style:italic; color:#334155;">
+                        <i class="fas fa-lightbulb" style="color:#f59e0b;"></i> <strong>Explanation:</strong> {{ q.explanation }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            {# 3. SECTION C : FILL IN THE BLANKS #}
+            {% if grouped_questions.fill_blank %}
+            <div class="section-header">
+                <span><i class="fas fa-pen-nib"></i> SECTION C — FILL IN THE BLANKS</span>
+                <span class="sec-marks">{{ grouped_questions.fill_blank | length }} Questions &bull; 1 Mark Each</span>
+            </div>
+            {% for q in grouped_questions.fill_blank %}
+            <div class="q-card" id="q-card-{{ q.id }}">
+                <div class="q-top-row">
+                    <span class="q-number-pill">
+                        Q{{ loop.index }}.
+                        <span class="q-type-badge badge-fb">Fill Blank</span>
+                    </span>
+                    <button class="btn-edit-q no-print" onclick="openEditModal({{ q.id }})">
+                        <i class="fas fa-pen-to-square"></i> Edit
+                    </button>
+                </div>
+
+                <div class="q-statement" id="q-text-{{ q.id }}">{{ q.question }}</div>
+
+                {% if q.image_path %}
+                <div class="q-image-box" id="q-img-box-{{ q.id }}">
+                    <img src="{{ url_for('static', filename=q.image_path) }}" alt="Diagram">
+                </div>
+                {% else %}
+                <div class="q-image-box" id="q-img-box-{{ q.id }}" style="display:none;"></div>
+                {% endif %}
+
+                <!-- Student write line (only in student copy) -->
+                <div class="student-write-line">Answer: &nbsp;....................................................................................................</div>
+
+                <!-- Answer Key Box (only in teacher key) -->
+                <div class="ans-reveal-box ans-box-fb" id="q-ans-box-{{ q.id }}">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-2px;margin-right:3px;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.2 14.2L6.5 11.9l1.4-1.4 2.9 2.9 5.9-5.9 1.4 1.4-7.3 7.3z"/></svg> <strong>Blank Answer:</strong>
+                    <span class="ans-highlight" id="q-ans-highlight-{{ q.id }}">{{ q.correct_answer }}</span>
+                    {% if q.alternate_answers %}
+                    <div class="alt-list" id="q-alt-list-{{ q.id }}">
+                        <strong>Accepted Variations / Alternates:</strong><br>
+                        {% for alt in q.alternate_answers.split('|') %}
+                        <span class="alt-chip">{{ alt|trim }}</span>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="alt-list" id="q-alt-list-{{ q.id }}" style="display:none;"></div>
+                    {% endif %}
+                    {% if q.explanation %}
+                    <div class="q-explanation-box" style="margin-top:5px; padding-top:4px; border-top:1px dashed rgba(0,0,0,0.15); font-size:0.82rem; font-style:italic; color:#334155;">
+                        <i class="fas fa-lightbulb" style="color:#f59e0b;"></i> <strong>Explanation:</strong> {{ q.explanation }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            {# 4. SECTION D : ONE-WORD ANSWERS #}
+            {% if grouped_questions.one_word %}
+            <div class="section-header">
+                <span><i class="fas fa-font"></i> SECTION D — ONE-WORD ANSWER QUESTIONS</span>
+                <span class="sec-marks">{{ grouped_questions.one_word | length }} Questions &bull; 1 Mark Each</span>
+            </div>
+            {% for q in grouped_questions.one_word %}
+            <div class="q-card" id="q-card-{{ q.id }}">
+                <div class="q-top-row">
+                    <span class="q-number-pill">
+                        Q{{ loop.index }}.
+                        <span class="q-type-badge badge-ow">One-Word</span>
+                    </span>
+                    <button class="btn-edit-q no-print" onclick="openEditModal({{ q.id }})">
+                        <i class="fas fa-pen-to-square"></i> Edit
+                    </button>
+                </div>
+
+                <div class="q-statement" id="q-text-{{ q.id }}">{{ q.question }}</div>
+
+                {% if q.image_path %}
+                <div class="q-image-box" id="q-img-box-{{ q.id }}">
+                    <img src="{{ url_for('static', filename=q.image_path) }}" alt="Diagram">
+                </div>
+                {% else %}
+                <div class="q-image-box" id="q-img-box-{{ q.id }}" style="display:none;"></div>
+                {% endif %}
+
+                <!-- Student write line (only in student copy) -->
+                <div class="student-write-line">Answer: &nbsp;....................................................................................................</div>
+
+                <!-- Answer Key Box (only in teacher key) -->
+                <div class="ans-reveal-box ans-box-ow" id="q-ans-box-{{ q.id }}">
+                    <i class="fas fa-tag"></i> <strong>One-Word Answer:</strong>
+                    <span class="ans-highlight" id="q-ans-highlight-{{ q.id }}">{{ q.correct_answer }}</span>
+                    {% if q.alternate_answers %}
+                    <div class="alt-list" id="q-alt-list-{{ q.id }}">
+                        <strong>Accepted Synonyms:</strong><br>
+                        {% for alt in q.alternate_answers.split('|') %}
+                        <span class="alt-chip">{{ alt|trim }}</span>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="alt-list" id="q-alt-list-{{ q.id }}" style="display:none;"></div>
+                    {% endif %}
+                    {% if q.explanation %}
+                    <div class="q-explanation-box" style="margin-top:5px; padding-top:4px; border-top:1px dashed rgba(0,0,0,0.15); font-size:0.82rem; font-style:italic; color:#334155;">
+                        <i class="fas fa-lightbulb" style="color:#f59e0b;"></i> <strong>Explanation:</strong> {{ q.explanation }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            {# 5. SECTION E : OTHER / DESCRIPTIVE / ASSERTION-REASON #}
+            {% if grouped_questions.other %}
+            <div class="section-header">
+                <span><i class="fas fa-align-left"></i> SECTION E — ADDITIONAL / DESCRIPTIVE QUESTIONS</span>
+                <span class="sec-marks">{{ grouped_questions.other | length }} Questions</span>
+            </div>
+            {% for q in grouped_questions.other %}
+            <div class="q-card" id="q-card-{{ q.id }}">
+                <div class="q-top-row">
+                    <span class="q-number-pill">
+                        Q{{ loop.index }}.
+                        <span class="q-type-badge">{{ q.question_type }}</span>
+                    </span>
+                    <button class="btn-edit-q no-print" onclick="openEditModal({{ q.id }})">
+                        <i class="fas fa-pen-to-square"></i> Edit
+                    </button>
+                </div>
+
+                <div class="q-statement" id="q-text-{{ q.id }}">{{ q.question }}</div>
+
+                {% if q.image_path %}
+                <div class="q-image-box" id="q-img-box-{{ q.id }}">
+                    <img src="{{ url_for('static', filename=q.image_path) }}" alt="Diagram">
+                </div>
+                {% endif %}
+
+                {% if q.option_a or q.option_b or q.option_c or q.option_d %}
+                {% set cor_raw = (q.correct_answer or '').strip() %}
+                {% set cor_upper = cor_raw.upper().replace('OPTION_', '').replace('OPTION ', '').strip() %}
+                {% set is_a = cor_upper == 'A' or (q.option_a and cor_raw|lower == q.option_a.strip()|lower) %}
+                {% set is_b = cor_upper == 'B' or (q.option_b and cor_raw|lower == q.option_b.strip()|lower) %}
+                {% set is_c = cor_upper == 'C' or (q.option_c and cor_raw|lower == q.option_c.strip()|lower) %}
+                {% set is_d = cor_upper == 'D' or (q.option_d and cor_raw|lower == q.option_d.strip()|lower) %}
+                <div class="options-grid" id="q-options-{{ q.id }}">
+                    {% if q.option_a %}<div class="opt-box {% if is_a %}is-correct{% endif %}"><span><span class="opt-letter">(a)</span> <span id="opt-a-text-{{ q.id }}">{{ q.option_a }}</span></span><span class="correct-check" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.2 14.2L6.5 11.9l1.4-1.4 2.9 2.9 5.9-5.9 1.4 1.4-7.3 7.3z"/></svg></span></div>{% endif %}
+                    {% if q.option_b %}<div class="opt-box {% if is_b %}is-correct{% endif %}"><span><span class="opt-letter">(b)</span> <span id="opt-b-text-{{ q.id }}">{{ q.option_b }}</span></span><span class="correct-check" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.2 14.2L6.5 11.9l1.4-1.4 2.9 2.9 5.9-5.9 1.4 1.4-7.3 7.3z"/></svg></span></div>{% endif %}
+                    {% if q.option_c %}<div class="opt-box {% if is_c %}is-correct{% endif %}"><span><span class="opt-letter">(c)</span> <span id="opt-c-text-{{ q.id }}">{{ q.option_c }}</span></span><span class="correct-check" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.2 14.2L6.5 11.9l1.4-1.4 2.9 2.9 5.9-5.9 1.4 1.4-7.3 7.3z"/></svg></span></div>{% endif %}
+                    {% if q.option_d %}<div class="opt-box {% if is_d %}is-correct{% endif %}"><span><span class="opt-letter">(d)</span> <span id="opt-d-text-{{ q.id }}">{{ q.option_d }}</span></span><span class="correct-check" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.2 14.2L6.5 11.9l1.4-1.4 2.9 2.9 5.9-5.9 1.4 1.4-7.3 7.3z"/></svg></span></div>{% endif %}
+                </div>
+                {% else %}
+                <div class="student-write-line">Ans: &nbsp;....................................................................................................</div>
+                <div class="student-write-line">&nbsp; &nbsp; &nbsp; &nbsp; ....................................................................................................</div>
+                {% endif %}
+
+                <div class="ans-reveal-box ans-box-mcq" id="q-ans-box-{{ q.id }}">
+                    <strong>Answer / Solution:</strong> {{ q.correct_answer or '—' }}
+                                    {% if q.explanation %}
+                    <div class="q-explanation-box" style="margin-top:5px; padding-top:4px; border-top:1px dashed rgba(0,0,0,0.15); font-size:0.82rem; font-style:italic; color:#334155;">
+                        <i class="fas fa-lightbulb" style="color:#f59e0b;"></i> <strong>Explanation:</strong> {{ q.explanation }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- ═══ QUICK EDIT QUESTION MODAL (POPUP) ═══ -->
+    <div class="modal-overlay no-print" id="editModalOverlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fas fa-pen-to-square" style="color:var(--primary);"></i> Edit Question <span id="modalQIdBadge" style="font-size:0.85rem;color:#64748b;"></span></h3>
+                <button type="button" class="btn-modal-close" onclick="closeEditModal()">&times;</button>
+            </div>
+            <form id="editQuestionForm" onsubmit="handleSaveQuestion(event)">
+                <input type="hidden" id="editQId" name="qid">
+                
+                <div class="modal-body">
+                    <div class="fg">
+                        <label>Question Type</label>
+                        <select id="editQType" name="question_type" onchange="adjustModalTypeFields(this.value)" required>
+                            <option value="MCQ">Multiple Choice (MCQ)</option>
+                            <option value="true_false">True / False</option>
+                            <option value="fill_blank">Fill in the Blank</option>
+                            <option value="one_word">One-Word</option>
+                        </select>
+                    </div>
+
+                    <div class="fg">
+                        <label>Question Statement</label>
+                        <textarea id="editQText" name="question" rows="3" required placeholder="Enter question statement..."></textarea>
+                    </div>
+
+                    <!-- Fields for MCQ -->
+                    <div id="mcqFieldsWrap">
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px;">
+                            <div class="fg">
+                                <label>Option A</label>
+                                <input type="text" id="editOptA" name="option_a" placeholder="Option A text">
+                            </div>
+                            <div class="fg">
+                                <label>Option B</label>
+                                <input type="text" id="editOptB" name="option_b" placeholder="Option B text">
+                            </div>
+                            <div class="fg">
+                                <label>Option C</label>
+                                <input type="text" id="editOptC" name="option_c" placeholder="Option C text">
+                            </div>
+                            <div class="fg">
+                                <label>Option D</label>
+                                <input type="text" id="editOptD" name="option_d" placeholder="Option D text">
+                            </div>
+                        </div>
+                        <div class="fg">
+                            <label>Correct MCQ Option</label>
+                            <select id="editMcqCorrect" name="mcq_correct">
+                                <option value="A">Option A</option>
+                                <option value="B">Option B</option>
+                                <option value="C">Option C</option>
+                                <option value="D">Option D</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Fields for True / False -->
+                    <div id="tfFieldsWrap" style="display:none;">
+                        <div class="fg">
+                            <label>Correct True / False Value</label>
+                            <select id="editTfCorrect" name="tf_correct">
+                                <option value="True">True</option>
+                                <option value="False">False</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Fields for Fill in Blank / One Word -->
+                    <div id="textAnsFieldsWrap" style="display:none;">
+                        <div class="fg">
+                            <label id="lblPrimaryAns">Primary Correct Answer</label>
+                            <input type="text" id="editTextAnswer" name="text_answer" placeholder="e.g. Oxygen">
+                        </div>
+                        <div class="fg">
+                            <label id="lblAltAns">Accepted Alternates / Synonyms (Pipe '|' Separated)</label>
+                            <input type="text" id="editAlternates" name="alternate_answers" placeholder="e.g. O2 | dioxygen | oxygen gas">
+                            <small style="color:#64748b;font-size:0.75rem;">Separate multiple variations using the vertical pipe <code>|</code>.</small>
+                        </div>
+                    </div>
+
+                    <!-- Image / Diagram -->
+                    <div class="fg" style="margin-top:6px;border-top:1px dashed #e2e8f0;padding-top:10px;">
+                        <label>Diagram / Figure Attachment</label>
+                        <div style="display:flex;align-items:center;gap:12px;">
+                            <input type="file" id="editImageFile" name="image" accept="image/*" style="font-size:0.8rem;flex:1;">
+                            <label style="display:flex;align-items:center;gap:4px;font-size:0.8rem;cursor:pointer;user-select:none;color:#ef4444;text-transform:none;">
+                                <input type="checkbox" id="editRemoveImage" name="remove_image" value="true"> Remove diagram
+                            </label>
+                        </div>
+                        <div id="editImagePreview" style="margin-top:6px;"></div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-m-cancel" onclick="closeEditModal()">Cancel</button>
+                    <button type="submit" class="btn-m-save" id="btnSaveQ">
+                        <i class="fas fa-floppy-disk"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toastBox">
+        <i class="fas fa-info-circle"></i> <span id="toastMsg"></span>
+    </div>
+
+    <script>
+        const ALL_QUESTIONS = {{ questions | tojson | safe }};
+
+        // ─── TOGGLE ANSWERS MODE (LIVE SCREEN PREVIEW) ────────────────────
+        function toggleAnswersMode(show) {
+            if (show) {
+                document.body.classList.remove('print-student-copy');
+                document.body.classList.add('show-answers');
+            } else {
+                document.body.classList.remove('show-answers');
+                document.body.classList.add('print-student-copy');
+            }
+        }
+
+        // ─── PRINT STUDENT QP (QUESTIONS ONLY, ZERO GREEN, COMPACT A4) ───
+        function printStudentQP() {
+            const wasAnswers = document.body.classList.contains('show-answers');
+            
+            // Switch body classes for student print copy
+            document.body.classList.remove('show-answers');
+            document.body.classList.add('print-student-copy');
+            const toggle = document.getElementById('toggleAnswers');
+            if (toggle) toggle.checked = false;
+
+            // Restoration function when print dialog closes
+            let restored = false;
+            const restore = () => {
+                if (restored) return;
+                restored = true;
+                document.body.classList.remove('print-student-copy');
+                if (wasAnswers) {
+                    document.body.classList.add('show-answers');
+                    if (toggle) toggle.checked = true;
+                }
+                window.removeEventListener('afterprint', restore);
+            };
+            window.addEventListener('afterprint', restore);
+
+            // Trigger browser print preview
+            setTimeout(() => {
+                window.print();
+                // Backup timer in case afterprint is not triggered in certain webviews
+                setTimeout(restore, 1200);
+            }, 120);
+        }
+
+        // ─── PRINT TEACHER SOLUTION KEY (WITH HIGHLIGHTS & EXPLANATIONS) ───
+        function printTeacherKey() {
+            document.body.classList.remove('print-student-copy');
+            document.body.classList.add('show-answers');
+            const toggle = document.getElementById('toggleAnswers');
+            if (toggle) toggle.checked = true;
+
+            setTimeout(() => {
+                window.print();
+            }, 120);
+        }
+
+        // ─── QUICK EDIT MODAL FUNCTIONS ───────────────────────────────────
+        function openEditModal(qid) {
+            const q = ALL_QUESTIONS.find(item => item.id === qid);
+            if (!q) return;
+
+            document.getElementById('editQId').value = q.id;
+            document.getElementById('modalQIdBadge').textContent = `(#${q.id})`;
+            document.getElementById('editQText').value = q.question || '';
+            
+            // Normalize question type
+            const rawType = (q.question_type || 'MCQ').toLowerCase().replace('-', '_');
+            let selType = 'MCQ';
+            if (rawType.includes('true') || rawType.includes('tf')) selType = 'true_false';
+            else if (rawType.includes('fill') || rawType.includes('blank')) selType = 'fill_blank';
+            else if (rawType.includes('one') || rawType.includes('word')) selType = 'one_word';
+            document.getElementById('editQType').value = selType;
+            adjustModalTypeFields(selType);
+
+            // Populate specific fields
+            if (selType === 'MCQ') {
+                document.getElementById('editOptA').value = q.option_a || '';
+                document.getElementById('editOptB').value = q.option_b || '';
+                document.getElementById('editOptC').value = q.option_c || '';
+                document.getElementById('editOptD').value = q.option_d || '';
+                
+                let cor = (q.correct_answer || '').toUpperCase().trim();
+                if (cor.startsWith('OPTION_')) cor = cor.replace('OPTION_', '');
+                if (cor.startsWith('OPTION ')) cor = cor.replace('OPTION ', '');
+                document.getElementById('editMcqCorrect').value = (['A','B','C','D'].includes(cor) ? cor : 'A');
+            } else if (selType === 'true_false') {
+                const isT = String(q.correct_answer || '').toLowerCase() === 'true';
+                document.getElementById('editTfCorrect').value = isT ? 'True' : 'False';
+            } else {
+                document.getElementById('editTextAnswer').value = q.correct_answer || '';
+                document.getElementById('editAlternates').value = q.alternate_answers || '';
+            }
+
+            // Image preview
+            document.getElementById('editRemoveImage').checked = false;
+            document.getElementById('editImageFile').value = '';
+            const imgPreview = document.getElementById('editImagePreview');
+            if (q.image_path) {
+                imgPreview.innerHTML = `<img src="/static/${q.image_path}" style="max-height:60px;border-radius:4px;border:1px solid #cbd5e1;">`;
+            } else {
+                imgPreview.innerHTML = '';
+            }
+
+            document.getElementById('editModalOverlay').classList.add('open');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModalOverlay').classList.remove('open');
+        }
+
+        function adjustModalTypeFields(type) {
+            const mcqWrap = document.getElementById('mcqFieldsWrap');
+            const tfWrap = document.getElementById('tfFieldsWrap');
+            const textWrap = document.getElementById('textAnsFieldsWrap');
+            const lblPrimary = document.getElementById('lblPrimaryAns');
+            const lblAlt = document.getElementById('lblAltAns');
+
+            mcqWrap.style.display = 'none';
+            tfWrap.style.display = 'none';
+            textWrap.style.display = 'none';
+
+            if (type === 'MCQ') {
+                mcqWrap.style.display = 'block';
+            } else if (type === 'true_false') {
+                tfWrap.style.display = 'block';
+            } else if (type === 'fill_blank') {
+                textWrap.style.display = 'block';
+                lblPrimary.textContent = 'Primary Blank Answer';
+                lblAlt.textContent = 'Accepted Alternate Spellings / Answers (Pipe \'|\' Separated)';
+            } else if (type === 'one_word') {
+                textWrap.style.display = 'block';
+                lblPrimary.textContent = 'Standard One-Word Answer';
+                lblAlt.textContent = 'Accepted Synonyms / Variations (Pipe \'|\' Separated)';
+            }
+        }
+
+        // ─── SAVE QUESTION VIA AJAX ───────────────────────────────────────
+        async function handleSaveQuestion(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnSaveQ');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+            const form = document.getElementById('editQuestionForm');
+            const qid = document.getElementById('editQId').value;
+            const formData = new FormData(form);
+
+            try {
+                const res = await fetch(`/api/paper/question/${qid}/update`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    showToast('Question #' + qid + ' updated successfully!', 'success');
+                    
+                    // Update in-memory data
+                    const qIdx = ALL_QUESTIONS.findIndex(item => item.id == qid);
+                    if (qIdx !== -1) {
+                        Object.assign(ALL_QUESTIONS[qIdx], data.question);
+                    }
+
+                    // Dynamically update DOM on page
+                    updateQuestionCardDOM(data.question);
+
+                    closeEditModal();
+                } else {
+                    showToast(data.message || 'Error updating question', 'error');
+                }
+            } catch(err) {
+                showToast('Network error: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-floppy-disk"></i> Save Changes';
+            }
+        }
+
+        function updateQuestionCardDOM(q) {
+            // 1. Statement
+            const stmtEl = document.getElementById(`q-text-${q.id}`);
+            if (stmtEl) stmtEl.textContent = q.question;
+
+            // 2. Options for MCQ
+            const optAText = document.getElementById(`opt-a-text-${q.id}`);
+            if (optAText && q.option_a) optAText.textContent = q.option_a;
+            const optBText = document.getElementById(`opt-b-text-${q.id}`);
+            if (optBText && q.option_b) optBText.textContent = q.option_b;
+            const optCText = document.getElementById(`opt-c-text-${q.id}`);
+            if (optCText && q.option_c) optCText.textContent = q.option_c;
+            const optDText = document.getElementById(`opt-d-text-${q.id}`);
+            if (optDText && q.option_d) optDText.textContent = q.option_d;
+
+            // Update correct answer highlighting classes on MCQ option boxes
+            const corRaw = (q.correct_answer || '').trim();
+            const corClean = corRaw.toUpperCase().replace('OPTION_', '').replace('OPTION ', '').trim();
+            const optBoxes = document.querySelectorAll(`#q-options-${q.id} .opt-box`);
+            if (optBoxes && optBoxes.length === 4) {
+                const isA = corClean === 'A' || (q.option_a && corRaw.toLowerCase() === q.option_a.trim().toLowerCase());
+                const isB = corClean === 'B' || (q.option_b && corRaw.toLowerCase() === q.option_b.trim().toLowerCase());
+                const isC = corClean === 'C' || (q.option_c && corRaw.toLowerCase() === q.option_c.trim().toLowerCase());
+                const isD = corClean === 'D' || (q.option_d && corRaw.toLowerCase() === q.option_d.trim().toLowerCase());
+                optBoxes[0].classList.toggle('is-correct', isA);
+                optBoxes[1].classList.toggle('is-correct', isB);
+                optBoxes[2].classList.toggle('is-correct', isC);
+                optBoxes[3].classList.toggle('is-correct', isD);
+            }
+
+            // 3. Highlighted answer for other types
+            const ansHighlight = document.getElementById(`q-ans-highlight-${q.id}`);
+            if (ansHighlight) ansHighlight.textContent = q.correct_answer;
+
+            // 4. Alternates list
+            const altList = document.getElementById(`q-alt-list-${q.id}`);
+            if (altList) {
+                if (q.alternate_answers) {
+                    const chips = q.alternate_answers.split('|').map(a => `<span class="alt-chip">${a.trim()}</span>`).join('');
+                    altList.innerHTML = `<strong>Accepted Variations:</strong><br>${chips}`;
+                    altList.style.display = 'block';
+                } else {
+                    altList.style.display = 'none';
+                }
+            }
+
+            // 2.1 Option Images
+            ['a', 'b', 'c', 'd'].forEach(lettr => {
+                const imgKey = `option_${lettr}_image`;
+                const imgWrap = document.getElementById(`opt-${lettr}-img-${q.id}`);
+                if (imgWrap) {
+                    if (q[imgKey]) {
+                        imgWrap.innerHTML = `<a href="/static/${q[imgKey]}" target="_blank"><img src="/static/${q[imgKey]}" alt="Option ${lettr.toUpperCase()}" style="max-height:80px;max-width:100%;border-radius:4px;border:1px solid #cbd5e1;object-fit:contain;background:#fff;"></a>`;
+                        imgWrap.style.display = 'block';
+                    } else {
+                        imgWrap.innerHTML = '';
+                        imgWrap.style.display = 'none';
+                    }
+                }
+            });
+
+            // 5. Image
+            const imgBox = document.getElementById(`q-img-box-${q.id}`);
+            if (imgBox) {
+                if (q.image_path) {
+                    imgBox.innerHTML = `<img src="/static/${q.image_path}" alt="Diagram">`;
+                    imgBox.style.display = 'block';
+                } else {
+                    imgBox.innerHTML = '';
+                    imgBox.style.display = 'none';
+                }
+            }
+
+            // Retrigger MathJax if needed
+            if (window.MathJax && MathJax.typesetPromise) {
+                const card = document.getElementById(`q-card-${q.id}`);
+                if (card) MathJax.typesetPromise([card]);
+            }
+        }
+
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toastBox');
+            box.className = 'toast ' + type;
+            document.getElementById('toastMsg').textContent = msg;
+            box.style.display = 'flex';
+            setTimeout(() => { box.style.display = 'none'; }, 4000);
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeEditModal();
+        });
+    </script>
+</body>
+</html>

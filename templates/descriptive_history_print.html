@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ meta.paper_type or 'Descriptive Paper' }} — Class {{ meta.class }} {{ meta.subject }}</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script>
+  window.MathJax = {
+    loader: { load: ['[tex]/mhchem', '[tex]/boldsymbol'] },
+    tex: {
+      packages: {'[+]': ['mhchem', 'boldsymbol']},
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true
+    },
+    options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+  @page { size: A4 portrait; margin: 10mm 11mm 12mm 11mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif; font-size: 14px; line-height: 1.5; color: #1e293b; background: #f1f5f9; padding-bottom: 50px; }
+  .toolbar {
+    position: sticky; top: 0; z-index: 1000; background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(12px); color: #fff;
+    padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22); border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+  .tb-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .toolbar h2 { margin: 0; font-size: 0.96rem; font-weight: 800; display: flex; align-items: center; gap: 8px; color: #fff; }
+  .pill-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); padding: 3px 10px; border-radius: 20px; font-size: 0.74rem; font-weight: 600; color: #a5b4fc; }
+  .tb-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 20px;
+    font-size: 0.8rem; font-weight: 700; text-decoration: none; cursor: pointer; border: none;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  .btn-print { background: #ffffff; color: #0f172a; }
+  .btn-pdf { background: #0d9488; color: #ffffff; }
+  .btn-docx { background: #3b82f6; color: #fff; }
+  .btn-doc { background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+  .btn-close { background: rgba(255,255,255,0.1); color: #fff; }
+  .paper-wrapper { max-width: 900px; margin: 20px auto 0; padding: 0 14px; }
+  .sheet {
+    background: #ffffff; border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+    border: 1px solid #e2e8f0; padding: 32px 38px;
+  }
+  .school-header { display: flex; align-items: center; justify-content: center; gap: 16px; border-bottom: 2px solid #1e293b; padding-bottom: 10px; margin-bottom: 12px; text-align: center; }
+  .school-logo { max-height: 55px; max-width: 140px; object-fit: contain; }
+  .p-school { font-size: 1.4rem; font-weight: 800; color: #0f172a; line-height: 1.2; }
+  .p-addr { font-size: 0.8rem; color: #64748b; margin-top: 2px; }
+  .p-sub { font-size: 0.88rem; font-weight: 700; color: #334155; margin-top: 3px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .meta-grid { width: 100%; border-collapse: collapse; margin-bottom: 14px; background: #f8fafc; border: 1.5px solid #cbd5e1; font-size: 0.84rem; }
+  .meta-grid td { padding: 5px 12px; border: 1px solid #cbd5e1; }
+  .meta-grid strong { color: #0f172a; }
+  .sec-banner {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: #ffffff;
+    padding: 6px 14px; border-radius: 5px; font-weight: 800; font-size: 0.9rem;
+    display: flex; align-items: center; justify-content: space-between; margin: 20px 0 10px 0;
+    page-break-after: avoid; break-after: avoid;
+  }
+  .sec-banner .sec-marks { font-size: 0.78rem; font-weight: 600; color: #cbd5e1; }
+  .sec-inst { font-size: 0.8rem; color: #475569; background: #f8fafc; padding: 6px 12px; border-left: 3px solid #4f46e5; border-radius: 4px; margin-bottom: 10px; }
+  .q-block {
+    border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 16px; margin-bottom: 10px;
+    background: #ffffff; page-break-inside: avoid; break-inside: avoid;
+  }
+  .q-table { width: 100%; border-collapse: collapse; }
+  .q-num { vertical-align: top; width: 38px; font-weight: 800; color: #0f172a; }
+  .q-marks { vertical-align: top; width: 58px; text-align: right; }
+  .q-marks-pill { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 1px 7px; border-radius: 4px; background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; }
+  .opts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin-top: 8px; font-size: 0.88rem; }
+  .opts-grid > div { padding: 5px 10px; border-radius: 5px; border: 1px solid #e2e8f0; background: #f8fafc; }
+  .q-img { text-align: left; margin: 8px 0; }
+  .q-img img { max-width: 300px; max-height: 200px; object-fit: contain; border: 1px solid #cbd5e1; border-radius: 5px; padding: 4px; }
+  .q-placeholder { background: #fef08a; color: #854d0e; padding: 6px 12px; border-radius: 4px; font-size: 0.8rem; font-weight: 700; margin: 6px 0; display: inline-block; }
+  .code-wrap { margin: 8px 0; border-radius: 6px; overflow: hidden; border: 1px solid #cbd5e1; border-left: 4px solid #4f46e5; }
+  .code-lang { background: #1e293b; color: #a5b4fc; font-size: 0.72rem; font-weight: 700; padding: 2px 10px; font-family: Consolas, monospace; text-transform: uppercase; }
+  pre.code-block { background: #f8fafc; margin: 0; padding: 10px 14px; font-family: Consolas, 'Courier New', monospace; font-size: 0.84rem; line-height: 1.45; white-space: pre-wrap; color: #0f172a; }
+  code.inline-code { background: #f1f5f9; color: #1e1b4b; border: 1px solid #cbd5e1; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 0.84rem; font-weight: 600; }
+  .paper-end { margin-top: 24px; text-align: center; font-size: 0.82rem; font-style: italic; color: #64748b; border-top: 1px solid #cbd5e1; padding-top: 8px; }
+  @media print {
+    body { background: #fff !important; padding: 0 !important; font-size: 8.8pt !important; }
+    .toolbar { display: none !important; }
+    .paper-wrapper { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+    .sheet { box-shadow: none !important; border: none !important; padding: 0 !important; }
+    .sec-banner, .meta-grid, .q-block, .opts-grid > div, .q-marks-pill { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="tb-left">
+    <a href="#" class="btn btn-close" onclick="if(window.opener || window.history.length<=1){window.close();}else{window.history.back();}return false;"><i class="fas fa-arrow-left"></i> Back</a>
+    <h2><i class="fas fa-file-alt"></i> {{ meta.paper_type or 'Descriptive Paper' }}</h2>
+    <span class="pill-badge">Class {{ meta.class }}{{ meta.section or '' }}</span>
+    <span class="pill-badge">{{ meta.subject }}</span>
+  </div>
+  <div class="tb-actions">
+    <button class="btn btn-print" onclick="window.print()"><i class="fas fa-print"></i> Print / Save PDF</button>
+    <a class="btn btn-pdf" href="{{ pdf_link or ('/api/test_generation_history/' ~ hist.id ~ '/pdf') }}"><i class="fas fa-file-pdf"></i> PDF</a>
+    {% if docx_link %}
+    <a class="btn btn-docx" href="{{ docx_link }}"><i class="fas fa-file-word"></i> .docx</a>
+    {% endif %}
+    {% if doc_link %}
+    <a class="btn btn-doc" href="{{ doc_link }}"><i class="fas fa-file-alt"></i> .doc</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="paper-wrapper">
+<div class="sheet">
+  <div class="school-header">
+    {% if logo_base64 %}
+    <img src="{{ logo_base64 }}" class="school-logo" alt="Logo">
+    {% endif %}
+    <div>
+      <div class="p-school">{{ meta.school_name or school_name }}</div>
+      {% if meta.school_address %}<div class="p-addr">{{ meta.school_address }}</div>{% endif %}
+      <div class="p-sub">
+        {{ (meta.paper_type or 'Descriptive Paper') | upper }}
+        {% if meta.exam_type and meta.exam_type|lower != (meta.paper_type or '')|lower %} &bull; {{ meta.exam_type | upper }}{% endif %}
+        {% if meta.academic_session %} &bull; Session {{ meta.academic_session }}{% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% set norm_t = (meta.topic or '') | trim | lower %}
+  {% set topic_disp = meta.topic if (not meta.full_syllabus and meta.topic and norm_t not in ['full syllabus', 'complete syllabus', 'all chapters', 'whole syllabus', 'none', 'all topics', '']) else 'All Chapters' %}
+  <table class="meta-grid">
+    <tr>
+      <td><strong>Class &amp; Section:</strong> Class {{ meta.class }}{% if meta.section %} ({{ meta.section }}){% endif %}</td>
+      <td><strong>Subject:</strong> {{ meta.subject }}</td>
+      <td><strong>Paper Type:</strong> {{ meta.paper_type or 'Descriptive' }}</td>
+    </tr>
+    <tr>
+      <td><strong>Chapter / Topic:</strong> {{ topic_disp }}</td>
+      <td><strong>Time Allowed:</strong> {{ meta.duration or '3 Hours' }}</td>
+      {% if meta.is_graded and meta.max_marks %}
+      <td><strong>Maximum Marks:</strong> {{ meta.max_marks }}</td>
+      {% else %}
+      <td><strong>Total Questions:</strong> {{ meta.total_questions or hist.total_questions }}</td>
+      {% endif %}
+    </tr>
+  </table>
+
+  {% for sec in paper.sections or [] %}
+  <div class="sec-banner">
+    <span>{{ sec.section_label or 'Section' }}{% if sec.section_title %}: {{ sec.section_title }}{% endif %}</span>
+    <span class="sec-marks">{{ (sec.questions or []) | length }} Questions{% if meta.is_graded %} &bull; {{ sec.marks_per_question or 1 }}M Each{% endif %}</span>
+  </div>
+  {% if sec.instruction %}<div class="sec-inst"><strong>Note:</strong> {{ sec.instruction }}</div>{% endif %}
+  {% for q in sec.questions or [] %}
+  <div class="q-block">
+    <table class="q-table">
+      <tr>
+        <td class="q-num">Q{{ q.number or loop.index }}.</td>
+        <td>
+          <div class="fmt-text">{{ q.question or '' }}</div>
+          {% if q.image_base64 %}
+          <div class="q-img"><img src="{{ q.image_base64 }}" alt="Diagram"></div>
+          {% elif q.image_placeholder %}
+          <div class="q-placeholder">[IMAGE NEEDED: {{ q.image_placeholder }}]</div>
+          {% elif q.needs_image %}
+          <div class="q-placeholder">[IMAGE NEEDED: Diagram for Q{{ q.number or loop.index }}]</div>
+          {% endif %}
+          {% if q.options %}
+          <div class="opts-grid">
+            {% for opt in q.options %}<div class="fmt-text">{{ opt }}</div>{% endfor %}
+          </div>
+          {% endif %}
+          {% if q.sub_questions %}
+          <ol type="i" style="margin-top:6px;padding-left:20px;font-size:0.86rem;">
+            {% for sq in q.sub_questions %}
+            <li class="fmt-text" style="margin-bottom:4px;">{{ sq.question if sq is mapping else sq }}</li>
+            {% endfor %}
+          </ol>
+          {% endif %}
+        </td>
+        {% if meta.is_graded %}<td class="q-marks"><span class="q-marks-pill">[{{ sec.marks_per_question or 1 }}M]</span></td>{% endif %}
+      </tr>
+    </table>
+  </div>
+  {% endfor %}
+  {% endfor %}
+
+  <div class="paper-end">
+    *** End of {{ meta.paper_type or 'Question Paper' }} ***<br>
+    Generated by RRB CBT &nbsp;&middot;&nbsp; {{ developer_credit }}
+  </div>
+</div>
+</div>
+
+<script>
+function fmtContent(raw) {
+  let s = String(raw || '');
+  const codeBlocks = [];
+  s = s.replace(/```([a-zA-Z0-9_+-]*)[ \t]*\n?([\s\S]*?)```/g, (m, lang, body) => {
+    const esc = body.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/^\n+|\n+$/g,'');
+    const hdr = lang ? `<div class="code-lang">${lang}</div>` : '';
+    codeBlocks.push(`<div class="code-wrap">${hdr}<pre class="code-block"><code>${esc}</code></pre></div>`);
+    return `__CB_${codeBlocks.length - 1}__`;
+  });
+  const inlineBlocks = [];
+  s = s.replace(/`([^`\n]+)`/g, (m, c) => {
+    const esc = c.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    inlineBlocks.push(`<code class="inline-code">${esc}</code>`);
+    return `__IB_${inlineBlocks.length - 1}__`;
+  });
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+  codeBlocks.forEach((b, i) => { s = s.replace(`__CB_${i}__`, b); });
+  inlineBlocks.forEach((b, i) => { s = s.replace(`__IB_${i}__`, b); });
+  return s;
+}
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.fmt-text').forEach(el => {
+    el.innerHTML = fmtContent(el.textContent);
+  });
+  if (window.MathJax && window.MathJax.typesetPromise) {
+    window.MathJax.typesetPromise();
+  }
+});
+</script>
+</body>
+</html>

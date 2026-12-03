@@ -1,3 +1,4 @@
+{% from "_datatable.html" import datatable_assets, page_header %}
 <!DOCTYPE html>
 <html>
 <head>
@@ -6,13 +7,15 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    {{ datatable_assets() }}
+    {{ theme_vars_tag|safe }}
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Poppins', sans-serif; background: #f0f4f8; min-height: 100vh; color: #1e293b; }
 
         /* ─── TOP BAR ────────────────────────────────────────────────────── */
         .topbar {
-            background: linear-gradient(90deg, #1a237e, #3949ab);
+            background: linear-gradient(90deg, var(--primary, #1a237e), var(--primary-light, #3949ab));
             color: #fff;
             padding: 14px 28px;
             display: flex;
@@ -26,7 +29,7 @@
             z-index: 100;
         }
         .topbar h1 { font-size: 1.25rem; font-weight: 600; display: flex; align-items: center; gap: 10px; }
-        .topbar h1 i { color: #818cf8; }
+        .topbar h1 i { color: var(--accent, #818cf8); }
         .topbar a {
             color: #fff;
             text-decoration: none;
@@ -55,10 +58,10 @@
             margin: 16px auto 8px;
             border-radius: 50px;
             box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
-            border-left: 4px solid #3949ab;
+            border-left: 4px solid var(--primary-light, #3949ab);
         }
-        .marquee-container marquee { font-size: 0.85rem; color: #1a237e; font-weight: 500; }
-        .marquee-container marquee i { margin: 0 10px; color: #6366f1; }
+        .marquee-container marquee { font-size: 0.85rem; color: var(--primary, #1a237e); font-weight: 500; }
+        .marquee-container marquee i { margin: 0 10px; color: var(--theme-icon-color, #6366f1); }
 
         .container { max-width: 960px; margin: 16px auto 36px; padding: 0 16px; }
 
@@ -86,12 +89,12 @@
         .card-header-title {
             font-size: 1.05rem;
             font-weight: 700;
-            color: #1a237e;
+            color: var(--theme-heading-color, var(--primary, #1a237e));
             display: flex;
             align-items: center;
             gap: 10px;
         }
-        .card-header-title i { color: #3949ab; font-size: 1.15rem; }
+        .card-header-title i { color: var(--theme-icon-color, #3949ab); font-size: 1.15rem; }
         .card-subtitle {
             font-size: 0.82rem;
             color: #64748b;
@@ -109,7 +112,7 @@
             margin-bottom: 6px;
             font-size: 0.88rem;
         }
-        label i { color: #4f46e5; margin-right: 6px; width: 16px; }
+        label i { color: var(--theme-icon-color, #4f46e5); margin-right: 6px; width: 16px; }
         .field-hint {
             font-size: 0.75rem;
             color: #64748b;
@@ -130,7 +133,7 @@
             color: #1e293b;
         }
         input[type="text"]:focus, input[type="number"]:focus, select:focus {
-            border-color: #4f46e5;
+            border-color: var(--primary, #4f46e5);
             box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
             outline: none;
             background: #ffffff;
@@ -183,7 +186,7 @@
             border-color: #c7d2fe;
         }
         .theme-tab.active {
-            background: linear-gradient(135deg, #1a237e, #4f46e5);
+            background: linear-gradient(135deg, var(--primary, #1a237e), var(--primary-light, #4f46e5));
             color: #ffffff;
             border-color: transparent;
             box-shadow: 0 3px 10px rgba(79,70,229,0.3);
@@ -441,7 +444,7 @@
             transition: all 0.25s ease;
         }
         .logo-dropzone:hover {
-            border-color: #4f46e5;
+            border-color: var(--primary, #4f46e5);
             background: #eef2ff;
         }
         .logo-dropzone i {
@@ -495,7 +498,7 @@
         .preview-box-name {
             font-size: 1.15rem;
             font-weight: 700;
-            color: #1a237e;
+            color: var(--theme-heading-color, var(--primary, #1a237e));
             line-height: 1.2;
         }
         .preview-box-address {
@@ -538,7 +541,7 @@
             text-decoration: none;
         }
         .btn-primary {
-            background: linear-gradient(135deg, #1a237e, #3949ab);
+            background: linear-gradient(135deg, var(--theme-btn-bg, var(--primary, #1a237e)), var(--primary-light, #3949ab));
             color: #ffffff;
             box-shadow: 0 4px 12px rgba(26, 35, 126, 0.2);
         }
@@ -628,25 +631,25 @@
     </style>
     {{ theme_style_tag|safe }}
 </head>
-<body>
+<body class="shine-unified">
 
-    <!-- ─── TOP BAR ─────────────────────────────────────────────────────── -->
     <div class="topbar">
         <h1><i class="fas fa-paint-brush"></i> Branding &amp; Theme Settings</h1>
         <a href="/admin/dashboard"><i class="fas fa-arrow-left"></i> Dashboard</a>
     </div>
 
-    <!-- ─── MARQUEE ────────────────────────────────────────────────────── -->
-    <div class="marquee-container">
-        <marquee behavior="scroll" direction="left" scrollamount="5" onmouseover="this.stop();" onmouseout="this.start();">
-            <i class="fas fa-school"></i> Configure School Name, Address &amp; Official Logo
-            <i class="fas fa-palette"></i> Customize Theme Colors &amp; Web/Export Fonts
-            <i class="fas fa-language"></i> Instant AI Translation for Student Pages
-            <i class="fas fa-sync-alt"></i> One-Click Factory Reset Available
-        </marquee>
-    </div>
 
-    <div class="container">
+
+    <div class="container" style="max-width:1180px;">
+        <div style="margin:14px 0 18px;">
+            {% call page_header(
+                title='Branding & Theme Settings',
+                subtitle='Configure school identity, logo, color tokens, typography, and developer footer',
+                refresh_id='setRefreshBtn'
+            ) %}
+                <a href="/admin/dashboard" class="shine-dt-sec-btn">← Dashboard</a>
+            {% endcall %}
+        </div>
 
         <!-- ═══════════════════════════════════════════════════════════════ -->
         <!-- CARD 1: SCHOOL BRANDING                                         -->
@@ -655,7 +658,7 @@
             <div class="card-header-bar">
                 <div>
                     <div class="card-header-title"><i class="fas fa-school"></i> School Branding &amp; Identity</div>
-                    <div class="card-subtitle">Define the official school name, address, academic session, and logo used across CBT &amp; exported papers.</div>
+                    <div class="card-subtitle">School details and logo displayed on student screens and printed test papers.</div>
                 </div>
             </div>
             
@@ -739,7 +742,7 @@
             <div class="card-header-bar">
                 <div>
                     <div class="card-header-title"><i class="fas fa-palette"></i> Theme &amp; Visual Appearance</div>
-                    <div class="card-subtitle">Customize every color category — icons, fonts, backgrounds, buttons, links, and more. Changes apply site-wide instantly.</div>
+                    <div class="card-subtitle">Color palette, button styles, and fonts applied across admin, teacher, and student views.</div>
                 </div>
                 <div id="themePreviewBadge" style="display:flex; align-items:center; gap:8px;">
                     <div class="theme-palette-preview" id="miniPalette">
@@ -787,12 +790,12 @@
                     <!-- ── PANEL: BRAND COLORS ──────────────────────────── -->
                     <div class="theme-panel active" id="panel-brand">
                         <div class="theme-section-header">
-                            <div class="theme-section-icon" style="background:linear-gradient(135deg,#1a237e,#3949ab);">
+                            <div class="theme-section-icon" style="background:linear-gradient(135deg,var(--primary, #1a237e),var(--primary-light, #3949ab));">
                                 <i class="fas fa-layer-group"></i>
                             </div>
                             <div>
                                 <div class="theme-section-title">Brand Colors</div>
-                                <div class="theme-section-sub">Primary &amp; secondary brand palette — used in headers, sidebars, and navigation.</div>
+                                <div class="theme-section-sub">Primary and secondary colors for sidebars, top bars, and navigation headers.</div>
                             </div>
                         </div>
                         <div class="grid-2 color-group">
@@ -851,7 +854,7 @@
                             </div>
                             <div>
                                 <div class="theme-section-title">Icon &amp; Accent Colors</div>
-                                <div class="theme-section-sub">Controls the color of icons across the UI — in labels, menus, cards, and dashboard items.</div>
+                                <div class="theme-section-sub">Color for navigation icons, card icons, and form labels.</div>
                             </div>
                         </div>
                         <div class="grid-2 color-group">
@@ -892,7 +895,7 @@
                             </div>
                             <div>
                                 <div class="theme-section-title">Button Colors</div>
-                                <div class="theme-section-sub">Controls primary action button background and text across all forms, dashboards, and modals.</div>
+                                <div class="theme-section-sub">Fill and text color for primary buttons across forms and modals.</div>
                             </div>
                         </div>
                         <div class="grid-2 color-group">
@@ -940,7 +943,7 @@
                             </div>
                             <div>
                                 <div class="theme-section-title">Font &amp; Text Colors</div>
-                                <div class="theme-section-sub">Control heading, body, and muted text colors to match your brand or improve readability.</div>
+                                <div class="theme-section-sub">Colors for headings, body copy, and secondary labels.</div>
                             </div>
                         </div>
                         <div class="grid-3 color-group">
@@ -995,7 +998,7 @@
                             </div>
                             <div>
                                 <div class="theme-section-title">Background Colors</div>
-                                <div class="theme-section-sub">Set the main page background, card surfaces, and sidebar panel colors.</div>
+                                <div class="theme-section-sub">Surface colors for page canvas, cards, and sidebar panels.</div>
                             </div>
                         </div>
                         <div class="grid-3 color-group">
@@ -1057,7 +1060,7 @@
                             </div>
                             <div>
                                 <div class="theme-section-title">Links &amp; Interactive Colors</div>
-                                <div class="theme-section-sub">Customize hyperlink color and hover states for interactive elements and navigation items.</div>
+                                <div class="theme-section-sub">Link and hover highlight colors for interactive elements.</div>
                             </div>
                         </div>
                         <div class="grid-2 color-group">
@@ -1094,7 +1097,7 @@
                             </div>
                             <div>
                                 <div class="theme-section-title">Status &amp; Feedback Colors</div>
-                                <div class="theme-section-sub">Success, warning, and danger/error colors used in alerts, badges, and status messages.</div>
+                                <div class="theme-section-sub">Badge and alert colors for success, warning, and error states.</div>
                             </div>
                         </div>
                         <div class="grid-3 color-group">
@@ -1151,7 +1154,7 @@
                             </div>
                             <div>
                                 <div class="theme-section-title">Typography &amp; Fonts</div>
-                                <div class="theme-section-sub">Choose fonts for the web interface and exported documents. Also manage developer credit.</div>
+                                <div class="theme-section-sub">Interface font for web views, export font for PDF/Word papers, and footer attribution.</div>
                             </div>
                         </div>
                         <div class="grid-2 color-group">
@@ -1202,7 +1205,7 @@
             <div class="card-header-bar">
                 <div>
                     <div class="card-header-title"><i class="fas fa-language"></i> Language &amp; Localization / भाषा</div>
-                    <div class="card-subtitle">AI-translates all student-facing UI strings (login, waiting room, guidelines, exam, and submission). Caches translations locally in SQLite.</div>
+                    <div class="card-subtitle">Translate student portal screens into regional languages. Translations are cached locally.</div>
                 </div>
             </div>
 
@@ -1237,7 +1240,7 @@
                 <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 14px; margin-bottom:16px; font-size:0.82rem; color:#475569; display:flex; align-items:flex-start; gap:8px;">
                     <i class="fas fa-info-circle" style="color:#3949ab; font-size:1rem; margin-top:2px;"></i>
                     <div>
-                        <strong>How Translation Works:</strong> The AI translation dynamically localizes all <strong>student-facing pages</strong> (Student Login, Waiting Lobby, Guidelines, Live Exam Question Palette, and Submission screens). Administrative &amp; Teacher dashboards remain in English for institutional consistency.
+                        <strong>Scope:</strong> Translations apply to student-facing screens (login, lobby, guidelines, question palette, and submission). Admin and teacher panels remain in English.
                     </div>
                 </div>
 
@@ -1311,13 +1314,13 @@
             <div class="card-header-bar" style="background:#fff5f5;">
                 <div>
                     <div class="card-header-title" style="color:#dc2626;"><i class="fas fa-exclamation-triangle" style="color:#dc2626;"></i> Danger Zone: Factory Reset</div>
-                    <div class="card-subtitle" style="color:#991b1b;">Reverts all white-label branding, colors, fonts, developer credits, and language settings back to default.</div>
+                    <div class="card-subtitle" style="color:#991b1b;">Reset branding, colors, and language settings to defaults. Question papers, student profiles, and exam results are not affected.</div>
                 </div>
             </div>
 
             <div class="card-body">
                 <p style="font-size:0.85rem; color:#64748b; margin-bottom:16px;">
-                    This action will reset the school name, address, colors, typography, and active language back to factory defaults. Your questions, students, and test history will remain completely untouched.
+                    This will reset the school name, address, logo, and theme colors. Question papers, student records, and exam results remain untouched.
                 </p>
 
                 <div class="btn-action-row" style="margin-top:0; padding-top:0; border-top:none;">
@@ -1359,6 +1362,16 @@
 
     <!-- ─── JAVASCRIPT LOGIC ────────────────────────────────────────────── -->
     <script>
+                function refreshAppViews() {
+            if (window.parent && window.parent !== window) {
+                try {
+                    window.parent.refreshAppViews();
+                    return;
+                } catch(e) {}
+            }
+            refreshAppViews();
+        }
+
         // ── Color Picker Hex Sync (Legacy) ──
         function updateHex(pickerId, labelId) {
             const picker = document.getElementById(pickerId);
@@ -1377,6 +1390,14 @@
             if (hexLabel)  hexLabel.textContent = val;
             if (previewBar) previewBar.style.background = val;
             if (miniSwatch) miniSwatch.style.background = val;
+
+            // Live topbar update
+            if (pickerId === 'theme_primary' || pickerId === 'theme_secondary') {
+                const prim = document.getElementById('theme_primary') ? document.getElementById('theme_primary').value : val;
+                const sec = document.getElementById('theme_secondary') ? document.getElementById('theme_secondary').value : val;
+                const tb = document.querySelector('.topbar');
+                if (tb) tb.style.background = `linear-gradient(90deg, ${prim}, ${sec})`;
+            }
 
             // Live icon color update
             if (pickerId === 'theme_icon_color') {
@@ -1447,7 +1468,7 @@
                 msg.textContent = result.message || 'Theme reset!';
                 msg.style.color = '#16a34a';
                 msg.style.display = 'inline-flex';
-                setTimeout(() => location.reload(), 1000);
+                setTimeout(() => refreshAppViews(), 800);
             } catch(e) {
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fas fa-save"></i> Save All Theme Settings';
@@ -1530,7 +1551,7 @@
                 msg.textContent = result.message || 'Theme saved successfully!';
                 msg.style.color = '#16a34a';
                 msg.style.display = 'inline-flex';
-                setTimeout(() => location.reload(), 1000);
+                setTimeout(() => refreshAppViews(), 800);
             } catch(err) {
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fas fa-save"></i> Save All Theme Settings';
@@ -1652,7 +1673,7 @@
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({active_language: lang})
                 });
-                location.reload();
+                refreshAppViews();
             } catch(e) {
                 alert('Failed to set language: ' + e.message);
             }
@@ -1684,6 +1705,10 @@
                 alert('Error resetting settings: ' + err.message);
             }
         }
+
+        if (window.self !== window.top) document.body.classList.add('is-iframe');
+        const _setRef = document.getElementById('setRefreshBtn');
+        if (_setRef) _setRef.addEventListener('click', () => location.reload());
     </script>
 </body>
 </html>

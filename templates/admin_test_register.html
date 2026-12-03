@@ -1,0 +1,294 @@
+{% if request.args.get('legacy') == '1' %}
+{% include 'legacy/admin_test_register.html' %}
+{% else %}
+{% from "_datatable.html" import datatable_assets, datatable_scripts, page_header %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Official Test Register - {{ school_name|default('RRB CBT') }}</title>
+    {{ datatable_assets() }}
+    {{ theme_vars_tag|safe }}
+    <style>
+        .tr-modal-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+            z-index: 9500; align-items: center; justify-content: center; padding: 16px;
+        }
+        .tr-modal-overlay.active { display: flex; }
+        .tr-modal-card {
+            background: #ffffff; width: 100%; max-width: 620px; max-height: 85vh; border-radius: 14px;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25); border: 1px solid #e2e8f0; display: flex; flex-direction: column; overflow: hidden;
+        }
+        .tr-modal-head { padding: 14px 20px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+        .tr-modal-head h3 { margin: 0; font-family: var(--dt-font-serif); font-size: 1.12rem; }
+        .tr-modal-body { padding: 18px 20px; overflow-y: auto; font-size: 0.84rem; display: flex; flex-direction: column; gap: 12px; }
+        .tr-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .tr-chip { padding: 4px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; }
+        .tr-chip.ok { background: #dcfce7; color: #166534; }
+        .tr-chip.miss { background: #fee2e2; color: #b91c1c; border: 1px dashed #ef4444; }
+        #registerTableMount .shine-dt-table th,
+        #registerTableMount .shine-dt-table th,
+        #registerTableMount .shine-dt-table td { padding: 5px 6px; font-size: 0.77rem; }
+        #registerTableMount .shine-dt-wrap-cell { max-width: 170px; min-width: 0; }
+        #registerTableMount .shine-dt-pill { max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+    </style>
+</head>
+<body class="shine-dt-page">
+
+    {% call page_header(
+        title='Official Test Register',
+        subtitle='Canonical registry of all generated tests, creators, requests, and attempt counts',
+        refresh_id='dtRefreshBtn',
+        primary_label='Export Excel',
+        primary_id='exportRegBtn',
+        legacy_url='/admin/test_register?legacy=1'
+    ) %}
+        <span class="shine-dt-pill shine-dt-pill-slate" id="statTotal">Total: —</span>
+        <span class="shine-dt-pill shine-dt-pill-green" id="statActive">Active: —</span>
+        <span class="shine-dt-pill shine-dt-pill-amber" id="statDeleted">Deleted: —</span>
+        <span class="shine-dt-pill shine-dt-pill-indigo" id="statToday">Today: —</span>
+        <button type="button" class="shine-dt-sec-btn" onclick="openGapModal()">Sequence Gap View</button>
+    {% endcall %}
+
+    <div id="registerTableMount" style="flex:1 1 auto;min-height:0;display:flex;flex-direction:column;"></div>
+
+    <!-- Gap Analysis Modal -->
+    <div class="tr-modal-overlay" id="gapModal">
+        <div class="tr-modal-card">
+            <div class="tr-modal-head">
+                <h3>Sequence Gap Analysis</h3>
+                <button type="button" class="shine-dt-drawer-close" onclick="closeGapModal()">&times;</button>
+            </div>
+            <div class="tr-modal-body">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <select id="gapClass" class="shine-dt-select"><option value="">Select Class...</option></select>
+                    <input type="text" id="gapSubject" class="shine-dt-search-input" style="width:180px;padding-left:10px;" placeholder="Subject (e.g. Science)">
+                    <button type="button" class="shine-dt-cta-btn" onclick="runGapCheck()">Analyze</button>
+                </div>
+                <div id="gapResult" class="tr-chips">Select Class and Subject above to inspect sequence numbers.</div>
+            </div>
+        </div>
+    </div>
+
+    {{ datatable_scripts() }}
+    <script>
+        const { el, pill, kvGrid, ICONS } = window.ShineDataTable;
+
+        function statusTone(st) {
+            if (st === 'active') return 'green';
+            if (st === 'deleted') return 'red';
+            return 'amber';
+        }
+
+        const regTable = window.ShineDataTable.create({
+            container: '#registerTableMount',
+            listId: 'test_register',
+            mode: 'server',
+            apiUrl: '/admin/api/lists/test_register',
+            rowPk: 'id',
+            countLabel: 'tests',
+            searchPlaceholder: 'Search test number, chapter, subject, teacher...',
+            refreshButton: '#dtRefreshBtn',
+            defaultSort: 'created_at',
+            defaultDir: 'desc',
+            filters: [
+                { key: 'board', label: 'Boards', allLabel: 'All boards', facetKey: 'boards' },
+                { key: 'class', label: 'Classes', allLabel: 'All classes', facetKey: 'classes', optionPrefix: 'Class ' },
+                { key: 'section', label: 'Sections', allLabel: 'All sections', facetKey: 'sections', optionPrefix: 'Sec ' },
+                { key: 'subject', label: 'Subjects', allLabel: 'All subjects', facetKey: 'subjects' },
+                { key: 'status', label: 'Statuses', allLabel: 'All statuses', facetKey: 'statuses' },
+                { key: 'paper_type', label: 'Types', allLabel: 'All types', facetKey: 'paper_types' },
+                { key: 'date_from', label: 'From', type: 'date' },
+                { key: 'date_to', label: 'To', type: 'date' },
+            ],
+            onFacets: (facets) => {
+                if (facets.counts) {
+                    document.getElementById('statTotal').textContent = `Total: ${facets.counts.total || 0}`;
+                    document.getElementById('statActive').textContent = `Active: ${facets.counts.active || 0}`;
+                    document.getElementById('statDeleted').textContent = `Deleted: ${facets.counts.deleted || 0}`;
+                    document.getElementById('statToday').textContent = `Today: ${facets.counts.today || 0}`;
+                }
+                const gCls = document.getElementById('gapClass');
+                if (gCls && Array.isArray(facets.classes)) {
+                    const cur = gCls.value;
+                    gCls.textContent = '';
+                    gCls.appendChild(el('option', { value: '', text: 'Select Class...' }));
+                    facets.classes.forEach(c => gCls.appendChild(el('option', { value: c, text: `Class ${c}` })));
+                    gCls.value = cur;
+                }
+            },
+            columns: [
+                { key: 'id', label: 'ID', sortable: true, render: r => el('span', { class: 'shine-dt-mono', text: `#${r.id}` }) },
+                { key: 'test_no', label: 'Test No', sortable: true, hideable: false, render: r => pill(r.test_no || '—', 'indigo') },
+                { key: 'board', label: 'Board', render: r => r.board || 'CBSE' },
+                {
+                    key: 'class',
+                    label: 'Class (Sec)',
+                    sortable: true,
+                    render: r => pill(`${r.class || '—'}${r.section ? ' (' + r.section + ')' : ''}`, 'slate'),
+                },
+                {
+                    key: 'subject',
+                    label: 'Subject / Chapter',
+                    sortable: true,
+                    render: r => el('div', { class: 'shine-dt-wrap-cell' }, [
+                        el('span', { style: 'font-weight:600;', text: r.subject || '—' }),
+                        el('span', { class: 'shine-dt-subtext', text: r.chapter || '—' }),
+                    ]),
+                },
+                { key: 'paper_type', label: 'Type', render: r => el('div', { class: 'shine-dt-wrap-cell', style: 'max-width:95px;', text: r.paper_type || 'CBT' }) },
+                { key: 'question_count', label: 'Qs', render: r => pill(`${r.question_count || 0} Qs`, 'teal') },
+                {
+                    key: 'requested_by_name',
+                    label: 'Creator / Requested',
+                    render: r => el('div', { class: 'shine-dt-wrap-cell', style: 'max-width:125px;' }, [
+                        el('span', { class: 'shine-dt-primary-text', text: r.created_by_display || r.uploaded_by || 'Admin' }),
+                        r.requested_by_name ? el('span', { class: 'shine-dt-subtext', text: `Req: ${r.requested_by_name}` }) : null,
+                    ]),
+                },
+                {
+                    key: 'status',
+                    label: 'Status',
+                    sortable: true,
+                    render: r => pill(String(r.effective_status || r.status || 'active').toUpperCase(), statusTone(r.effective_status || r.status)),
+                },
+                {
+                    key: 'student_attempts',
+                    label: 'Attempts',
+                    render: r => pill(`${r.student_attempts || 0}`, (r.student_attempts || 0) > 0 ? 'indigo' : 'slate'),
+                },
+                {
+                    key: 'actions',
+                    label: 'Action',
+                    align: 'right',
+                    hideable: false,
+                    render: (r) => {
+                        const btns = [
+                            el('a', {
+                                href: `/admin/paper/${r.id}/review`,
+                                target: '_blank',
+                                class: 'shine-dt-row-btn',
+                                title: 'View / Edit paper',
+                                onClick: (e) => e.stopPropagation(),
+                            }, [ICONS.edit()]),
+                            el('a', {
+                                href: `/admin/test_reset?class=${encodeURIComponent(r.class || '')}&section=${encodeURIComponent(r.section || '')}&subject=${encodeURIComponent(r.subject || '')}&test_no=${encodeURIComponent(r.test_no || '')}`,
+                                class: 'shine-dt-row-btn warn',
+                                title: 'Reset test',
+                                text: 'Reset',
+                                onClick: (e) => e.stopPropagation(),
+                            }),
+                        ];
+                        if ((r.effective_status || r.status) !== 'deleted') {
+                            btns.push(el('button', {
+                                type: 'button',
+                                class: 'shine-dt-row-btn danger',
+                                title: 'Delete / Archive test',
+                                onClick: (e) => { e.stopPropagation(); deleteTestPaper(r); },
+                            }, [ICONS.trash()]));
+                        }
+                        return btns;
+                    },
+                },
+            ],
+            detailTitle: (r) => r ? `${r.test_no} · ${r.subject}` : 'Test Register Details',
+            renderDetail: (data, drawer) => {
+                const p = data.record || {};
+                drawer.titleEl.textContent = `${p.test_no || p.filename} · ${p.subject || ''}`;
+                drawer.bodyEl.appendChild(kvGrid([
+                    ['Test ID', p.id],
+                    ['Test Number', p.test_no],
+                    ['Board', p.board],
+                    ['Class & Sec', `${p.class || '—'}${p.section ? ' (' + p.section + ')' : ''}`],
+                    ['Subject', p.subject],
+                    ['Chapter', p.chapter],
+                    ['Questions', p.question_count],
+                    ['Student Attempts', p.student_attempts || 0],
+                    ['Status', (p.status || (p.is_active ? 'active' : 'inactive')).toUpperCase()],
+                    ['Requested By', p.requested_by_name],
+                    ['Created At', p.created_at],
+                ]));
+                const secs = data.sections || [];
+                if (secs.length) {
+                    drawer.bodyEl.appendChild(el('div', { class: 'shine-dt-section-box' }, [
+                        el('h4', { class: 'shine-dt-section-title', text: 'Sections' }),
+                        el('div', { class: 'shine-dt-drawer-list' }, secs.map(s =>
+                            el('div', { class: 'shine-dt-drawer-item' }, [
+                                el('span', { style: 'font-weight:600;', text: `${s.section_name} (${s.subject})` }),
+                                pill(`${s.question_count} Qs · +${s.positive_marks}/-${s.negative_marks}`, 'indigo'),
+                            ])
+                        )),
+                    ]));
+                }
+                drawer.footEl.appendChild(el('a', { href: `/admin/paper/${p.id}/review`, target: '_blank', class: 'shine-dt-sec-btn', text: 'Review / Edit Questions' }));
+                drawer.footEl.appendChild(el('a', { href: `/admin/test_settings/${p.id}`, class: 'shine-dt-cta-btn', text: 'Test Settings' }));
+            },
+        });
+
+        async function deleteTestPaper(r) {
+            const att = r.student_attempts || 0;
+            const msg = att > 0
+                ? `Test "${r.test_no}" has ${att} student attempt(s). It will be SOFT-DELETED (archived) while keeping scores and reports safe.`
+                : `Test "${r.test_no}" has 0 attempts. Permanently delete it and free up the test number?`;
+            const ok = await window.ShineDataTable.confirm({
+                title: att > 0 ? 'Archive Test Paper?' : 'Delete Test Paper?',
+                message: msg,
+                confirmLabel: att > 0 ? 'Archive' : 'Delete',
+                variant: 'danger',
+            });
+            if (!ok) return;
+            const res = await fetch(`/api/test_papers/${r.id}/delete`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+            });
+            const data = await res.json();
+            window.ShineDataTable.toast(data.message || 'Done.', res.ok ? 'success' : 'error');
+            regTable.reload();
+        }
+
+        document.getElementById('exportRegBtn').addEventListener('click', () => {
+            const qp = new URLSearchParams(regTable.state.filters || {});
+            if (regTable.state.q) qp.set('search', regTable.state.q);
+            window.location.href = `/api/admin/test_register/export_excel?${qp.toString()}`;
+        });
+
+        function openGapModal() {
+            const f = regTable.state.filters;
+            if (f.class) document.getElementById('gapClass').value = f.class;
+            if (f.subject) document.getElementById('gapSubject').value = f.subject;
+            document.getElementById('gapModal').classList.add('active');
+        }
+        function closeGapModal() { document.getElementById('gapModal').classList.remove('active'); }
+
+        async function runGapCheck() {
+            const cls = document.getElementById('gapClass').value;
+            const sub = document.getElementById('gapSubject').value.trim();
+            const wrap = document.getElementById('gapResult');
+            if (!cls || !sub) {
+                wrap.textContent = 'Select Class and enter Subject.';
+                return;
+            }
+            wrap.textContent = 'Analyzing...';
+            const res = await fetch(`/api/admin/test_register/gap_analysis?class=${encodeURIComponent(cls)}&subject=${encodeURIComponent(sub)}`);
+            const data = await res.json();
+            wrap.textContent = '';
+            const a = data.analysis || {};
+            if (!a.existing_count) {
+                wrap.textContent = 'No tests found yet for this class & subject.';
+                return;
+            }
+            const byNum = {};
+            (a.items || []).forEach(it => {
+                const m = String(it.test_no || '').match(/(\d+)/);
+                if (m) byNum[parseInt(m[1], 10)] = it;
+            });
+            for (let i = 1; i <= (a.max_num || 0); i++) {
+                const label = byNum[i] ? byNum[i].test_no : `Test${String(i).padStart(2, '0')} (Gap)`;
+                wrap.appendChild(el('span', { class: `tr-chip ${byNum[i] ? 'ok' : 'miss'}`, text: label }));
+            }
+        }
+    </script>
+</body>
+</html>
+{% endif %}

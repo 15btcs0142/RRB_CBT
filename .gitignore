@@ -24,4 +24,21 @@ database.db
 database.db-shm
 database.db-wal
 database.db*
+*.db
+*.sqlite
+*.sqlite3
 backups/
+backup/
+
+# Runtime caches, logs & generated test outputs
+__pycache__/
+.pytest_cache/
+instance/
+out/
+logs/
+exports/
+uploads/
+scratch/
+archive_unused_files/
+test_qb_db.py
+app.py.bak

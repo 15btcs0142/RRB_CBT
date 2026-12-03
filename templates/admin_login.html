@@ -1,323 +1,550 @@
-﻿<!DOCTYPE html>
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Login - RRB CBT</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <title>Admin Login — {{ school_name or 'RRB CBT' }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    </noscript>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ui_states.css') }}">
     <style>
-        *{margin:0;padding:0;box-sizing:border-box;}
-        body{
-            font-family:'Poppins',sans-serif;
-            background:linear-gradient(135deg, #e8edf5 0%, #c5cae9 100%);
-            min-height:100vh;
-            display:flex;
+        :root {
+            --navy-bg: #050507;
+            --navy-deep: #000000;
+            --gold-accent: #e5a93b;
+            --gold-muted: #c89532;
+            --indigo-btn: #4f46e5;
+            --indigo-btn-hover: #4338ca;
+            --surface-right: #f8fafc;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border-subtle: #e2e8f0;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            height: 100%;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--surface-right);
+            color: var(--text-dark);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .split-shell {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        /* ─── Left Black Brand Panel ──────────────────────────────────── */
+        .brand-panel {
+            width: 43.5%;
+            background: radial-gradient(circle at 80% 18%, #18181f 0%, #08080a 52%, #000000 100%);
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+            display: flex;
             flex-direction: column;
-            align-items:center;
-            justify-content:center;
-            padding:20px;
-            position:relative;
-            overflow:hidden;
+            justify-content: space-between;
+            padding: 36px 48px 28px;
         }
 
-        /* ─── Floating particles background ──────────────────────────── */
-        .particles {
-            position:fixed;
-            top:0;left:0;
-            width:100%;height:100%;
-            pointer-events:none;
-            z-index:0;
-            overflow:hidden;
-        }
-        .particle {
-            position:absolute;
-            width:8px;height:8px;
-            background:rgba(26,35,126,0.06);
-            border-radius:50%;
-            animation:floatUp linear infinite;
-        }
-        .particle:nth-child(1){left:10%;animation-duration:12s;animation-delay:0s;width:12px;height:12px;}
-        .particle:nth-child(2){left:20%;animation-duration:15s;animation-delay:2s;}
-        .particle:nth-child(3){left:30%;animation-duration:10s;animation-delay:1s;width:6px;height:6px;}
-        .particle:nth-child(4){left:40%;animation-duration:18s;animation-delay:3s;width:14px;height:14px;}
-        .particle:nth-child(5){left:50%;animation-duration:13s;animation-delay:0.5s;}
-        .particle:nth-child(6){left:60%;animation-duration:16s;animation-delay:2.5s;width:10px;height:10px;}
-        .particle:nth-child(7){left:70%;animation-duration:11s;animation-delay:1.5s;}
-        .particle:nth-child(8){left:80%;animation-duration:14s;animation-delay:3.5s;width:8px;height:8px;}
-        .particle:nth-child(9){left:90%;animation-duration:17s;animation-delay:0.8s;width:16px;height:16px;}
-        .particle:nth-child(10){left:95%;animation-duration:12s;animation-delay:2s;}
-        
-        @keyframes floatUp {
-            0% { transform:translateY(100vh) scale(0); opacity:0; }
-            10% { opacity:1; }
-            90% { opacity:1; }
-            100% { transform:translateY(-10vh) scale(1); opacity:0; }
+        /* Subtle geometric square grid overlay */
+        .brand-panel::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
+            background-size: 64px 64px;
+            pointer-events: none;
         }
 
-        /* ─── Watermark ────────────────────────────────────────────────── */
-        .watermark {
-            position:fixed;
-            top:50%;left:50%;
-            transform:translate(-50%,-50%) rotate(-25deg);
-            font-size:7vw;
-            color:rgba(26,35,126,0.04);
-            white-space:nowrap;
-            pointer-events:none;
-            z-index:0;
-            font-weight:800;
-            text-transform:uppercase;
-            letter-spacing:8px;
-            user-select:none;
+        /* Faint circular arc watermark matching editorial reference */
+        .brand-panel::after {
+            content: '';
+            position: absolute;
+            top: -120px;
+            right: -130px;
+            width: 460px;
+            height: 460px;
+            border-radius: 50%;
+            border: 42px solid rgba(255, 255, 255, 0.025);
+            pointer-events: none;
         }
 
-        /* ─── Login Box ────────────────────────────────────────────────── */
-        .login-box{
-            background:rgba(255,255,255,0.96);
-            backdrop-filter:blur(12px);
-            border-radius:24px;
-            padding:35px 36px 30px;
-            max-width:420px;
-            width:100%;
-            max-height: calc(100vh - 40px);
-            overflow-y: auto;
-            box-shadow:0 25px 70px rgba(26,35,126,0.15);
-            z-index:1;
-            position:relative;
-            transition:transform 0.3s ease;
-            border:1px solid rgba(26,35,126,0.08);
-        }
-        @media (max-height: 750px) {
-            .login-box { padding: 22px 26px 20px; }
-            .logo-wrap { margin-bottom: 12px; }
-            .logo-icon { width: 54px; height: 54px; font-size: 1.5rem; }
-        }
-        .login-box:hover{transform:translateY(-3px);}
-        
-        .login-box::before{
-            content:'';
-            position:absolute;
-            top:0;left:0;
-            width:100%;
-            height:4px;
-            background:linear-gradient(90deg, #1a237e, #667eea, #1a237e);
-            background-size:200% auto;
-            animation:shimmer 2.5s linear infinite;
-        }
-        @keyframes shimmer {
-            0% { background-position:0% center; }
-            100% { background-position:200% center; }
+        .brand-spacer {
+            height: 12px;
         }
 
-        /* ─── Logo ────────────────────────────────────────────────────── */
-        .logo-wrap{margin-bottom:22px;}
-        .logo-icon{
-            width:76px;
-            height:76px;
-            border-radius:50%;
-            background:linear-gradient(135deg,#1a237e,#3949ab);
-            display:flex;
+        .brand-center {
+            position: relative;
+            z-index: 2;
+            max-width: 460px;
+        }
+
+        .org-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 34px;
+        }
+
+        .org-crest {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1.5px solid rgba(229, 169, 59, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+        }
+
+        .org-crest img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .org-crest i {
+            font-size: 1.35rem;
+            color: var(--gold-accent);
+        }
+
+        .org-meta-title {
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--gold-accent);
+            line-height: 1.35;
+        }
+
+        .org-meta-sub {
+            font-size: 0.69rem;
+            color: rgba(226, 232, 240, 0.62);
+            margin-top: 3px;
+            font-weight: 400;
+        }
+
+        .hero-wordmark {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: clamp(1.95rem, 3.05vw, 2.7rem);
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            line-height: 1.15;
+            color: #ffffff;
+            margin-bottom: 18px;
+        }
+
+        .hero-wordmark .gold-italic {
+            color: var(--gold-accent);
+            font-style: italic;
+            font-weight: 700;
+            padding: 0 2px;
+        }
+
+        .hero-lead {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: rgba(248, 250, 252, 0.92);
+            margin-bottom: 5px;
+        }
+
+        .hero-sub {
+            font-size: 0.84rem;
+            color: rgba(203, 213, 225, 0.7);
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+
+        .gold-rule {
+            width: 66px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--gold-accent) 0%, rgba(229, 169, 59, 0.1) 100%);
+            border-radius: 2px;
+        }
+
+        .brand-footer {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .version-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.68rem;
+            font-weight: 500;
+            color: rgba(226, 232, 240, 0.52);
+            letter-spacing: 0.03em;
+        }
+
+        /* ─── Right Form Panel ───────────────────────────────────────── */
+        .form-panel {
+            flex: 1;
+            background: var(--surface-right);
+            display: flex;
             flex-direction: column;
-            align-items:center;
-            justify-content:center;
-            font-size:2.2rem;
-            color:white;
-            margin:0 auto;
-            box-shadow:0 10px 30px rgba(26,35,126,0.2);
-            position:relative;
-        }
-        .logo-icon::after{
-            content:'';
-            position:absolute;
-            inset:-4px;
-            border-radius:50%;
-            border:2px solid rgba(26,35,126,0.1);
-            animation:ringPulse 2s ease-in-out infinite;
-        }
-        @keyframes ringPulse {
-            0% { transform:scale(1); opacity:1; }
-            100% { transform:scale(1.15); opacity:0; }
+            justify-content: space-between;
+            align-items: center;
+            padding: 36px 28px 24px;
+            position: relative;
         }
 
-        .school-name{
-            font-size:1.4rem;
-            font-weight:700;
-            color:#1a237e;
-            margin-top:8px;
-            margin-bottom:2px;
-        }
-        .portal-label{
-            font-size:0.85rem;
-            color:#888;
-            margin-bottom:24px;
+        .form-spacer {
+            height: 14px;
         }
 
-        /* ─── Error Message ──────────────────────────────────────────── */
-        .err{
-            background:#fce4ec;
-            border-left:4px solid #c62828;
-            color:#c62828;
-            padding:10px 16px;
-            border-radius:10px;
-            text-align:left;
-            margin-bottom:18px;
-            font-size:0.85rem;
-            display:flex;
-            flex-direction: column;
-            align-items:center;
-            gap:10px;
+        .auth-box {
+            width: 100%;
+            max-width: 356px;
         }
-        .err i{font-size:1.1rem;}
 
-        /* ─── Form ───────────────────────────────────────────────────── */
-        .fg{margin-bottom:18px;text-align:left;}
-        .fg label{
-            display:block;
-            font-weight:500;
-            margin-bottom:6px;
-            color:#333;
-            font-size:0.85rem;
+        .auth-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1.72rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            letter-spacing: -0.01em;
+            line-height: 1.2;
+            margin-bottom: 6px;
         }
-        .fg label i{color:#3949ab;margin-right:6px;width:18px;}
-        .fg input{
-            width:100%;
-            padding:12px 16px;
-            border:2px solid #e0e0e0;
-            border-radius:10px;
-            font-family:'Poppins',sans-serif;
-            font-size:0.95rem;
-            transition:all 0.3s;
-            background:#fafafa;
-        }
-        .fg input:focus{
-            outline:none;
-            border-color:#3949ab;
-            box-shadow:0 0 0 3px rgba(57,73,171,0.12);
-            background:#fff;
-        }
-        .fg input::placeholder{color:#bbb;}
 
-        /* ─── Login Button ───────────────────────────────────────────── */
-        .login-btn{
-            width:100%;
-            background:linear-gradient(135deg,#1a237e,#3949ab);
-            color:white;
-            border:none;
-            padding:14px;
-            border-radius:12px;
-            font-size:1rem;
-            font-weight:600;
-            cursor:pointer;
-            transition:all 0.3s;
-            display:flex;
-            flex-direction: column;
-            align-items:center;
-            justify-content:center;
-            gap:10px;
-            font-family:'Poppins',sans-serif;
+        .auth-subtitle {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 24px;
         }
-        .login-btn:hover{
-            transform:translateY(-2px);
-            box-shadow:0 10px 25px rgba(26,35,126,0.3);
-        }
-        .login-btn:active{transform:translateY(0);}
 
-        /* ─── Back Link ──────────────────────────────────────────────── */
-        .back-link{
-            display:inline-flex;
-            align-items:center;
-            gap:6px;
-            margin-top:18px;
-            color:#888;
-            font-size:0.82rem;
-            text-decoration:none;
-            transition:all 0.3s;
+        .err-alert {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-left: 3.5px solid #dc2626;
+            color: #991b1b;
+            padding: 10px 13px;
+            border-radius: 9px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
-        .back-link:hover{color:#1a237e;}
-        .back-link i{color:#3949ab;}
 
-        /* ─── Footer ─────────────────────────────────────────────────── */
-        .footer-note{
-            margin-top:20px;
-            font-size:0.7rem;
-            color:#ccc;
-            border-top:1px solid #f0f0f0;
-            padding-top:14px;
-            letter-spacing:0.3px;
+        .field-group {
+            margin-bottom: 16px;
         }
-        .footer-note i{color:#1a237e;margin-right:4px;}
 
-        /* ─── Responsive ────────────────────────────────────────────────── */
-        @media(max-width:480px){
-            .login-box{padding:30px 22px 26px;border-radius:18px;}
-            .logo-icon{width:64px;height:64px;font-size:1.8rem;}
-            .school-name{font-size:1.2rem;}
-            .login-btn{padding:12px;font-size:0.95rem;}
-            .watermark{font-size:12vw;}
+        .field-group label {
+            display: block;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
         }
-        @media(max-width:360px){
-            .login-box{padding:22px 16px 18px;}
-            .fg input{padding:10px 12px;font-size:0.85rem;}
+
+        .input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrap .field-icon {
+            position: absolute;
+            left: 13px;
+            color: #94a3b8;
+            font-size: 0.85rem;
+            pointer-events: none;
+            transition: color 0.2s;
+        }
+
+        .input-wrap input {
+            width: 100%;
+            height: 42px;
+            padding: 0 38px 0 38px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 9px;
+            background: #ffffff;
+            font-family: inherit;
+            font-size: 0.86rem;
+            color: var(--text-dark);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .input-wrap input::placeholder {
+            color: #94a3b8;
+        }
+
+        .input-wrap input:focus {
+            outline: none;
+            border-color: var(--indigo-btn);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+        }
+
+        .input-wrap:focus-within .field-icon {
+            color: var(--indigo-btn);
+        }
+
+        .toggle-pw {
+            position: absolute;
+            right: 11px;
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            padding: 4px;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .toggle-pw:hover {
+            color: #475569;
+        }
+
+        .btn-signin {
+            width: 100%;
+            height: 43px;
+            margin-top: 6px;
+            border: none;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 8px 20px -4px rgba(79, 70, 229, 0.45);
+            transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+        }
+
+        .btn-signin:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 24px -4px rgba(79, 70, 229, 0.55);
+        }
+
+        .btn-signin:active {
+            transform: translateY(0);
+        }
+
+        .portal-links {
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            font-size: 0.77rem;
+        }
+
+        .portal-links a {
+            color: #64748b;
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: color 0.2s;
+        }
+
+        .portal-links a:hover {
+            color: var(--indigo-btn);
+        }
+
+        .form-footer {
+            font-size: 0.72rem;
+            color: #94a3b8;
+            text-align: center;
+        }
+
+        /* ─── Responsive (Mobile / Tablet) ────────────────────────────── */
+        @media (max-width: 880px) {
+            .split-shell {
+                flex-direction: column;
+            }
+            .brand-panel {
+                width: 100%;
+                padding: 28px 24px 24px;
+            }
+            .brand-spacer, .form-spacer {
+                display: none;
+            }
+            .org-header {
+                margin-bottom: 18px;
+            }
+            .hero-wordmark {
+                font-size: 2.2rem;
+                margin-bottom: 10px;
+            }
+            .hero-sub {
+                margin-bottom: 16px;
+            }
+            .brand-footer {
+                margin-top: 14px;
+            }
+            .form-panel {
+                padding: 36px 20px 24px;
+                gap: 28px;
+            }
         }
     </style>
     {{ theme_style_tag|safe }}
 </head>
 <body>
+    <div class="split-shell">
+        <!-- Left Midnight Navy Brand Panel -->
+        <aside class="brand-panel">
+            <div class="brand-spacer"></div>
 
-    <!-- ─── Floating Particles ────────────────────────────────────────── -->
-    <div class="particles">
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
+            <div class="brand-center">
+                <div class="org-header">
+                    <div class="org-crest">
+                        {% if logo_base64 %}
+                            <img src="{{ logo_base64 }}" alt="{{ school_name }} Crest">
+                        {% elif logo_path %}
+                            <img src="{{ url_for('static', filename=logo_path) }}" alt="{{ school_name }} Crest">
+                        {% else %}
+                            <i class="fas fa-graduation-cap"></i>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <div class="org-meta-title">{{ school_name or 'RRB Group of Schools' }}</div>
+                        <div class="org-meta-sub">
+                            {{ school_address or 'Computer-Based Examination System' }}{% if academic_session %} &bull; Session {{ academic_session }}{% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <h1 class="hero-wordmark">
+                    RRB <span class="gold-italic">CONVENT</span> SCHOOL
+                </h1>
+                <p class="hero-lead">Smart Holistic Assessment &amp; Examination Control</p>
+                <p class="hero-sub">School examination &amp; analytics platform.</p>
+                <div class="gold-rule"></div>
+            </div>
+
+            <div class="brand-footer">
+                <span class="version-pill">v1.10</span>
+            </div>
+        </aside>
+
+        <!-- Right Clean Authentication Panel -->
+        <main class="form-panel">
+            <div class="form-spacer"></div>
+
+            <div class="auth-box">
+                <h2 class="auth-title">Welcome to Admin Portal</h2>
+                <p class="auth-subtitle">Sign in to manage {{ school_name or 'your school' }}'s assessment</p>
+
+                {% if error %}
+                <div class="err-alert" role="alert">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>{{ error }}</span>
+                </div>
+                {% endif %}
+
+                <form action="/admin" method="POST">
+                    <div class="field-group">
+                        <label for="adminUsername">Username</label>
+                        <div class="input-wrap">
+                            <i class="far fa-envelope field-icon"></i>
+                            <input
+                                type="text"
+                                id="adminUsername"
+                                name="username"
+                                value="admin"
+                                autocomplete="username"
+                                placeholder="admin">
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="adminPassword">Password</label>
+                        <div class="input-wrap">
+                            <i class="fas fa-lock field-icon"></i>
+                            <input
+                                type="password"
+                                id="adminPassword"
+                                name="password"
+                                required
+                                autofocus
+                                autocomplete="current-password"
+                                placeholder="Enter your password">
+                            <button type="button" class="toggle-pw" id="togglePwBtn" aria-label="Show password">
+                                <i class="far fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-signin">
+                        <span>Sign in to Admin Console</span>
+                        <i class="fas fa-arrow-right-to-bracket"></i>
+                    </button>
+                </form>
+
+                <div class="portal-links">
+                    <a href="/"><i class="fas fa-arrow-left"></i> Student Portal</a>
+                    <a href="/teacher"><i class="fas fa-chalkboard-teacher"></i> Teacher Login</a>
+                </div>
+            </div>
+
+            <footer class="form-footer">
+                &copy; 2026 {{ school_name or 'RRB CBT Platform' }} &middot; {{ developer_credit|safe }}
+            </footer>
+        </main>
     </div>
 
-    <!-- ─── Watermark ──────────────────────────────────────────────────── -->
-    <div class="watermark">RRB Group of Schools</div>
-
-    <!-- ─── Login Box ──────────────────────────────────────────────────── -->
-    <div class="login-box">
-        <div class="logo-wrap">
-            <div class="logo-icon"><i class="fas fa-user-shield"></i></div>
-        </div>
-        <div class="school-name">RRB Group of Schools</div>
-        <div class="portal-label">Administrator Portal</div>
-
-        <!-- Error Message -->
+    <script src="{{ url_for('static', filename='js/ui_states.js') }}"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
         {% if error %}
-        <div class="err">
-            <i class="fas fa-exclamation-circle"></i> {{ error }}
-        </div>
+        if (typeof usToast === 'function') usToast('error', 'Admin Login Failed', {{ error|tojson }}, 5000);
         {% endif %}
 
-        <!-- Login Form -->
-        <form action="/admin" method="POST">
-            <input type="hidden" name="username" value="admin">
-            <div class="fg">
-                <label><i class="fas fa-lock"></i> Admin Password</label>
-                <input type="password" name="password" required autofocus placeholder="Enter admin password">
-            </div>
-            <button type="submit" class="login-btn">
-                <i class="fas fa-sign-in-alt"></i> Login as Admin
-            </button>
-        </form>
+        const pwInput = document.getElementById('adminPassword');
+        const toggleBtn = document.getElementById('togglePwBtn');
+        if (pwInput && toggleBtn) {
+            toggleBtn.addEventListener('click', function() {
+                const isHidden = pwInput.type === 'password';
+                pwInput.type = isHidden ? 'text' : 'password';
+                toggleBtn.innerHTML = isHidden ? '<i class="far fa-eye-slash"></i>' : '<i class="far fa-eye"></i>';
+            });
+        }
 
-        <div class="footer-note" style="text-align:center; margin-top:20px; padding-top:15px; border-top:1px dashed rgba(0,0,0,0.1); font-size:0.85rem; color:#666;">
-    <i class="fas fa-shield-alt" style="color:#1a237e; margin-right:5px;"></i> RRB CBT &nbsp;·&nbsp; {{ developer_credit }}
-</div>
-
-        <div style="text-align:center;">
-            <a href="/" class="back-link">
-                <i class="fas fa-arrow-left"></i> Back to Student Portal
-            </a>
-        </div>
-
-        </div>
-
+        const form = document.querySelector('form[action="/admin"]');
+        const btn = form ? form.querySelector('button[type="submit"]') : null;
+        if (form && btn) {
+            form.addEventListener('submit', function() {
+                if (typeof usBtnLoading === 'function') {
+                    usBtnLoading(btn, true, '<i class="fas fa-circle-notch fa-spin"></i> Authenticating...');
+                }
+            });
+            window.addEventListener('pageshow', function(ev) {
+                if (ev.persisted && typeof usBtnLoading === 'function') usBtnLoading(btn, false);
+            });
+        }
+    });
+    </script>
 </body>
 </html>

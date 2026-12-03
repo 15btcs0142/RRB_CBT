@@ -1,0 +1,49 @@
+{# Reusable SHINE DataTable Head Assets & Page Shell Macros (Zero CDN) #}
+
+{% macro datatable_assets() %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/datatable.css') }}?v=20261202">
+{% endmacro %}
+
+{% macro datatable_scripts() %}
+<script src="{{ url_for('static', filename='js/datatable.js') }}?v=20261202"></script>
+{% endmacro %}
+
+{% macro page_header(title, subtitle='', refresh_id='dtRefreshBtn', primary_label='', primary_href='', primary_id='', legacy_url='') %}
+<div class="shine-dt-header">
+    <div class="shine-dt-title-wrap">
+        <h1 class="shine-dt-title">{{ title }}</h1>
+        {% if subtitle %}
+        <div class="shine-dt-subtitle">{{ subtitle }}</div>
+        {% endif %}
+    </div>
+    <div class="shine-dt-header-actions">
+        {% if legacy_url %}
+        <a href="{{ legacy_url }}" class="shine-dt-sec-btn" title="Switch to classic view">Classic View</a>
+        {% endif %}
+        {{ caller() if caller is defined else '' }}
+        <button type="button" id="{{ refresh_id }}" class="shine-dt-icon-btn" title="Refresh list" aria-label="Refresh">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                <polyline points="21 3 21 9 15 9"/>
+            </svg>
+        </button>
+        {% if primary_label and primary_href %}
+        <a href="{{ primary_href }}" {% if primary_id %}id="{{ primary_id }}"{% endif %} class="shine-dt-cta-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span>{{ primary_label }}</span>
+        </a>
+        {% elif primary_label %}
+        <button type="button" {% if primary_id %}id="{{ primary_id }}"{% endif %} class="shine-dt-cta-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span>{{ primary_label }}</span>
+        </button>
+        {% endif %}
+    </div>
+</div>
+{% endmacro %}
